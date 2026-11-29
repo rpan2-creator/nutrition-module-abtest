@@ -252,6 +252,10 @@
 {
 "id": "sim-6",
 "text": "One fewer warning. Six to go."
+},
+{
+"id": "demo-drag",
+"text": "Like this: press, drag, and let go over a box."
 }
 ]
 }
