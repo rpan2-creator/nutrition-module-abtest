@@ -1,5 +1,257 @@
-{"prefix":"me-","lines":[
- {"id":"sample-a","text":"Hi, I'm Bo! Let's find out what's in your bowl. Drag a food into every bucket it belongs to.","ex":0.4,"cfg":0.5},
- {"id":"sample-b","text":"Hmm, not quite yet. Here's a hint: check the multiplier for each row.","ex":0.35,"cfg":0.5},
- {"id":"sample-c","text":"Yes, that's it! Nice work. Here's why it works.","ex":0.5,"cfg":0.45}
-]}
+{
+"prefix": "bo-",
+"lines": [
+{
+"id": "slide-i1-inside-0",
+"text": "Hover over the foods first. What do the ones in each bucket have in common?"
+},
+{
+"id": "slide-i1-inside-1",
+"text": "Open all four. Watch how much energy one gram of fat brings."
+},
+{
+"id": "slide-i1-inside-2",
+"text": "Tap a jar. Each one shows what it does, and where to find it."
+},
+{
+"id": "slide-i1-inside-3",
+"text": "Your turn. Drag a tag onto each row, then pick the biggest."
+},
+{
+"id": "slide-i2-last-0",
+"text": "Tap where you think nutrients reach your blood. Then follow the spoonful."
+},
+{
+"id": "slide-i2-last-1",
+"text": "Flip a switch and watch the curve. Which one makes the biggest difference?"
+},
+{
+"id": "slide-i2-last-2",
+"text": "Same energy in both. Which would fill you up more?"
+},
+{
+"id": "slide-i2-last-3",
+"text": "Your turn. Use the levers you just tried."
+},
+{
+"id": "slide-i3-need-0",
+"text": "Guess which part is biggest before you flip them."
+},
+{
+"id": "slide-i3-need-1",
+"text": "Only change the blocks that really change on a practice day."
+},
+{
+"id": "slide-i3-need-2",
+"text": "Slide some protein to the earlier meals, and watch the muscle line."
+},
+{
+"id": "slide-i3-need-3",
+"text": "Flip both cards. One stays, one leaves."
+},
+{
+"id": "slide-i3-need-4",
+"text": "Slide the color, then tap the foods."
+},
+{
+"id": "slide-i4-plate-0",
+"text": "Same number on both sides. Pick one, then look inside."
+},
+{
+"id": "slide-i4-plate-1",
+"text": "Open each card, and hold up your own hand to compare."
+},
+{
+"id": "slide-i4-plate-2",
+"text": "Your turn. Drag each food onto a hand."
+},
+{
+"id": "slide-i4-plate-3",
+"text": "Same food, same look. The difference is the oil."
+},
+{
+"id": "slide-i5-live-0",
+"text": "Drag the meals around. I'll tell you when a warning clears."
+},
+{
+"id": "slide-i5-live-1",
+"text": "Not everything you hear is wrong. Some of it is partly right."
+},
+{
+"id": "slide-w-wrap-0",
+"text": "Five ideas. You've used every one of them already."
+},
+{
+"id": "intro-i1-inside",
+"text": "Hi, I'm Bo. I'll walk with you. Let's start with what's inside your food.",
+"ex": 0.45
+},
+{
+"id": "intro-i2-last",
+"text": "Big idea two: why some meals keep you going, and others fade fast.",
+"ex": 0.45
+},
+{
+"id": "intro-i3-need",
+"text": "Big idea three: what your body uses right away, what it saves, and how a practice day changes things.",
+"ex": 0.45
+},
+{
+"id": "intro-i4-plate",
+"text": "Big idea four: how much is on the plate. Same calories, very different food.",
+"ex": 0.45
+},
+{
+"id": "intro-i5-live",
+"text": "Last one. Let's put it all together for a real day.",
+"ex": 0.45
+},
+{
+"id": "intro-w-wrap",
+"text": "You made it. Here's what to take with you.",
+"ex": 0.45
+},
+{
+"id": "gate-i1-inside-0",
+"text": "Open all four buckets to continue."
+},
+{
+"id": "gate-i1-inside-1",
+"text": "Open all four to continue."
+},
+{
+"id": "gate-i1-inside-2",
+"text": "Open four jars to continue."
+},
+{
+"id": "gate-i1-inside-3",
+"text": "Finish the practice to continue."
+},
+{
+"id": "gate-i2-last-0",
+"text": "Guess, then visit all four stops."
+},
+{
+"id": "gate-i2-last-1",
+"text": "Try at least three switches."
+},
+{
+"id": "gate-i2-last-3",
+"text": "Finish the practice to continue."
+},
+{
+"id": "gate-i3-need-0",
+"text": "Turn over all three cards."
+},
+{
+"id": "gate-i3-need-1",
+"text": "Finish the practice to continue."
+},
+{
+"id": "gate-i3-need-2",
+"text": "Move the slider to spread the protein."
+},
+{
+"id": "gate-i3-need-3",
+"text": "Flip both cards."
+},
+{
+"id": "gate-i3-need-4",
+"text": "Try the color check and open three foods."
+},
+{
+"id": "gate-i4-plate-0",
+"text": "Compare both pairs."
+},
+{
+"id": "gate-i4-plate-1",
+"text": "Open all four hand cards."
+},
+{
+"id": "gate-i4-plate-2",
+"text": "Finish the practice to continue."
+},
+{
+"id": "gate-i5-live-0",
+"text": "Clear the warnings, or make six changes."
+},
+{
+"id": "gate-i5-live-1",
+"text": "Finish the practice to continue."
+},
+{
+"id": "gate-open",
+"text": "Nice. Press Next when you're ready.",
+"ex": 0.4
+},
+{
+"id": "slides-done",
+"text": "You've seen all the slides. Press Try it yourself when you're ready.",
+"ex": 0.4
+},
+{
+"id": "try-start",
+"text": "Your turn. Make your best guess first. You'll see why after.",
+"ex": 0.4
+},
+{
+"id": "explain",
+"text": "Before you see how it went, tell me why you chose that.",
+"ex": 0.4
+},
+{
+"id": "right-1",
+"text": "Yes, that's it. Here's why it works.",
+"ex": 0.5
+},
+{
+"id": "right-2",
+"text": "There it is. Here's why that works.",
+"ex": 0.5
+},
+{
+"id": "show-answer",
+"text": "Let's look at it together. Here's the answer, and why.",
+"ex": 0.4
+},
+{
+"id": "hint",
+"text": "Not quite yet. Here's a hint.",
+"ex": 0.4
+},
+{
+"id": "shelf-4",
+"text": "Nice. Your nutrient guide is open now, in the corner.",
+"ex": 0.4
+},
+{
+"id": "sim-clear",
+"text": "No warnings. Jamie has fuel for class and practice.",
+"ex": 0.4
+},
+{
+"id": "sim-1",
+"text": "One fewer warning. One to go."
+},
+{
+"id": "sim-2",
+"text": "One fewer warning. Two to go."
+},
+{
+"id": "sim-3",
+"text": "One fewer warning. Three to go."
+},
+{
+"id": "sim-4",
+"text": "One fewer warning. Four to go."
+},
+{
+"id": "sim-5",
+"text": "One fewer warning. Five to go."
+},
+{
+"id": "sim-6",
+"text": "One fewer warning. Six to go."
+}
+]
+}

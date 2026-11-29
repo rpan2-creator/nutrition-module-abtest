@@ -10,7 +10,9 @@ os.makedirs('out', exist_ok=True)
 cfg = json.load(open('lines.json'))
 prefix = cfg.get('prefix', '')
 done = 0
-for L in cfg['lines']:
+SH=int(os.environ.get('SHARD','0')); NS=int(os.environ.get('NSHARD','1'))
+for k, L in enumerate(cfg['lines']):
+    if k % NS != SH: continue
     path = f"out/{prefix}{L['id']}.mp3"
     if os.path.exists(path): continue
     t = time.time()
