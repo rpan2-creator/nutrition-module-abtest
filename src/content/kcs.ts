@@ -1,5 +1,14 @@
 /** Knowledge components. Every test item and module activity is tagged with one. */
 export const KCS = {
+  // v4 knowledge components (five big ideas)
+  digestion_speed: "What makes a meal digest fast or slow",
+  storage: "What the body stores and what it doesn't",
+  protein_spread: "Spread protein across the day",
+  absorption: "Foods that help or block absorption",
+  micronutrient_source: "Where key vitamins and minerals come from",
+  calorie_density: "Same calories, different nutrients",
+  fat_types: "Unsaturated vs saturated fat",
+  claim_check: "Checking nutrition claims",
   // v3 knowledge components (from the CTA and expert interviews)
   food_nuance: "Same kind of food, different nutrition",
   real_source: "Is it a real source? Judge one portion",

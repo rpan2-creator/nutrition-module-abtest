@@ -57,7 +57,7 @@ export default function DonePage() {
           transition={{ delay: 0.5 }}
           className="mt-4 inline-block rounded-[18px] rounded-tl-md border border-line bg-tray px-4 py-2.5 text-[15.5px] shadow-[0_8px_24px_-14px_rgba(42,6,6,0.4)]"
         >
-          <span className="font-semibold text-red-2">Bo: </span>Nice work. Try the four questions on your next meal.
+          <span className="font-semibold text-red-2">Bo: </span>Nice work. Next meal, try one partner: a little vitamin C with your beans, or the tea after, not with.
         </motion.p>
         <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-muted">
           Here&rsquo;s how your two checks compare. The written answer isn&rsquo;t counted in these scores.

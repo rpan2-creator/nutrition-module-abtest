@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { onCoach, TRACK_EVT, type CoachLine, type Mood } from "@/lib/coach";
 import { track } from "@/lib/track";
 import type { TrackEvent } from "@/lib/track";
+import { isMuted, onMuteChange, setMuted, speak, stopSpeaking, voiceSupported } from "@/lib/voice";
 
 /*
   Bo, the course guide: a personified bowl.
@@ -47,6 +48,15 @@ export function Coach() {
   const [pointing, setPointing] = useState(false);
   const [react, setReact] = useState<"hop" | "tilt" | null>(null);
   const [mood, setMood] = useState<Mood>("neutral");
+  const [speaking, setSpeaking] = useState(false);
+  const [muted, setMutedState] = useState(true);
+  const [canSpeak, setCanSpeak] = useState(false);
+  const [burst, setBurst] = useState(0);
+  useEffect(() => {
+    setCanSpeak(voiceSupported());
+    setMutedState(isMuted());
+    return onMuteChange(setMutedState);
+  }, []);
   const misses = useRef<Record<string, number>>({});
   const lastAnswerAt = useRef(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -95,6 +105,9 @@ export function Coach() {
       setMood(l.mood ?? "neutral");
       if (hiddenRef.current) return;
       setOpen(true);
+      const voiced = speak(l.text, { onStart: () => setSpeaking(true), onEnd: () => setSpeaking(false) });
+      if (!voiced) setSpeaking(false);
+      if (l.mood === "happy" || l.mood === "wow") setBurst((b) => b + 1);
 
       const el = l.target ? (document.querySelector(l.target) as HTMLElement | null) : null;
       if (el) {
@@ -127,9 +140,9 @@ export function Coach() {
         later(goHome, 5200);
       } else if (pointingRef.current) goHome();
       const small = window.innerWidth < 640; // on phones the bubble sits over content, so it folds sooner
-      later(() => setOpen(false), small ? 3800 + l.text.length * 25 : 7000 + l.text.length * 35);
+      const readMs = small ? 3800 + l.text.length * 25 : 7000 + l.text.length * 35;
+      later(() => setOpen(false), voiced ? Math.max(readMs, 2600 + l.text.length * 75) : readMs);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [reduce, goHome],
   );
 
@@ -167,18 +180,25 @@ export function Coach() {
     }
     setShown("");
     let i = 0;
+    const slow = !isMuted() && voiceSupported();
     const id = setInterval(() => {
       i += 2;
       setShown(line.text.slice(0, i));
       if (i >= line.text.length) clearInterval(id);
-    }, 20);
+    }, slow ? 62 : 20);
     return () => clearInterval(id);
   }, [line, reduce]);
 
-  useEffect(() => () => clearTimers(), []);
+  useEffect(
+    () => () => {
+      clearTimers();
+      stopSpeaking();
+    },
+    [],
+  );
 
   if (!pos) return null;
-  const talking = !!line && open && shown.length < line.text.length;
+  const talking = (!!line && open && shown.length < line.text.length) || speaking;
   const bubbleAbove = typeof window !== "undefined" && window.innerWidth < 640 ? true : pos.top > 170;
   const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
   const bubbleW = Math.min(290, vw - 80);
@@ -206,6 +226,7 @@ export function Coach() {
               <button
                 onClick={() => {
                   setOpen(false);
+                  stopSpeaking();
                   goHome();
                   track({ phase: "learn", screen: "coach", event_type: "click", meta: { action: "coach_close_bubble" } });
                 }}
@@ -253,7 +274,7 @@ export function Coach() {
           }}
           aria-label={hidden ? "Bring Bo back" : "Hear Bo's last tip again"}
         >
-          <Bowl mood={mood} talking={talking} aim={aim} react={react} pointing={pointing} />
+          <Bowl mood={mood} talking={talking} aim={aim} react={react} pointing={pointing} speaking={speaking} burst={burst} />
         </motion.button>
         {!hidden && (
           <button
@@ -261,6 +282,7 @@ export function Coach() {
             onClick={() => {
               setHidden(true);
               setOpen(false);
+              stopSpeaking();
               goHome();
               track({ phase: "learn", screen: "coach", event_type: "click", meta: { action: "coach_hide" } });
             }}
@@ -270,6 +292,30 @@ export function Coach() {
           >
             <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" aria-hidden>
               <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+            </svg>
+          </button>
+        )}
+        {canSpeak && !hidden && (
+          <button
+            type="button"
+            onClick={() => {
+              const m = !muted;
+              setMuted(m);
+              track({ phase: "learn", screen: "coach", event_type: "click", meta: { action: m ? "voice_mute" : "voice_unmute" } });
+              if (!m && line) setTimeout(() => say({ ...line, target: undefined }), 150);
+            }}
+            className={`pointer-events-auto absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border shadow-sm transition-[background-color,transform] active:scale-90 ${muted ? "border-line bg-tray text-muted hover:text-ink" : "border-ink bg-ink text-white"}`}
+            aria-label={muted ? "Turn Bo's voice on" : "Mute Bo"}
+            aria-pressed={!muted}
+            title={muted ? "Turn Bo's voice on" : "Mute Bo"}
+          >
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
+              <path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor" />
+              {muted ? (
+                <path d="M10.5 6l4 4M14.5 6l-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              ) : (
+                <path d="M10.5 5.5a3.5 3.5 0 010 5M12.5 3.5a6.3 6.3 0 010 9" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+              )}
             </svg>
           </button>
         )}
@@ -288,12 +334,16 @@ export function Bowl({
   aim = 0,
   react = null,
   pointing = false,
+  speaking = false,
+  burst = 0,
 }: {
   mood?: Mood;
   talking?: boolean;
   aim?: number;
   react?: "hop" | "tilt" | null;
   pointing?: boolean;
+  speaking?: boolean;
+  burst?: number;
 }) {
   const reduce = useReducedMotion();
   const [blink, setBlink] = useState(false);
@@ -355,6 +405,50 @@ export function Bowl({
       style={{ transformOrigin: "50% 90%" }}
     >
       <ellipse cx="50" cy="94" rx="28" ry="3.6" fill="rgba(42,6,6,.15)" />
+
+      {/* voice waves, on the side away from the spoon */}
+      <AnimatePresence>
+        {speaking && !reduce && (
+          <motion.g key="waves" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            {[0, 1, 2].map((k) => (
+              <motion.path
+                key={k}
+                d={`M${2 - k * 6} ${62 - k * 4}q-${5 + k * 2} ${10 + k * 4} 0 ${20 + k * 8}`}
+                fill="none"
+                stroke="var(--red)"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                animate={{ opacity: [0, 0.9, 0] }}
+                transition={{ duration: 1.1, repeat: Infinity, delay: k * 0.18 }}
+              />
+            ))}
+          </motion.g>
+        )}
+      </AnimatePresence>
+
+      {/* a little burst of sparkles when Bo is pleased */}
+      <AnimatePresence>
+        {burst > 0 && !reduce && (
+          <motion.g key={`burst-${burst}`} initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 1.1, delay: 0.5 }}>
+            {[
+              [-6, 14, "var(--carb)"],
+              [50, -12, "var(--red)"],
+              [104, 16, "var(--fiber)"],
+              [22, -2, "var(--protein)"],
+              [80, -4, "var(--fat)"],
+            ].map(([x, y, c], k) => (
+              <motion.path
+                key={k}
+                d="M0-5L1.4-1.4 5 0 1.4 1.4 0 5-1.4 1.4-5 0-1.4-1.4z"
+                fill={c as string}
+                initial={{ x: 50, y: 45, scale: 0, rotate: 0 }}
+                animate={{ x: x as number, y: y as number, scale: [0, 1.4, 1], rotate: 90 }}
+                transition={{ duration: 0.6, ease: "easeOut", delay: k * 0.04 }}
+              />
+            ))}
+          </motion.g>
+        )}
+      </AnimatePresence>
 
       <motion.g
         animate={reduce ? undefined : { scaleY: [1, 1.02, 1], scaleX: [1, 0.99, 1] }}

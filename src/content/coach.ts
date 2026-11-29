@@ -1,20 +1,25 @@
 /**
  * What the guide says, and points at, on each learn slide
  * (key = `${lessonId}:${slideIndex}`). Lines only direct attention; they never
- * add content the slide doesn't have. Same for both study versions.
+ * add content the slide doesn't have or give an answer away. Same for both
+ * study versions. Written as I/you (personalization principle).
  */
 export const SLIDE_LINES: Record<string, { text: string; target?: string }> = {
-  "p1-names:0": { text: "Guess first, then check. Most people get at least one of these wrong.", target: '[data-coach="pairs"]' },
-  "p1-names:1": { text: "Look at the peanut butter: shelved as protein, mostly fat.", target: '[data-coach="roles"]' },
-  "p2-amount:0": { text: "Open each card and compare it with your own hand.", target: '[data-coach="hands"]' },
-  "p2-amount:1": { text: "Same food, same look. The darker bar is the oil.", target: '[data-coach="plates"]' },
-  "p2-amount:2": { text: "Start at the top. Removing a food comes last.", target: '[data-coach="ladder"]' },
-  "p3-today:0": { text: "Tap the cards. Which part do you think is biggest?", target: '[data-coach="parts"]' },
-  "p3-today:1": { text: "Compare the two days, then check your answer.", target: '[data-coach="needs"]' },
-  "p3-today:2": { text: "Two questions decide it: how long since you ate, and what's next.", target: '[data-coach="when"]' },
-  "p4-fix:0": { text: "Follow the four questions in order.", target: '[data-coach="four"]' },
-  "p4-fix:1": { text: "Your turn: questions 3 and 4.", target: '[data-coach="faded"]' },
-  "p4-day:0": { text: "Keep these three questions in mind for the next task.", target: '[data-coach="daycheck"]' },
+  "i1-fuel:0": { text: "Open all four. Watch the speed bar — that's the part people miss.", target: '[data-coach="macros"]' },
+  "i1-fuel:1": { text: "Make your guess first. Then follow the bite all the way down.", target: '[data-coach="journey"]' },
+  "i1-fuel:2": { text: "Pick the one you think lasts longest, then test it against another.", target: '[data-coach="fuel"]' },
+  "i2-keep:0": { text: "Go with your gut on each card. You'll find out after you check.", target: '[data-coach="storage"]' },
+  "i2-keep:1": { text: "Here's what the two jars mean for what you eat.", target: '[data-coach="keep"]' },
+  "i3-partners:0": { text: "Each of these cards has a surprise on the back. Tap them.", target: '[data-coach="micros"]' },
+  "i3-partners:1": { text: "This is my favourite one. Add the tea, then move it.", target: '[data-coach="lab"]' },
+  "i3-partners:2": { text: "Four pairings worth remembering. Three help, one blocks.", target: '[data-coach="partners"]' },
+  "i4-calories:0": { text: "Same number on both sides. Pick one, then look at what's inside.", target: '[data-coach="calories"]' },
+  "i4-calories:1": { text: "Quick test: is it liquid or solid at room temperature?", target: '[data-coach="fats"]' },
+  "i4-calories:2": { text: "Open each card and hold up your own hand to compare.", target: '[data-coach="hands"]' },
+  "i4-calories:3": { text: "Same food, same look. The darker bar is the oil.", target: '[data-coach="plates"]' },
+  "i5-life:0": { text: "Drag the meals around. I'll tell you when a warning clears.", target: '[data-coach="sim"]' },
+  "i5-life:1": { text: "Not everything you hear is wrong. Some of it is partly right.", target: '[data-coach="claims"]' },
+  "w-wrap:0": { text: "Five ideas. You've used every one of them already.", target: '[data-coach="ideas"]' },
 };
 
 /** Said a few seconds into a locked slide, so the learner knows how to open Next. */
@@ -22,10 +27,10 @@ export const GATE_NUDGE_MS = 6000;
 
 /** Opening line for each lesson. */
 export const INTRO: Record<string, string> = {
-  "p1-names": "Hi, I'm Bo. I'll point things out as you go. First: what's really in a food.",
-  "p2-amount": "Now: how much is on the plate, including what you can't see.",
-  "p3-today": "Same food, different day. Let's see what today calls for.",
-  "p4-fix": "Time to put it together on real situations.",
-  "p4-day": "One more step back: the whole day.",
-  "w-checklist": "That's everything. Here's what to take with you.",
+  "i1-fuel": "Hi, I'm Bo. I'll point things out as you go. Let's start with what happens to food after you eat it.",
+  "i2-keep": "Big idea two: what your body saves for later, and what it doesn't.",
+  "i3-partners": "Now something most people don't know: eating a nutrient isn't the same as absorbing it.",
+  "i4-calories": "Calories next. Same number, very different food.",
+  "i5-life": "Last one, and the most real: your actual day.",
+  "w-wrap": "You made it. Here's what to take with you.",
 };

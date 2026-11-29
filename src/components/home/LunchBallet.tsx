@@ -200,12 +200,12 @@ export default function LunchBallet() {
 
         {/* 1 · hero */}
         <motion.div style={{ opacity: heroOpacity, y: heroY, pointerEvents: heroEvents }} className="absolute inset-0 z-30 mx-auto flex max-w-7xl flex-col justify-center px-6 sm:px-10">
-          <p className="font-serif text-[15px] italic text-[#f0c9b8]">A 40-minute nutrition module for college students</p>
+          <p className="font-serif text-[15px] italic text-[#f0c9b8]">A 45-minute nutrition module for college students</p>
           <h1 className="font-serif mt-5 max-w-[11ch] text-[clamp(46px,7.6vw,120px)] font-medium uppercase leading-[0.9] tracking-[-0.01em] text-[#f6ead9]">
             What&rsquo;s really on your plate?
           </h1>
           <p className="mt-6 max-w-[38ch] text-[16px] leading-relaxed text-[#f6ead9]/80 sm:text-[17px]">
-            Read a meal by what it gives you, size portions with your hand, and build a plate that fits your day.
+            Follow food through your body, find the pairings that help it absorb, and build meals that fit your real day.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/start" className="rounded-full bg-[#f6ead9] px-7 py-3.5 text-[15px] font-semibold text-[#5a1610] transition-transform hover:scale-[1.03]">

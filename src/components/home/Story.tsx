@@ -108,7 +108,7 @@ export function FourRoles() {
         </h2>
         <p className="mt-5 max-w-[52ch] text-[17px] leading-relaxed text-muted">
           Some foods play more than one. Beans are protein, carbohydrate, and fiber at once. Peanut butter is grouped with protein, but most of its
-          energy is fat. That&rsquo;s where the module starts.
+          energy is fat. The module starts here, then follows what your body does with each one.
         </p>
         <div className="mt-14 grid gap-4 lg:grid-cols-2">
           {ROLE_PANELS.map((p, i) => (
@@ -143,20 +143,21 @@ export function FourRoles() {
 
 /* ── The route through the module ── */
 const ROUTE = [
-  { t: "Pre-check", m: "6 min", b: "Eight questions on what you already know. Pick “I’m not sure” when you are.", img: "/food/crackers.webp" },
-  { t: "What's really in it", m: "5 min", b: "Same shelf, very different food. Judge one portion, not the name.", img: "/food/yogurt.webp" },
-  { t: "How much is there", m: "6 min", b: "Size a plate with your hand, spot the energy you can’t see, and adjust before you remove.", img: "/food/hand-palm.webp" },
-  { t: "What today calls for", m: "6 min", b: "How long since you ate, and what’s coming next.", img: "/food/banana.webp" },
-  { t: "Fix it for the situation", m: "8 min", b: "Four questions on real situations, and a look at the whole day.", img: "/food/salmon.webp" },
-  { t: "Post-check", m: "6 min", b: "Eight new questions. See how far you moved.", img: "/food/apple.webp" },
+  { t: "Pre-check", m: "7 min", b: "Nine questions on what you already know. Pick “I’m not sure” when you are.", img: "/food/crackers.webp" },
+  { t: "How food becomes you", m: "6 min", b: "Follow a bite through your body, and see why some meals last longer.", img: "/food/oatmeal.webp" },
+  { t: "What your body keeps", m: "5 min", b: "Sort what your body stores from what it flushes — and why protein needs spreading out.", img: "/food/egg.webp" },
+  { t: "Absorption partners", m: "6 min", b: "Iron, calcium, vitamin D: what helps your body take them in, and what blocks it.", img: "/food/lemon.webp" },
+  { t: "Calories vs nutrients", m: "7 min", b: "Same calories, very different food. Fat types, hand portions, and hidden oil.", img: "/food/olive-oil.webp" },
+  { t: "Real life", m: "7 min", b: "Plan a real student's day, then judge what you hear on campus.", img: "/food/banana.webp" },
+  { t: "Post-check", m: "7 min", b: "Nine new questions. See how far you moved.", img: "/food/apple.webp" },
 ];
 
 export function Route() {
   return (
     <section className="bg-night text-[#fdfbee]">
       <div className="mx-auto max-w-7xl px-6 py-28 sm:px-10">
-        <h2 className="font-display max-w-[14ch] text-[clamp(36px,5vw,72px)] font-extrabold leading-[0.92] tracking-[-0.02em]">How the 40 minutes go</h2>
-        <ol className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <h2 className="font-display max-w-[14ch] text-[clamp(36px,5vw,72px)] font-extrabold leading-[0.92] tracking-[-0.02em]">How the 45 minutes go</h2>
+        <ol className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {ROUTE.map((r, i) => (
             <motion.li
               key={r.t}

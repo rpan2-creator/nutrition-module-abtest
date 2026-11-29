@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { FlowHeader, Button, useFlowGuard } from "@/components/Shell";
 import { completePhase } from "@/lib/flow";
 import { track } from "@/lib/track";
@@ -13,6 +13,7 @@ import { Coach } from "@/components/Coach";
 import { coachSay } from "@/lib/coach";
 
 import { INTRO } from "@/content/coach";
+import { NutrientGuide, NUTRIENTS } from "@/components/module/teach2";
 
 const POS_KEY = "nm-learn-pos";
 const PROGRESS_KEY = "nm-learn-progress";
@@ -35,6 +36,7 @@ export default function LearnPage() {
   const [tried, setTried] = useState<Record<string, boolean>>({});
   const [finishing, setFinishing] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [guide, setGuide] = useState(false);
   const enteredAt = useRef(0);
   const tryRef = useRef<HTMLDivElement>(null);
 
@@ -140,10 +142,16 @@ export default function LearnPage() {
   const inChapter = LESSONS.filter((l) => l.chapter === lesson.chapter);
   const pos = inChapter.indexOf(lesson);
   const Try = lesson.Try;
+  const reached = Math.max(lesson.chapter, ...LESSONS.filter((l) => tried[l.id]).map((l) => l.chapter + 1), 0);
+  const guideOpen = NUTRIENTS.filter((n) => n.part <= reached).length;
+  function openGuide() {
+    setGuide(true);
+    track({ phase: "learn", screen: lesson.id, event_type: "click", meta: { action: "nutrient_guide_open", unlocked: guideOpen } });
+  }
 
   return (
     <>
-      <FlowHeader phase="learn" right={lesson.chapter < 4 ? `Part ${lesson.chapter + 1} of 4` : "Wrap-up"} />
+      <FlowHeader phase="learn" right={lesson.chapter < 5 ? `Big idea ${lesson.chapter + 1} of 5` : "Wrap-up"} />
 
       {/* lesson index: finished lessons can be revisited; later ones open in order */}
       <nav aria-label="Lessons" className="sticky top-[84px] z-20 border-b border-line bg-porcelain/95 backdrop-blur lg:hidden">
@@ -212,13 +220,24 @@ export default function LearnPage() {
                 );
               })}
             </div>
+            <button onClick={openGuide} className="group mt-7 flex w-full items-center gap-3 rounded-2xl border border-line bg-tray p-3 text-left transition-[border-color,transform] hover:-translate-y-0.5 hover:border-ink">
+              <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cream-2">
+                <img src="/food/broccoli.webp" alt="" className="illus h-8 w-8 transition-transform group-hover:rotate-12" />
+              </span>
+              <span>
+                <span className="block text-[14px] font-semibold">Nutrient guide</span>
+                <span className="block text-[12px] text-muted">
+                  Optional · {guideOpen} of {NUTRIENTS.length} unlocked
+                </span>
+              </span>
+            </button>
           </nav>
         </aside>
 
       <main className="min-w-0 pb-24 pt-6 lg:pt-8">
         <motion.section key={lesson.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="bg-porcelain" aria-labelledby="lesson-title">
           <p className="text-[14px] font-semibold text-red">
-            {lesson.chapter < 4 ? `Part ${lesson.chapter + 1} · Lesson ${pos + 1} of ${inChapter.length}` : "Take it with you"} · about {lesson.minutes} min
+            {lesson.chapter < 5 ? `Big idea ${lesson.chapter + 1}${inChapter.length > 1 ? ` · Lesson ${pos + 1} of ${inChapter.length}` : ""}` : "Take it with you"} · about {lesson.minutes} min
           </p>
           <h1 id="lesson-title" className="font-display mt-1 max-w-[18ch] text-[clamp(36px,5.4vw,68px)] font-extrabold leading-[0.92] tracking-[-0.02em]">
             {lesson.title}
@@ -289,6 +308,16 @@ export default function LearnPage() {
         </div>
       </main>
       </div>
+      {/* mobile: nutrient guide button */}
+      <button
+        onClick={openGuide}
+        className="fixed bottom-4 left-3 z-30 flex items-center gap-1.5 rounded-full border border-line bg-tray py-1 pl-1 pr-3 text-[12.5px] font-semibold shadow-md lg:hidden"
+        aria-label="Open the nutrient guide"
+      >
+        <img src="/food/broccoli.webp" alt="" className="illus h-6 w-6" />
+        Guide
+      </button>
+      <AnimatePresence>{guide && <NutrientGuide unlockedPart={reached} onClose={() => setGuide(false)} />}</AnimatePresence>
       <Coach />
     </>
   );

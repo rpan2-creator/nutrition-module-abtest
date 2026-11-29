@@ -8,7 +8,7 @@ import { Analytics } from "@/lib/posthog";
 export const metadata: Metadata = {
   title: "What's in your bowl? · A practical nutrition module",
   description:
-    "A 40-minute module on reading real meals: what's in them, how much, and what the day calls for.",
+    "A 45-minute interactive module: how food becomes energy, what your body keeps, absorption partners, calories vs nutrients, and real-life choices.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -164,7 +164,7 @@ export default function StartPage() {
       <main className="mx-auto max-w-2xl px-5 py-12 sm:py-16">
         <h1 className="font-display text-[clamp(34px,5vw,56px)] font-bold leading-[0.95]">{STUDY_INFO.title}</h1>
 
-        {/* the guide says hello, and the 40 minutes at a glance */}
+        {/* the guide says hello, and the 45 minutes at a glance */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -175,15 +175,14 @@ export default function StartPage() {
             <Bowl mood="happy" />
           </div>
           <p className="text-[15.5px] leading-snug">
-            <span className="font-semibold">Hi, I&rsquo;m Bo.</span> I&rsquo;ll point things out as you work through the lessons. First, please read the study
-            details below.
+            <span className="font-semibold">Hi, I&rsquo;m Bo.</span> I&rsquo;ll point things out and talk you through the lessons — turn your sound on if you can (you can mute me any time). First, please read the study details below.
           </p>
         </motion.div>
-        <ol className="mt-4 grid grid-cols-3 gap-2 text-center text-[13.5px]" aria-label="How the 40 minutes go">
+        <ol className="mt-4 grid grid-cols-3 gap-2 text-center text-[13.5px]" aria-label="How the 45 minutes go">
           {[
-            ["Pre-check", "about 6 min"],
-            ["Lessons", "about 25 min"],
-            ["Post-check", "about 6 min"],
+            ["Pre-check", "about 7 min"],
+            ["Five big ideas", "about 30 min"],
+            ["Post-check", "about 7 min"],
           ].map(([t, m], k) => (
             <motion.li
               key={t}
