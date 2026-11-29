@@ -15,6 +15,7 @@ import { coachSay } from "@/lib/coach";
 import { INTRO } from "@/content/coach";
 import { NutrientGuide, NUTRIENTS } from "@/components/module/teach2";
 import { ChapterOpener } from "@/components/v5/ChapterOpener";
+import { ConditionProvider } from "@/components/v5/TaskFrame";
 
 const POS_KEY = "nm-learn-pos";
 const PROGRESS_KEY = "nm-learn-progress";
@@ -78,7 +79,7 @@ export default function LearnPage() {
 
   useEffect(() => {
     if (!session) return;
-    const t = setTimeout(() => coachSay({ text: INTRO[lesson.id] ?? "Let's keep going.", mood: "happy", wave: true }), 700);
+    const t = setTimeout(() => coachSay({ id: `intro-${lesson.id}`, text: INTRO[lesson.id] ?? "Let's keep going.", mood: "happy", wave: true, gesture: "wave" }), 700);
     return () => clearTimeout(t);
   }, [session, lesson.id]);
 
@@ -86,7 +87,7 @@ export default function LearnPage() {
   learnedRef.current = learned;
   const markLearned = useCallback(() => {
     if (learnedRef.current[lesson.id]) return;
-    setTimeout(() => coachSay({ text: "You've seen all the slides. Press “Try it yourself” when you're ready.", mood: "happy" }), 0);
+    setTimeout(() => coachSay({ id: "slides-done", text: "You've seen all the slides. Press Try it yourself when you're ready.", mood: "happy", gesture: "point" }), 0);
     setLearned((d) => (d[lesson.id] ? d : { ...d, [lesson.id]: true }));
   }, [lesson.id]);
   const markTried = useCallback(() => setTried((d) => (d[lesson.id] ? d : { ...d, [lesson.id]: true })), [lesson.id]);
@@ -96,7 +97,7 @@ export default function LearnPage() {
   function startTry() {
     track({ phase: "learn", screen: lesson.id, event_type: "click", meta: { action: "start_try", learn_ms: Math.round(performance.now() - enteredAt.current) } });
     setStep("try");
-    coachSay({ text: "Your turn. Make your best guess first — you'll see why after.", mood: "encourage" });
+    coachSay({ id: "try-start", text: "Your turn. Make your best guess first. You'll see why after.", mood: "encourage", gesture: "point" });
     setTimeout(() => tryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   }
 
@@ -187,39 +188,24 @@ export default function LearnPage() {
         <aside className="hidden lg:block">
           <nav aria-label="Course outline" className="sticky top-[100px] py-8">
             <p className="text-[12px] font-semibold tracking-[0.04em] text-muted">COURSE OUTLINE</p>
-            <div className="mt-4 grid gap-5">
-              {CHAPTERS.map((c, ci) => {
-                const ls = LESSONS.map((l, li) => ({ l, li })).filter((x) => x.l.chapter === ci);
-                return (
-                  <div key={c}>
-                    <p className={`text-[12.5px] font-semibold ${ci === lesson.chapter ? "text-ink" : "text-muted"}`}>{c}</p>
-                    <ul className="mt-1.5 grid gap-0.5">
-                      {ls.map(({ l, li }) => (
-                        <li key={l.id}>
-                          <button
-                            onClick={() => jump(li)}
-                            disabled={!unlocked(li)}
-                            aria-current={li === index ? "page" : undefined}
-                            className={`flex w-full items-start gap-2.5 rounded-lg py-1.5 pl-2 pr-1 text-left text-[13.5px] leading-snug transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                              li === index ? "border-l-2 border-red bg-cream-2 font-semibold" : "hover:bg-cream-2"
-                            }`}
-                          >
-                            <span
-                              className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border text-[9px] ${tried[l.id] ? "tick border-ok bg-ok text-porcelain" : "border-line"}`}
-                              aria-hidden
-                            >
-                              {tried[l.id] ? "✓" : ""}
-                            </span>
-                            {l.title}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
-              })}
-            </div>
-            <button onClick={openGuide} className="group mt-7 flex w-full items-center gap-3 rounded-2xl border border-line bg-tray p-3 text-left transition-[border-color,transform] hover:-translate-y-0.5 hover:border-ink">
+            <ol className="mt-3 grid gap-1">
+              {LESSONS.map((l, li) => (
+                <li key={l.id}>
+                  <button
+                    onClick={() => jump(li)}
+                    disabled={!unlocked(li)}
+                    aria-current={li === index ? "page" : undefined}
+                    className={`flex w-full items-center gap-2.5 rounded-xl py-2 pl-2.5 pr-2 text-left text-[14px] leading-snug transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-40 ${li === index ? "bg-cream-2 font-semibold" : "hover:bg-cream-2/70"}`}
+                  >
+                    <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border text-[10px] font-semibold ${tried[l.id] ? "border-ok bg-ok text-porcelain" : li === index ? "border-ink text-ink" : "border-line text-muted"}`} aria-hidden>
+                      {tried[l.id] ? "✓" : l.chapter < 5 ? l.chapter + 1 : "★"}
+                    </span>
+                    {l.title}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <button onClick={openGuide} className="group mt-5 flex w-full items-center gap-3 rounded-2xl border border-line bg-tray p-3 text-left transition-[border-color,transform] hover:-translate-y-0.5 hover:border-ink">
               <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cream-2">
                 <img src="/food/broccoli.webp" alt="" className="illus h-8 w-8 transition-transform group-hover:rotate-12" />
               </span>
@@ -270,7 +256,9 @@ export default function LearnPage() {
           </ol>
 
           <div className="mt-6">
-            <LearnSlides key={lesson.id} id={lesson.id} slides={lesson.slides} onDone={markLearned} open={preview} />
+            <ConditionProvider value={session.condition}>
+              <LearnSlides key={lesson.id} id={lesson.id} slides={lesson.slides} onDone={markLearned} open={preview} />
+            </ConditionProvider>
             {step === "learn" && canTry && (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-6 flex justify-end">
                 <Button onClick={startTry}>Try it yourself</Button>

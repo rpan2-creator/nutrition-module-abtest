@@ -14,7 +14,12 @@ export interface CoachLine {
   mood?: Mood;
   /** Bo waves while saying it (greetings). */
   wave?: boolean;
+  /** Stable id of a pre-recorded line (public/voice/<id>.mp3). Falls back to text lookup. */
+  id?: string;
+  /** A gesture Bo makes while saying it. */
+  gesture?: Gesture;
 }
+export type Gesture = "wave" | "point" | "cheer" | "nod" | "think" | "shrug" | "write" | "peek";
 
 const EVT = "nm-coach";
 export const TRACK_EVT = "nm-track";

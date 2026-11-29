@@ -345,6 +345,9 @@ export function RileyTask({ condition, onDone }: P) {
       who="Riley, lunch at 12, class until 4"
       scenario={<>Riley feels sluggish after this lunch and wants something lighter that still lasts until class ends: three fists of rice, a palm of chicken and three thumbs of creamy sauce.</>}
       prompt="Adjust Riley's plate."
+      hint="Don't delete whole roles. Which items hide a lot of energy in a small amount, and which portion is bigger than it needs to be?"
+      solution={<>Keep the chicken, cut the rice to 1–2 fists, add vegetables, and make the creamy sauce smaller or swap it for a lighter one.</>}
+      explainPrompt="Which change cut the most energy, and why didn't you remove it completely?"
       grade={(r) => {
         const rice = r.rice >= 1 && r.rice <= 2;
         const prot = r.chicken >= 1;
@@ -497,14 +500,14 @@ function playDay(p: Day): Moment[] {
     p.b === "skip" || p.b === "coffee"
       ? "Nothing in the tank since last night. Jamie can't focus."
       : p.b === "donut"
-        ? "The sugar rush faded by 10. Now Jamie is crashing."
+        ? "That fast energy faded by 10. Now Jamie is running low."
         : "Carbohydrate plus protein and fiber: Jamie is still sharp.";
   const pmOk = p.l === "sandwich" || p.l === "bowl";
   const pmText =
     p.l === "skip"
       ? "Running on empty since breakfast."
       : p.l === "chips"
-        ? "Chips and soda spiked and dropped. Jamie's fading."
+        ? "Chips and soda came fast and faded fast. Jamie's running low."
         : p.l === "burger"
           ? "A huge, greasy lunch — Jamie feels heavy and sleepy."
           : "A balanced lunch is still doing its job.";

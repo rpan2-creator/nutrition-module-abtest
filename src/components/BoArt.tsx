@@ -111,12 +111,12 @@ export function Bowl({
         reduce
           ? undefined
           : react === "hop"
-            ? { y: [0, -18, 0, -6, 0], scaleY: [1, 1.06, 0.9, 1.02, 1], scaleX: [1, 0.95, 1.08, 0.99, 1] }
+            ? { y: [0, -5, 0], rotate: [0, -3, 0], scaleY: [1, 1.02, 1] }
             : react === "tilt"
-              ? { x: [0, -4, 4, -3, 2, 0], rotate: [0, -6, 6, -4, 2, 0] }
+              ? { rotate: [0, -6, 3, 0], x: [0, -1.5, 1, 0] }
               : { y: 0, rotate: 0, scaleX: 1, scaleY: 1, x: 0 }
       }
-      transition={{ duration: react === "tilt" ? 0.6 : 0.75, ease: "easeOut" }}
+      transition={{ duration: 0.9, ease: [0.45, 0, 0.25, 1] }}
       style={{ transformOrigin: "50% 92%" }}
     >
       <defs>
@@ -140,7 +140,7 @@ export function Bowl({
       </defs>
 
       {/* ground shadow */}
-      <motion.ellipse cx="60" cy="113" rx="30" ry="4" fill="rgba(46,27,18,.18)" animate={react === "hop" && !reduce ? { rx: [30, 20, 34, 28, 30], opacity: [1, 0.5, 1, 0.9, 1] } : {}} transition={{ duration: 0.75 }} />
+      <motion.ellipse cx="60" cy="113" rx="30" ry="4" fill="rgba(46,27,18,.18)" animate={react === "hop" && !reduce ? { rx: [30, 26, 30], opacity: [1, 0.75, 1] } : {}} transition={{ duration: 0.9 }} />
 
       {/* feet */}
       <g fill="#d9c29b" stroke={INK} strokeWidth="1.8">
@@ -320,8 +320,8 @@ export function Bowl({
                 d={star ? "M0-6L1.7-1.7 6 0 1.7 1.7 0 6-1.7 1.7-6 0-1.7-1.7z" : "M-3-1.5h6v3h-6z"}
                 fill={c as string}
                 initial={{ x: 60, y: 60, scale: 0, rotate: 0 }}
-                animate={{ x: x as number, y: y as number, scale: [0, 1.5, 1], rotate: 180 }}
-                transition={{ duration: 0.7, ease: "easeOut", delay: k * 0.03 }}
+                animate={{ x: x as number, y: y as number, scale: [0, 1.1, 0.9], rotate: 120 }}
+                transition={{ duration: 0.9, ease: [0.3, 0.7, 0.2, 1], delay: k * 0.04 }}
               />
             ))}
           </motion.g>

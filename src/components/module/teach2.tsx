@@ -392,8 +392,8 @@ export function DaySimulator({ onDone }: { onDone?: () => void }) {
   const prevCount = useRef(ws.length);
 
   useEffect(() => {
-    if (ws.length < prevCount.current && ws.length > 0) coachSay({ text: `One fewer warning. ${ws.length} to go.`, mood: "happy" });
-    if (solved && prevCount.current > 0 && edits > 0) coachSay({ text: "No warnings. Jamie has fuel for class and practice.", mood: "wow" });
+    if (ws.length < prevCount.current && ws.length > 0) coachSay({ id: `sim-${ws.length}`, text: `One fewer warning. ${["", "One", "Two", "Three", "Four", "Five", "Six"][ws.length] ?? ws.length} to go.`, mood: "happy", gesture: "nod" });
+    if (solved && prevCount.current > 0 && edits > 0) coachSay({ id: "sim-clear", text: "No warnings. Jamie has fuel for class and practice.", mood: "wow", gesture: "cheer" });
     prevCount.current = ws.length;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ws.length]);
@@ -695,11 +695,11 @@ export function ClaimCards({ onDone }: { onDone?: () => void }) {
 /* ═══════════════════ Wrap-up: five big ideas ═══════════════════ */
 
 export const BIG_IDEAS = [
-  { n: 1, t: "How food becomes you", a: "Carbohydrate is fast fuel; protein, fat and fiber slow digestion down so a meal lasts.", img: "/food/oatmeal.webp" },
-  { n: 2, t: "What your body keeps", a: "Protein, B vitamins and vitamin C aren't saved for later, so eat them through the day and the week.", img: "/food/egg.webp" },
-  { n: 3, t: "Absorption partners", a: "What you eat together matters: vitamin C helps plant iron, tea at the meal blocks it, vitamin D helps calcium.", img: "/food/lemon.webp" },
-  { n: 4, t: "Calories vs nutrients", a: "The same calories can bring very different nutrients. Watch oil and sauces; choose unsaturated fats more often.", img: "/food/olive-oil.webp" },
-  { n: 5, t: "Real life", a: "What helps depends on your day: when you last ate and what's next. Check claims before you buy them.", img: "/food/banana.webp" },
+  { n: 1, t: "What's in your food", a: "Most foods play several roles. Fat has 9 kcal per gram; carbohydrate and protein have 4. Small nutrients do big jobs.", img: "/food/milk.webp" },
+  { n: 2, t: "What makes a meal last", a: "Keep the carbohydrate, slow it down: whole not juiced, whole grain, and a protein, fat or fiber partner.", img: "/food/oatmeal.webp" },
+  { n: 3, t: "What your body needs", a: "Protein and vitamin C aren't saved for later, so spread them out. Practice days need more fuel and water.", img: "/food/egg.webp" },
+  { n: 4, t: "How much is on the plate", a: "Same calories, different nutrients. Size it with your hand; watch oil, sauces and sweet drinks.", img: "/food/olive-oil.webp" },
+  { n: 5, t: "Real life", a: "What helps depends on when you last ate and what's next. Check claims with the four ideas above.", img: "/food/banana.webp" },
 ];
 
 export function Takeaways() {
@@ -744,24 +744,24 @@ export const NUTRIENTS: Dex[] = [
   { id: "protein", name: "Protein", group: "The big three + fiber", color: "#8f1d3a", part: 0, foods: FD("chicken", "egg", "tofu"), keep: "No spare tank", what: "Builds and repairs muscle; digests slowly, so meals last. 4 kcal per gram.", where: "Eggs, yogurt, chicken, fish, tofu, beans, lentils" },
   { id: "fat", name: "Fat", group: "The big three + fiber", color: "#8a6d1d", part: 0, foods: FD("olive-oil", "avocado", "almonds"), keep: "Large store", what: "Concentrated energy (9 kcal per gram); carries vitamins A, D, E, K.", where: "Oils, nuts, seeds, avocado, fish, dairy" },
   { id: "fiber", name: "Fiber", group: "The big three + fiber", color: "#4f7a2b", part: 0, foods: FD("broccoli", "black-beans", "raspberries"), what: "Slows sugar into the blood and feeds your gut bacteria.", where: "Vegetables, fruit, beans, whole grains" },
-  { id: "unsat", name: "Unsaturated fat", group: "The big three + fiber", color: "#4f7a2b", part: 3, foods: FD("olive-oil", "walnuts", "avocado"), what: "Liquid at room temperature; the type to choose more often.", where: "Olive oil, nuts, avocado, fish" },
-  { id: "omega3", name: "Omega-3", group: "The big three + fiber", color: "#4a6fa5", part: 3, foods: FD("salmon", "walnuts"), what: "An unsaturated fat your body can't make on its own.", where: "Salmon, sardines, walnuts, flax, chia" },
-  { id: "b2", name: "Vitamin B2", group: "Water-soluble vitamins", color: "#c99a00", part: 1, foods: FD("milk", "yogurt", "egg"), keep: "Not stored", what: "Helps turn food into energy. Extra leaves in urine — that's the bright yellow.", where: "Milk, yogurt, eggs, fortified cereal" },
-  { id: "b12", name: "Vitamin B12", group: "Water-soluble vitamins", color: "#8f1d3a", part: 1, foods: FD("egg", "salmon", "milk"), keep: "Stored for years", what: "Needed for blood and nerves. Found naturally only in animal foods.", where: "Meat, fish, eggs, dairy; fortified plant milk for vegans" },
-  { id: "folate", name: "Folate", group: "Water-soluble vitamins", color: "#4f7a2b", part: 1, foods: FD("spinach", "lentils", "black-beans"), keep: "Not stored much", what: "Helps make new cells.", where: "Leafy greens, beans, lentils, fortified bread" },
-  { id: "c", name: "Vitamin C", group: "Water-soluble vitamins", color: "#e07a14", part: 1, foods: FD("orange", "bell-pepper", "raspberries"), keep: "Not stored", partner: "Helps you absorb plant iron", what: "Helps heal tissue and protects cells.", where: "Bell peppers, citrus, berries, broccoli, tomatoes" },
-  { id: "a", name: "Vitamin A", group: "Fat-soluble vitamins", color: "#b4430f", part: 1, foods: FD("carrot", "sweet-potato", "spinach"), keep: "Stored in the liver", partner: "Absorbed better with a little fat", what: "Vision and immune function.", where: "Carrots, sweet potato, spinach, eggs" },
-  { id: "d", name: "Vitamin D", group: "Fat-soluble vitamins", color: "#d9a400", part: 2, foods: FD("salmon", "egg", "milk"), keep: "Stored", partner: "Helps you absorb calcium", what: "Made in skin from sunlight — too weak in winter this far north.", where: "Salmon, egg yolk, fortified milk" },
-  { id: "e", name: "Vitamin E", group: "Fat-soluble vitamins", color: "#8a6d1d", part: 2, foods: FD("almonds", "pumpkin-seeds", "olive-oil"), keep: "Stored", what: "Protects cells from damage.", where: "Nuts, seeds, vegetable oils" },
-  { id: "k", name: "Vitamin K", group: "Fat-soluble vitamins", color: "#2f6b3a", part: 2, foods: FD("spinach", "broccoli"), keep: "Stored", what: "Helps blood clot.", where: "Leafy greens, broccoli" },
-  { id: "iron", name: "Iron", group: "Minerals", color: "#8f1d3a", part: 2, foods: FD("steak", "lentils", "tofu"), partner: "Vitamin C helps; tea at the meal blocks", what: "Carries oxygen in your blood. Low iron can leave you tired.", where: "Meat, fish; beans, lentils, tofu, fortified cereal" },
-  { id: "calcium", name: "Calcium", group: "Minerals", color: "#4a6fa5", part: 2, foods: FD("milk", "soy-milk", "yogurt"), partner: "Vitamin D helps you absorb it", what: "Bones, teeth and every muscle movement.", where: "Dairy, fortified plant milk, calcium-set tofu" },
-  { id: "zinc", name: "Zinc", group: "Minerals", color: "#6f6060", part: 2, foods: FD("steak", "pumpkin-seeds", "chickpeas"), what: "Immune function and healing. Absorbs better from animal foods.", where: "Meat, shellfish, beans, seeds, nuts" },
-  { id: "mg", name: "Magnesium", group: "Minerals", color: "#4f7a2b", part: 3, foods: FD("almonds", "spinach", "black-beans"), what: "Muscle and nerve function, energy use.", where: "Nuts, seeds, beans, whole grains, leafy greens" },
-  { id: "potassium", name: "Potassium", group: "Minerals", color: "#b86e00", part: 3, foods: FD("banana", "potato", "yogurt"), what: "Fluid balance and muscle contractions.", where: "Bananas, potatoes, beans, yogurt" },
-  { id: "na", name: "Sodium", group: "Minerals", color: "#6f6060", part: 3, foods: FD("chips", "ramen", "pretzels"), what: "Needed in small amounts; most people get too much from packaged food.", where: "Salt, chips, instant noodles, processed meat" },
-  { id: "creatine", name: "Creatine", group: "Other things you'll hear about", color: "#8f1d3a", part: 4, foods: FD("steak", "salmon"), what: "Energy for short, hard efforts. Your body makes it; some comes from meat and fish.", where: "Beef, fish (supplements: ask a doctor or RD)" },
-  { id: "caffeine", name: "Caffeine", group: "Other things you'll hear about", color: "#6b2f1a", part: 4, foods: FD("coffee", "tea", "energy-drink"), what: "A stimulant, not a nutrient. It doesn't fill an eating gap.", where: "Coffee, tea, energy drinks, soda" },
+  { id: "unsat", name: "Unsaturated fat", group: "The big three + fiber", color: "#4f7a2b", part: 0, foods: FD("olive-oil", "walnuts", "avocado"), what: "Liquid at room temperature; the type to choose more often.", where: "Olive oil, nuts, avocado, fish" },
+  { id: "omega3", name: "Omega-3", group: "The big three + fiber", color: "#4a6fa5", part: 0, foods: FD("salmon", "walnuts"), what: "An unsaturated fat your body can't make on its own.", where: "Salmon, sardines, walnuts, flax, chia" },
+  { id: "b2", name: "Vitamin B2", group: "Water-soluble vitamins", color: "#c99a00", part: 0, foods: FD("milk", "yogurt", "egg"), keep: "Not stored", what: "Helps turn food into energy. Extra leaves in urine — that's the bright yellow.", where: "Milk, yogurt, eggs, fortified cereal" },
+  { id: "b12", name: "Vitamin B12", group: "Water-soluble vitamins", color: "#8f1d3a", part: 0, foods: FD("egg", "salmon", "milk"), keep: "Stored for years", what: "Needed for blood and nerves. Found naturally only in animal foods.", where: "Meat, fish, eggs, dairy; fortified plant milk for vegans" },
+  { id: "folate", name: "Folate", group: "Water-soluble vitamins", color: "#4f7a2b", part: 0, foods: FD("spinach", "lentils", "black-beans"), keep: "Not stored much", what: "Helps make new cells.", where: "Leafy greens, beans, lentils, fortified bread" },
+  { id: "c", name: "Vitamin C", group: "Water-soluble vitamins", color: "#e07a14", part: 0, foods: FD("orange", "bell-pepper", "raspberries"), keep: "Not stored", partner: "Helps you absorb plant iron", what: "Helps heal tissue and protects cells.", where: "Bell peppers, citrus, berries, broccoli, tomatoes" },
+  { id: "a", name: "Vitamin A", group: "Fat-soluble vitamins", color: "#b4430f", part: 0, foods: FD("carrot", "sweet-potato", "spinach"), keep: "Stored in the liver", partner: "Absorbed better with a little fat", what: "Vision and immune function.", where: "Carrots, sweet potato, spinach, eggs" },
+  { id: "d", name: "Vitamin D", group: "Fat-soluble vitamins", color: "#d9a400", part: 0, foods: FD("salmon", "egg", "milk"), keep: "Stored", partner: "Helps you absorb calcium", what: "Made in skin from sunlight — too weak in winter this far north.", where: "Salmon, egg yolk, fortified milk" },
+  { id: "e", name: "Vitamin E", group: "Fat-soluble vitamins", color: "#8a6d1d", part: 0, foods: FD("almonds", "pumpkin-seeds", "olive-oil"), keep: "Stored", what: "Protects cells from damage.", where: "Nuts, seeds, vegetable oils" },
+  { id: "k", name: "Vitamin K", group: "Fat-soluble vitamins", color: "#2f6b3a", part: 0, foods: FD("spinach", "broccoli"), keep: "Stored", what: "Helps blood clot.", where: "Leafy greens, broccoli" },
+  { id: "iron", name: "Iron", group: "Minerals", color: "#8f1d3a", part: 0, foods: FD("steak", "lentils", "tofu"), partner: "Vitamin C helps; tea at the meal blocks", what: "Carries oxygen in your blood. Low iron can leave you tired.", where: "Meat, fish; beans, lentils, tofu, fortified cereal" },
+  { id: "calcium", name: "Calcium", group: "Minerals", color: "#4a6fa5", part: 0, foods: FD("milk", "soy-milk", "yogurt"), partner: "Vitamin D helps you absorb it", what: "Bones, teeth and every muscle movement.", where: "Dairy, fortified plant milk, calcium-set tofu" },
+  { id: "zinc", name: "Zinc", group: "Minerals", color: "#6f6060", part: 0, foods: FD("steak", "pumpkin-seeds", "chickpeas"), what: "Immune function and healing. Absorbs better from animal foods.", where: "Meat, shellfish, beans, seeds, nuts" },
+  { id: "mg", name: "Magnesium", group: "Minerals", color: "#4f7a2b", part: 0, foods: FD("almonds", "spinach", "black-beans"), what: "Muscle and nerve function, energy use.", where: "Nuts, seeds, beans, whole grains, leafy greens" },
+  { id: "potassium", name: "Potassium", group: "Minerals", color: "#b86e00", part: 0, foods: FD("banana", "potato", "yogurt"), what: "Fluid balance and muscle contractions.", where: "Bananas, potatoes, beans, yogurt" },
+  { id: "na", name: "Sodium", group: "Minerals", color: "#6f6060", part: 0, foods: FD("chips", "ramen", "pretzels"), what: "Needed in small amounts; most people get too much from packaged food.", where: "Salt, chips, instant noodles, processed meat" },
+  { id: "creatine", name: "Creatine", group: "Other things you'll hear about", color: "#8f1d3a", part: 0, foods: FD("steak", "salmon"), what: "Energy for short, hard efforts. Your body makes it; some comes from meat and fish.", where: "Beef, fish (supplements: ask a doctor or RD)" },
+  { id: "caffeine", name: "Caffeine", group: "Other things you'll hear about", color: "#6b2f1a", part: 0, foods: FD("coffee", "tea", "energy-drink"), what: "A stimulant, not a nutrient. It doesn't fill an eating gap.", where: "Coffee, tea, energy drinks, soda" },
 ];
 
 export function NutrientGuide({ unlockedPart, onClose }: { unlockedPart: number; onClose: () => void }) {

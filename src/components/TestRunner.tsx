@@ -42,7 +42,7 @@ function progressKey(which: "pre" | "post") {
  * question can't be used to rethink answers several questions back. The final
  * answer is scored; the first answer and whether it changed are kept too.
  */
-const KC_IDEA: Record<string, number> = { digestion_speed: 0, multi_roles: 0, causal_justification: 0, storage: 1, protein_spread: 1, energy_use: 1, absorption: 2, micronutrient_source: 2, calorie_density: 3, portion_estimation: 3, needs_timing: 4, hydration: 4 };
+const KC_IDEA: Record<string, number> = { micronutrient_source: 0, energy_calc: 0, multi_roles: 0, digestion_speed: 1, causal_justification: 1, storage: 2, protein_spread: 2, energy_use: 2, calorie_density: 3, hidden_energy: 3, portion_estimation: 3, needs_timing: 4, hydration: 4 };
 
 export default function TestRunner({ which }: { which: "pre" | "post" }) {
   const router = useRouter();

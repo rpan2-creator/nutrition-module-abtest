@@ -114,7 +114,7 @@ function judge(p: Plan) {
       text: am
         ? "Breakfast is still doing its job — Jamie is sharp."
         : fastAm
-          ? "The sugary breakfast spiked and crashed by 10."
+          ? "The sugary breakfast faded by 10."
           : meals.some((m) => m.t < 9.5 && food(m.food!).fuel !== false)
             ? "Breakfast was too small to last until noon."
             : "Nothing in the tank since last night. Jamie can't focus.",
@@ -166,14 +166,6 @@ function judge(p: Plan) {
             ? "Water: most of it at night means a thirsty day and a night of bathroom trips."
             : `Water: ${total} glasses is a lot more than needed.`,
   });
-  lines.push({
-    tone: supp ? "ok" : "wrong",
-    text: supp
-      ? "Supplements: none needed — Jamie eats a varied diet and has no deficiency a doctor has found."
-      : p.supp === "creatine"
-        ? "Supplements: “a teammate takes it” isn't a reason. Creatine is a question for a doctor or dietitian, not a default."
-        : "Supplements: that one replaces food or fuel. It can't do the job of a real meal or vegetables.",
-  });
   return { ok: am && pm && pr && bed && hyd && supp && !during, moments, lines, good: moments.filter((m) => m.ok).length + (hyd ? 0 : 0) };
 }
 
@@ -187,28 +179,29 @@ export function PlanDayTask({ condition, onDone }: { condition: Condition; onDon
       condition={condition}
       portrait={ART.jamie.focused}
       who="Jamie's Tuesday: class 9–12 and 1–4, soccer 5–7, bed at 11"
-      scenario={<>Right now Jamie skips breakfast, grabs a burger at 12:30 and eats a huge pasta plate at 9:30 pm. Plan a better day: when Jamie eats, what, how much water, and whether any supplement makes sense.</>}
+      scenario={<>Right now Jamie skips breakfast, grabs a burger at 12:30 and eats a huge pasta plate at 9:30 pm. Plan a better day: when Jamie eats, what, and when Jamie drinks water.</>}
       prompt="Plan Jamie's whole day."
       lockLabel="Lock in and play Jamie's day"
       grade={(p) => {
         const j = judge(p);
         return { correct: j.ok, headline: j.ok ? "Jamie's whole day works" : `${j.moments.filter((m) => m.ok).length} of 4 moments go well`, lines: j.lines };
       }}
-      explainPrompt="Before Jamie's day plays: why did you plan it this way? Write one sentence."
-      scaffold="Think: gaps between meals → what's coming next → water around practice → do supplements replace food?"
+      hint="Play the day in your head: how long since Jamie last ate at each moment, and what's coming next? Check the water around practice too."
+      solution={<>Breakfast around 8 (e.g. oatmeal), lunch around 12:30 (a normal-size meal), a small snack around 3:30–4, water before and during practice, and dinner around 7:30 after practice.</>}
+      explainPrompt="Explain one timing choice in your plan, and why it helps Jamie."
       why={
         <>
           Two questions decide what helps: <strong>how long since Jamie last ate</strong> and <strong>what&rsquo;s coming next</strong>. Eating about every 4 hours keeps
           energy up through class. A light, mostly-carbohydrate snack about an hour before practice fuels it without a heavy stomach, and water before and during practice
-          replaces what Jamie sweats out. A real dinner after practice helps recovery and leaves time to digest before bed. Supplements can&rsquo;t replace meals or
-          vegetables; they&rsquo;re for gaps a doctor has found.
+          replaces what Jamie sweats out. A real dinner after practice helps recovery and leaves time to digest before bed.
+          Every choice uses an idea from earlier: <em>what makes a meal last</em> (a slow breakfast), <em>what your body needs</em> (fuel and water around
+          practice) and <em>how much is on the plate</em> (no huge meal right before bed).
         </>
       }
       points={[
         { id: "gap", text: "No long gaps — something about every 4 hours" },
         { id: "practice", text: "A light snack about an hour before practice, water around it" },
         { id: "night", text: "Dinner after practice, not a huge meal right before bed" },
-        { id: "supp", text: "Supplements don't replace food" },
       ]}
       onDone={onDone}
     >
@@ -225,7 +218,7 @@ function Planner({ api }: { api: TaskApi<Plan> }) {
       { key: "dinner", t: 21.5, food: "pasta" },
     ],
     water: { am: 0, pm: 1, pr: 0, eve: 3 },
-    supp: null,
+    supp: "none",
   });
   const [sel, setSel] = useState<string | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
@@ -425,35 +418,11 @@ function Planner({ api }: { api: TaskApi<Plan> }) {
           <p className="mt-2 text-[12px] text-muted">{Object.values(plan.water).reduce((a, b) => a + b, 0)} glasses so far · food brings some water too</p>
         </div>
 
-        {/* 3 · supplements */}
-        <div className="rounded-[26px] bg-cream-2 p-4">
-          <p className="text-[14px] font-semibold">3 · Supplements — Jamie eats a varied diet and no doctor has found a deficiency</p>
-          <div className="mt-3 grid gap-1.5">
-            {SUPPS.map((s) => {
-              const on = plan.supp === s.id;
-              return (
-                <motion.button
-                  key={s.id}
-                  whileTap={{ scale: 0.97 }}
-                  disabled={api.locked}
-                  onClick={() => upd({ ...plan, supp: s.id })}
-                  aria-pressed={on}
-                  className={`flex items-center gap-2.5 rounded-xl border-2 bg-tray px-2 py-1.5 text-left text-[13px] font-semibold transition-colors ${on ? "border-ink" : "border-transparent hover:border-ink/25"}`}
-                >
-                  <img src={s.img} alt="" className="illus h-8 w-8 object-contain" />
-                  <span className="flex-1">{s.label}</span>
-                  <span className={`mark round ${on ? "on" : ""}`} aria-hidden />
-                </motion.button>
-              );
-            })}
-          </div>
-        </div>
       </div>
 
       {!api.locked && (
         <p className="text-[13px] text-muted">
-          {plan.supp === null ? "Choose a supplement option to lock in. " : ""}
-          {meals.some((m) => !m.food) ? "Every meal on the line needs a food." : ""}
+                    {meals.some((m) => !m.food) ? "Every meal on the line needs a food." : ""}
         </p>
       )}
 

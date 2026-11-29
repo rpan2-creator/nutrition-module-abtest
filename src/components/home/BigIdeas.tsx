@@ -11,11 +11,11 @@ import { motion, MotionValue, useReducedMotion, useScroll, useTransform } from "
 */
 
 export const IDEA_SCENES = [
-  { n: 1, word: "DIGEST", title: "How food becomes you", line: "Follow one spoonful from your mouth to your blood — and see why some breakfasts last until noon.", bg: "#efe2cb", fg: "#2e1b12", accent: "#c8402a" },
-  { n: 2, word: "KEEP", title: "What your body uses and keeps", line: "Some nutrients wait in storage. Others leave the same day. That decides how often you need them.", bg: "#f1d98f", fg: "#2e1b12", accent: "#8f1d3a" },
-  { n: 3, word: "PAIR", title: "Absorption partners", line: "Eating iron isn't absorbing it. Vitamin C helps; tea at the meal blocks it.", bg: "#cfd9b6", fg: "#24301a", accent: "#c8402a" },
-  { n: 4, word: "COUNT", title: "Calories vs nutrients", line: "Two snacks, both 200 kcal. One keeps you full for hours. Learn to see the difference.", bg: "#f2cdbd", fg: "#3b1f14", accent: "#4f7a2b" },
-  { n: 5, word: "LIVE", title: "Real life", line: "Plan a whole day — meals, water, supplements — then watch how it plays out.", bg: "#2e1b12", fg: "#f4e7d3", accent: "#e9b949" },
+  { n: 1, word: "INSIDE", title: "What's in your food", line: "Most foods play more than one role. Learn to see the carbohydrate, protein, fat and small-but-mighty nutrients inside a meal.", bg: "#efe2cb", fg: "#2e1b12", accent: "#c8402a" },
+  { n: 2, word: "LAST", title: "What makes a meal last", line: "Follow one spoonful, then slow it down: why some breakfasts last until noon and others fade by ten.", bg: "#f1d98f", fg: "#2e1b12", accent: "#8f1d3a" },
+  { n: 3, word: "NEED", title: "What your body needs", line: "Some nutrients wait in storage, others leave the same day, and a practice day changes what you need.", bg: "#cfd9b6", fg: "#24301a", accent: "#c8402a" },
+  { n: 4, word: "PLATE", title: "How much is on the plate", line: "Two snacks, both 200 kcal. One keeps you full for hours. Size a plate with your hand and spot the energy you can't see.", bg: "#f2cdbd", fg: "#3b1f14", accent: "#4f7a2b" },
+  { n: 5, word: "LIVE", title: "Real life", line: "Plan a whole day around class and practice, then watch how it plays out.", bg: "#2e1b12", fg: "#f4e7d3", accent: "#e9b949" },
 ] as const;
 
 const F = (id: string) => `/food/${id}.webp`;
@@ -43,9 +43,9 @@ function Scene({ i, p, reduce }: { i: number; p: MotionValue<number>; reduce: bo
       </motion.p>
       {/* the hero object for this idea */}
       <div className="absolute inset-0">
-        {i === 0 && <DigestArt lp={lp} reduce={reduce} />}
-        {i === 1 && <KeepArt lp={lp} reduce={reduce} />}
-        {i === 2 && <PairArt lp={lp} reduce={reduce} />}
+        {i === 0 && <InsideArt lp={lp} reduce={reduce} />}
+        {i === 1 && <DigestArt lp={lp} reduce={reduce} />}
+        {i === 2 && <KeepArt lp={lp} reduce={reduce} />}
         {i === 3 && <CountArt lp={lp} reduce={reduce} />}
         {i === 4 && <LiveArt lp={lp} reduce={reduce} />}
       </div>
@@ -63,7 +63,7 @@ function Scene({ i, p, reduce }: { i: number; p: MotionValue<number>; reduce: bo
   );
 }
 
-/* 1 · a spoonful pours down through the word */
+/* 2 · a spoonful pours down through the word */
 function DigestArt({ lp, reduce }: { lp: MotionValue<number>; reduce: boolean }) {
   const bowlY = useTransform(lp, [0, 0.35, 1], ["30vh", "0vh", "-4vh"]);
   const bowlR = useTransform(lp, [0, 1], [-14, 8]);
@@ -103,25 +103,35 @@ function KeepArt({ lp }: { lp: MotionValue<number>; reduce: boolean }) {
   );
 }
 
-/* 3 · bell pepper and lentils fly in and meet */
-function PairArt({ lp }: { lp: MotionValue<number>; reduce: boolean }) {
-  const lx = useTransform(lp, [0, 0.5], ["-60vw", "-11vw"]);
-  const rx = useTransform(lp, [0, 0.5], ["60vw", "11vw"]);
-  const spark = useTransform(lp, [0.45, 0.55, 0.8], [0, 1.3, 1]);
-  const sparkO = useTransform(lp, [0.45, 0.5, 0.9, 1], [0, 1, 1, 0]);
+/* 1 · a glass of milk opens up into everything inside it */
+function InsideArt({ lp, reduce }: { lp: MotionValue<number>; reduce: boolean }) {
+  const chips = [
+    { t: "Carbohydrate", c: "#b86e00", x: -1, y: -1 },
+    { t: "Protein", c: "#8f1d3a", x: 1, y: -1 },
+    { t: "Fat", c: "#8a6d1d", x: -1, y: 1 },
+    { t: "Calcium", c: "#4f7a2b", x: 1, y: 1 },
+  ];
   return (
-    <div className="absolute left-1/2 top-[45%] -translate-x-1/2 -translate-y-1/2">
-      <motion.img src={F("bell-pepper")} alt="" className="illus absolute max-w-none w-[min(22vw,230px)] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_24px_24px_rgba(36,48,26,.3)]" style={{ x: lx, rotate: useTransform(lp, [0, 0.5], [-90, -10]) }} />
-      <motion.img src={F("lentils")} alt="" className="illus absolute max-w-none w-[min(26vw,270px)] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_24px_24px_rgba(36,48,26,.3)]" style={{ x: rx, rotate: useTransform(lp, [0, 0.5], [60, 6]) }} />
-      <motion.svg viewBox="-50 -50 100 100" className="absolute h-[min(40vw,380px)] w-[min(40vw,380px)] -translate-x-1/2 -translate-y-1/2" style={{ scale: spark, opacity: sparkO }} aria-hidden>
-        {Array.from({ length: 12 }).map((_, k) => (
-          <line key={k} x1="0" y1="-26" x2="0" y2="-44" stroke="#c8402a" strokeWidth="3" strokeLinecap="round" transform={`rotate(${k * 30})`} />
-        ))}
-      </motion.svg>
-      <motion.span className="absolute -translate-x-1/2 translate-y-[min(16vw,150px)] whitespace-nowrap rounded-full bg-white/75 px-3 py-1 text-[13px] font-semibold" style={{ opacity: sparkO }}>
-        Vitamin C + plant iron = more absorbed
-      </motion.span>
+    <div className="absolute left-1/2 top-[44%] -translate-x-1/2 -translate-y-1/2">
+      <motion.img src={F("milk")} alt="" className="illus absolute max-w-none w-[min(26vw,250px)] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_30px_30px_rgba(46,27,18,.25)]" style={{ y: useTransform(lp, [0, 0.35], ["30vh", "0vh"]), rotate: useTransform(lp, [0, 1], [-6, 4]) }} />
+      <motion.img src={F("black-beans")} alt="" className="illus absolute max-w-none w-[min(15vw,150px)] -translate-x-1/2 -translate-y-1/2" style={{ x: "-24vw", y: useTransform(lp, [0, 1], ["16vh", "-6vh"]), rotate: useTransform(lp, [0, 1], [-14, 10]) }} />
+      <motion.img src={F("salmon")} alt="" className="illus absolute max-w-none w-[min(17vw,170px)] -translate-x-1/2 -translate-y-1/2" style={{ x: "24vw", y: useTransform(lp, [0, 1], ["-10vh", "8vh"]), rotate: useTransform(lp, [0, 1], [10, -8]) }} />
+      {chips.map((c, k) => (
+        <Chip key={c.t} c={c} k={k} lp={lp} reduce={reduce} />
+      ))}
     </div>
+  );
+}
+
+function Chip({ c, k, lp, reduce }: { c: { t: string; c: string; x: number; y: number }; k: number; lp: MotionValue<number>; reduce: boolean }) {
+  const a = 0.25 + k * 0.04;
+  const x = useTransform(lp, [a, a + 0.3], ["0vw", `${c.x * (reduce ? 10 : 13)}vw`]);
+  const y = useTransform(lp, [a, a + 0.3], ["0vh", `${c.y * 13}vh`]);
+  const opacity = useTransform(lp, [a, a + 0.15, 0.92, 1], [0, 1, 1, 0]);
+  return (
+    <motion.span className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[14px] font-semibold text-white shadow-lg" style={{ background: c.c, x, y, opacity }}>
+      {c.t}
+    </motion.span>
   );
 }
 

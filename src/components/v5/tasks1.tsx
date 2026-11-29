@@ -95,20 +95,23 @@ export function EnergyLabelTask({ condition, onDone }: P) {
   );
 }
 
-export function EnergyLabel({ api }: { api: TaskApi<Record<string, number>> }) {
+type LabelRow = { id: string; label: string; g: number; need: number; color: string };
+export function EnergyLabel({ api, rows = LABEL_ROWS as unknown as LabelRow[], img = F("pb-toast"), caption = "Whole-grain toast + 2 tbsp peanut butter", onTotal }: { api: TaskApi<Record<string, number>>; rows?: LabelRow[]; img?: string; caption?: string; onTotal?: (tags: Record<string, number>) => void }) {
+  const LABEL_ROWS = rows;
   const [tags, setTags] = useState<Record<string, number>>({});
   const d = useDrag(api.locked);
   const set = (row: string, v: number) => {
     const n = { ...tags, [row]: v };
     setTags(n);
+    onTotal?.(n);
     api.set(n, LABEL_ROWS.every((r) => n[r.id]));
   };
   const total = LABEL_ROWS.reduce((s, r) => s + (tags[r.id] ? r.g * tags[r.id] : 0), 0);
   return (
     <div className="grid items-start gap-6 md:grid-cols-[220px_1fr]">
       <div className="flex flex-col items-center">
-        <motion.img src={F("pb-toast")} alt="Peanut-butter toast" className="illus h-44 w-44 object-contain" animate={{ rotate: [0, -2, 0, 2, 0] }} transition={{ duration: 6, repeat: Infinity }} />
-        <p className="mt-1 text-[13px] text-muted">Whole-grain toast + 2 tbsp peanut butter</p>
+        <motion.img src={img} alt="" className="illus h-44 w-44 object-contain" animate={{ y: [0, -4, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} />
+        <p className="mt-1 text-center text-[13px] text-muted">{caption}</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2" aria-label="kcal-per-gram tags">
           {TOKENS.map((t) => (
             <button
@@ -168,7 +171,7 @@ const BFAST: BItem[] = [
   { id: "bagel", label: "Bagel + jam", img: F("bagel-jam"), carb: 1, fast: 1, protein: 0.2, fat: 0, fiber: 0, line: "Bagel with jam: refined starch plus sugar — fast in, fast out." },
   { id: "oj", label: "Orange juice", img: F("orange-juice"), carb: 0.8, fast: 1, protein: 0, fat: 0, fiber: 0, line: "Orange juice: sugar with the fiber squeezed out, so it hits fast." },
   { id: "smoothie", label: "Fruit smoothie", img: F("smoothie"), carb: 0.9, fast: 0.8, protein: 0.1, fat: 0, fiber: 0.2, line: "Smoothie: blending breaks up the fruit's fiber, so the sugar arrives quickly." },
-  { id: "donut", label: "Glazed doughnut", img: F("doughnut"), carb: 1, fast: 1, protein: 0.1, fat: 0.5, fiber: 0, line: "Doughnut: mostly sugar and refined flour — a quick spike." },
+  { id: "donut", label: "Glazed doughnut", img: F("doughnut"), carb: 1, fast: 1, protein: 0.1, fat: 0.5, fiber: 0, line: "Doughnut: mostly sugar and refined flour: energy that comes fast and fades fast." },
   { id: "oatmeal", label: "Oatmeal", img: F("oatmeal"), carb: 0.9, fast: 0.3, protein: 0.3, fat: 0.1, fiber: 1, line: "Oatmeal: carbohydrate that comes with fiber, so it digests steadily." },
   { id: "milk", label: "Glass of milk", img: F("milk"), carb: 0.4, fast: 0.4, protein: 0.8, fat: 0.4, fiber: 0, line: "Milk: protein plus some carbohydrate — slows the meal down." },
   { id: "pb", label: "Peanut butter", img: F("peanut-butter"), carb: 0.1, fast: 0, protein: 0.6, fat: 1, fiber: 0.3, line: "Peanut butter: fat and some protein — keeps food in your stomach longer." },
@@ -224,13 +227,15 @@ export function ExamBreakfastTask({ condition, onDone }: P) {
           lines: it.map((i) => ({ tone: (i.protein >= 0.6 || i.fat >= 0.7 || i.fiber >= 1 ? "ok" : i.carb > 0 && i.fast < 0.7 ? "info" : "wrong") as "ok" | "info" | "wrong", text: i.line })),
         };
       }}
-      explainPrompt="Before you see Jamie's morning: why did you build the plate this way? Write one sentence."
+      hint="Look at the curve before noon. Does the plate have fuel, and something to slow that fuel down?"
+      solution={<>Any plate with a slow carbohydrate (oatmeal or whole-grain toast) <strong>and</strong> a protein or fat partner (eggs, Greek yogurt, peanut butter, milk) works, e.g. oatmeal + peanut butter + banana.</>}
+      explainPrompt="How does your breakfast keep Jamie going until noon?"
       scaffold="Think: what in your plate is carbohydrate → what comes with it → how fast does it digest."
-      why="Every good exam breakfast still has carbohydrate — it's the brain's fuel. What makes it last is what comes with it: protein, fat and fiber keep food in the stomach longer, so the energy reaches the blood slowly. Oatmeal with milk and peanut butter, or eggs with fruit, last until noon; juice, a smoothie or a doughnut on their own spike and fade by mid-exam."
+      why="Every good exam breakfast still has carbohydrate — it's the brain's fuel. What makes it last is what comes with it: protein, fat and fiber keep food in the stomach longer, so the energy reaches the blood slowly. Oatmeal with milk and peanut butter, or eggs with fruit, last until noon; juice, a smoothie or a doughnut on their own bring energy that comes fast and fades by mid-exam."
       points={[
         { id: "carb", text: "Keeps a carbohydrate for fuel" },
         { id: "slow", text: "Adds protein, fat or fiber so it digests slowly" },
-        { id: "last", text: "So the energy lasts the full three hours instead of spiking and fading" },
+        { id: "last", text: "So the energy lasts the full three hours" },
       ]}
       onDone={onDone}
     >
@@ -462,7 +467,9 @@ export function AlexProteinTask({ condition, onDone }: P) {
           ],
         };
       }}
-      scaffold="Think: does the body save extra protein for later → so where is protein missing."
+      hint="Is there a meal where Alex's muscles get very little? Is there one that already has more than the body can use at once?"
+      solution={<>Add a protein food at <strong>breakfast</strong> (e.g. Greek yogurt or eggs) and at <strong>lunch</strong> (e.g. chicken or tofu), so each has 15 g or more. Add nothing at dinner.</>}
+      explainPrompt="Why is spreading protein better than one big dinner?"
       why="Your body has no spare protein tank: extra protein at one meal isn't stored for the next, it's mostly used as energy. With 4 g, 8 g and 60 g, Alex's muscles get a real supply only once a day. Putting 15 g or more at breakfast and lunch spreads it out — and protein also keeps the morning from feeling empty."
       points={[
         { id: "store", text: "The body doesn't store extra protein for later" },

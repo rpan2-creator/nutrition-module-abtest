@@ -9,22 +9,22 @@ const F = (id: string) => `/food/${id}.webp`;
 /** Hero foods per idea, placed around the giant word: [img, left%, top%, width(vw cap px), depth]. */
 const ART: Record<number, [string, number, number, number, number][]> = {
   0: [
-    [F("oatmeal"), 50, 50, 300, 1],
-    [F("banana"), 16, 26, 170, 0.5],
-    [F("raspberries"), 84, 30, 140, 0.7],
-    [F("egg"), 80, 74, 120, 0.4],
+    [F("milk"), 50, 50, 210, 1],
+    [F("black-beans"), 18, 30, 170, 0.5],
+    [F("salmon"), 82, 34, 200, 0.7],
+    [F("bell-pepper"), 82, 76, 120, 0.4],
   ],
   1: [
-    [F("salmon"), 66, 44, 280, 1],
-    [F("water"), 30, 52, 170, 0.6],
-    [F("orange"), 20, 22, 140, 0.4],
-    [F("milk"), 86, 70, 120, 0.5],
+    [F("oatmeal"), 50, 50, 300, 1],
+    [F("orange"), 16, 28, 150, 0.5],
+    [F("egg"), 84, 30, 130, 0.7],
+    [F("peanut-butter"), 82, 76, 120, 0.4],
   ],
   2: [
-    [F("bell-pepper"), 38, 48, 230, 1],
-    [F("lentils"), 62, 52, 250, 0.8],
-    [F("tea"), 86, 24, 140, 0.4],
-    [F("soy-milk"), 14, 66, 110, 0.5],
+    [F("salmon"), 64, 46, 260, 1],
+    [F("water"), 30, 52, 170, 0.6],
+    [F("orange"), 18, 24, 130, 0.4],
+    [F("egg"), 86, 72, 120, 0.5],
   ],
   3: [
     [F("almonds"), 32, 48, 220, 1],
@@ -41,11 +41,11 @@ const ART: Record<number, [string, number, number, number, number][]> = {
 };
 
 export const LEARN_POINTS: Record<number, string[]> = {
-  0: ["The four food groups and foods that play several roles", "Energy per gram, and how to read it off a label", "The journey of a bite, and why some meals last longer"],
-  1: ["The three ways your body spends energy", "Which nutrients are stored and which aren't", "Why protein needs spreading across the day"],
-  2: ["Iron, calcium and vitamin D", "What helps absorption, and what blocks it", "Why fat helps vitamins A, D, E and K"],
-  3: ["Same calories, very different nutrients", "Unsaturated vs saturated fat", "Sizing portions with your hand, and hidden oil"],
-  4: ["Timing meals around class and practice", "Water: how much, when, and how to tell", "What supplements can and can't do"],
+  0: ["The four buckets, and foods that play several roles", "Energy per gram: 4, 4 and 9", "What vitamins, minerals, unsaturated fat and creatine do, and where to find them"],
+  1: ["The journey of a bite through your body", "Four levers that slow a meal down so it lasts", "Fiber's two jobs"],
+  2: ["The three ways your body spends energy", "Why protein needs spreading across the day", "Which vitamins are stored, and water on a practice day"],
+  3: ["Same calories, very different nutrients", "Sizing portions with your hand", "Energy you can't see: oil, sauce and drinks"],
+  4: ["Timing meals around class and practice", "Checking claims you hear on campus", "Planning a whole day"],
 };
 
 export function ChapterOpener({ idx, title, minutes }: { idx: number; title: string; minutes: number }) {

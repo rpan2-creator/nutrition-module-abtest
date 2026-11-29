@@ -5,18 +5,24 @@ import type { Condition } from "@/lib/session";
 import { AutoDone, Chain, Note, Term } from "./kit";
 import type { Slide } from "./kit";
 import { HandCards } from "./activities";
-import { FourBuckets, MultiRoleList, SameBucketPairs, Sources, SRC, ThreeParts } from "./v2";
+import { FourBuckets, Sources, SRC, ThreeParts } from "./v2";
 import { HiddenPlates } from "./v3";
-import { AbsorptionLab, FuelCurve, MacroExplorer, MicroCards, StorageSort, StorageTakeaways } from "./teach";
-import { CalorieCompare, ClaimCards, DaySimulator, FatSort, SRC2, Takeaways } from "./teach2";
+import { MacroExplorer } from "./teach";
+import { CalorieCompare, DaySimulator, SRC2, Takeaways } from "./teach2";
 import { BodyJourney } from "../v5/learn5";
-import { AlexProteinTask, ExamBreakfastTask, PackTask } from "../v5/tasks1";
-import { LeeTask, MayaIronTask, RileyTask } from "../v5/tasks2";
+import { AlexProteinTask, ExamBreakfastTask } from "../v5/tasks1";
+import { RileyTask } from "../v5/tasks2";
 import { PlanDayTask } from "../v5/tasks3";
-import { LabelPractice, MayaPractice, PartnersPractice, PortionsPractice, SupplementsLesson, VitCPractice, WaterLesson } from "../v5/practice5";
+import { WaterLesson } from "../v5/practice5";
+import { FiberVolume, KeepOrUse, NutrientShelf, ProteinSpread, SlowLab } from "../v7/learn7";
+import { P1Label, P2Pairs, P3Maya, P4Hands, P5Claims, T1Pantry } from "../v7/items7";
 
 /*
-  v5 module: five big ideas. Each idea = Learn (illustrated, hands-on scenes
+  v7 module: five big ideas (INSIDE · LAST · NEED · PLATE · LIVE).
+  Each idea: 2–4 teaching slides + one scored practice (P1–P5) inside the
+  slides, then one scored task (T1–T5). All ten scored items run through
+  TaskFrame (two tries; Version B explains before feedback).
+  (older notes) v5 module: five big ideas. Each idea = Learn (illustrated, hands-on scenes
   that teach) → Try (two or three tasks built with real food: drag, build,
   plan, then watch what happens).
   Learn slides carry most of the teaching, with practice that both versions
@@ -39,7 +45,7 @@ export interface Lesson {
   tryTitle: string;
 }
 
-export const CHAPTERS = ["1 · How food becomes you", "2 · What your body uses and keeps", "3 · Absorption partners", "4 · Calories vs nutrients", "5 · Real life", "Take it with you"];
+export const CHAPTERS = ["1 · What's in your food", "2 · What makes a meal last", "3 · What your body needs", "4 · How much is on the plate", "5 · Real life", "Take it with you"];
 
 function Pair({ a, b, label }: { a: { img: string; t: string; v: string }; b: { img: string; t: string; v: string }; label: string }) {
   return (
@@ -59,49 +65,32 @@ function Pair({ a, b, label }: { a: { img: string; t: string; v: string }; b: { 
 }
 
 export const LESSONS: Lesson[] = [
-  /* ───────── Big idea 1 ───────── */
+  /* ───────── Big idea 1 · INSIDE ───────── */
   {
-    id: "i1-fuel",
+    id: "i1-inside",
     chapter: 0,
-    short: "How food becomes you",
-    title: "How food becomes you",
-    minutes: 8,
+    short: "What's in your food",
+    title: "What's in your food",
+    minutes: 6,
     slides: [
       {
-        title: "Four buckets of food",
+        title: "Four buckets, many roles",
         wide: true,
         gate: "Open all four buckets to continue",
         body: (
           <>
             <Note>
-              Big idea 1: <em>what&rsquo;s in your food, and what happens to it after you eat it.</em>
+              Big idea 1: <em>know what&rsquo;s inside a meal.</em> Every later idea asks &ldquo;what does this meal have, and what&rsquo;s missing?&rdquo;
             </Note>
             <p>
-              Carbohydrate, protein and fat are the <strong>macronutrients</strong> — you eat them in large amounts, and all three give you energy. Fiber comes with plant
-              foods and plays its own role. Hover over the foods in each bucket, guess what they share, then open the bucket.
+              Carbohydrate, protein and fat are the <strong>macronutrients</strong>: you eat them in large amounts, and all three give you energy. Fiber comes with plant
+              foods. Most foods sit in <strong>more than one</strong> bucket: black beans are carbohydrate, protein and fiber; milk is carbohydrate, protein and fat.
             </p>
           </>
         ),
         visual: (done) => (
           <div data-coach="buckets" className="w-full">
             <FourBuckets onDone={done} />
-          </div>
-        ),
-      },
-      {
-        title: "Many foods play more than one role",
-        body: (
-          <>
-            <p>
-              Some foods sit in several buckets at once. Black beans are carbohydrate, protein <em>and</em> fiber. Milk brings carbohydrate and protein. Salmon brings
-              protein and fat. Peanut butter is shelved with protein foods, but most of its energy is fat.
-            </p>
-            <Note>The question isn&rsquo;t &ldquo;is this a protein?&rdquo; but &ldquo;which roles does it play, and how much?&rdquo;</Note>
-          </>
-        ),
-        visual: (
-          <div data-coach="roles" className="w-full">
-            <MultiRoleList />
           </div>
         ),
       },
@@ -113,12 +102,12 @@ export const LESSONS: Lesson[] = [
           <>
             <p>
               A <strong>calorie (kcal)</strong> is a unit of food energy. Carbohydrate and protein give about <strong>4 kcal per gram</strong>; fat gives about{" "}
-              <strong>9</strong>. That&rsquo;s why a tablespoon of olive oil (120 kcal) has more energy than two whole cups of spinach (14 kcal).
+              <strong>9</strong>.
             </p>
             <Note>
               <strong>Worked example:</strong> a granola bar with 29 g carbohydrate, 4 g protein and 7 g fat → 29 × 4 + 4 × 4 + 7 × 9 = 116 + 16 + 63 ≈ 195 kcal.
             </Note>
-            <Sources items={[SRC.carbs, SRC.protein, SRC.fats, SRC.fiber]} />
+            <Sources items={[SRC.carbs, SRC.protein, SRC.fats]} />
           </>
         ),
         visual: (done) => (
@@ -129,33 +118,58 @@ export const LESSONS: Lesson[] = [
         ),
       },
       {
-        title: "Read the energy off a label",
-        top: true,
-        gate: "Get all three rows right",
+        title: "Small amounts, big jobs",
+        wide: true,
+        gate: "Open four jars to continue",
         body: (
           <>
-            <p>Labels list grams of each macronutrient. Multiply by its kcal per gram and add them up — that&rsquo;s the energy.</p>
-            <Note>
-              Watch which number dominates. A few grams of fat can be most of the energy, because each gram brings more than twice as much as carbohydrate or protein.
-            </Note>
+            <p>
+              Vitamins, minerals and a few other nutrients come in tiny amounts but do big jobs. Each jar shows <strong>what it does</strong>,{" "}
+              <strong>which foods have it</strong>, and whether your body <strong>stores</strong> it.
+            </p>
+            <Sources items={[SRC2.vitamins, SRC2.satfat, SRC2.iron, SRC2.vitd, SRC2.creatine]} />
           </>
         ),
         visual: (done) => (
-          <div data-coach="label" className="w-full">
-            <LabelPractice onDone={done} />
+          <div data-coach="shelf" className="w-full">
+            <NutrientShelf onDone={done} />
           </div>
         ),
       },
+      {
+        title: "Your turn: read a label",
+        wide: true,
+        gate: "Finish the practice to continue",
+        body: <p>Labels list grams of each macronutrient. Multiply by its kcal per gram and add them up. Watch which number ends up biggest.</p>,
+        visual: (done) => (
+          <div data-coach="p1" className="w-full">
+            <P1Label onDone={done} />
+          </div>
+        ),
+      },
+    ],
+    tryTitle: "Pack Jamie's shelf",
+    Try: ({ condition, onDone }) => <Chain onDone={onDone} steps={[(d) => <T1Pantry condition={condition} onDone={d} />]} />,
+  },
+
+  /* ───────── Big idea 2 · LAST ───────── */
+  {
+    id: "i2-last",
+    chapter: 1,
+    short: "What makes a meal last",
+    title: "What makes a meal last",
+    minutes: 6,
+    slides: [
       {
         title: "Follow one spoonful",
         wide: true,
         gate: "Guess, then visit all four stops",
         body: (
           <>
+            <Note>
+              Big idea 2: <em>how fast a meal&rsquo;s sugar reaches your blood decides how long its energy lasts.</em>
+            </Note>
             <p>A bite of food takes a day or more to travel through you. Where it waits, and for how long, decides how long a meal keeps you going.</p>
-            <Term word="Digestion speed">
-              Protein, fat and fiber make food wait longer in your stomach. Sugar and refined starch move on quickly — so their energy arrives fast and runs out fast.
-            </Term>
           </>
         ),
         visual: (done) => (
@@ -165,54 +179,78 @@ export const LESSONS: Lesson[] = [
         ),
       },
       {
-        title: "Fast fuel, slow fuel",
-        top: true,
-        gate: "Guess, then compare two curves",
+        title: "Slow it down",
+        wide: true,
+        gate: "Try at least three switches",
         body: (
           <>
-            <p>Here is what digestion speed means for your energy. Each line is a snack&rsquo;s energy over the three hours after you eat it.</p>
-            <Note>
-              A steep line shoots up and drops. A flatter line lasts. The difference is what comes <em>with</em> the carbohydrate: protein, fat and fiber.
-            </Note>
+            <p>
+              Carbohydrate is your main fuel, so keep it. What changes is <strong>how fast</strong> its sugar reaches your blood. Fast means energy that comes quickly and
+              fades quickly; slow means it lasts.
+            </p>
+            <Term word="Four levers">Whole instead of juiced. Whole grain instead of refined. A partner with protein, fat or fiber. Food instead of a sweet drink.</Term>
+            <Sources items={[SRC.carbs, SRC.fiber]} />
           </>
         ),
         visual: (done) => (
-          <div data-coach="fuel" className="w-full">
-            <FuelCurve onDone={done} />
+          <div data-coach="slow" className="w-full">
+            <SlowLab onDone={done} />
+          </div>
+        ),
+      },
+      {
+        title: "Fiber does two jobs",
+        body: (
+          <>
+            <p>
+              <strong>Fullness:</strong> fiber takes up room and takes time to chew and digest, so the same energy fills you more.
+            </p>
+            <p>
+              <strong>Your gut:</strong> fiber feeds the helpful bacteria in your large intestine. Beans, lentils, whole grains, fruit, vegetables and nuts all bring it.
+            </p>
+            <Sources items={[SRC.fiber]} />
+          </>
+        ),
+        visual: (
+          <div data-coach="fiber" className="w-full">
+            <FiberVolume />
+          </div>
+        ),
+      },
+      {
+        title: "Your turn: which one lasts?",
+        wide: true,
+        gate: "Finish the practice to continue",
+        body: <p>Use the levers. For each pair, which keeps you going longer?</p>,
+        visual: (done) => (
+          <div data-coach="p2" className="w-full">
+            <P2Pairs onDone={done} />
           </div>
         ),
       },
     ],
-    tryTitle: "Sort the pantry, then build an exam breakfast",
-    Try: ({ condition, onDone }) => (
-      <Chain
-        onDone={onDone}
-        steps={[
-          (d) => <PackTask condition={condition} onDone={d} />,
-          (d) => <ExamBreakfastTask condition={condition} onDone={d} />,
-        ]}
-      />
-    ),
+    tryTitle: "Build Jamie's exam breakfast",
+    Try: ({ condition, onDone }) => <Chain onDone={onDone} steps={[(d) => <ExamBreakfastTask condition={condition} onDone={d} />]} />,
   },
 
-  /* ───────── Big idea 2 ───────── */
+  /* ───────── Big idea 3 · NEED ───────── */
   {
-    id: "i2-keep",
-    chapter: 1,
-    short: "What your body uses and keeps",
-    title: "What your body uses and keeps",
-    minutes: 7,
+    id: "i3-need",
+    chapter: 2,
+    short: "What your body needs",
+    title: "What your body needs",
+    minutes: 6,
     slides: [
       {
-        title: "Your body burns energy all day",
+        title: "Where your energy goes",
         top: true,
         gate: "Turn over all three cards",
         body: (
           <>
             <Note>
-              Big idea 2: <em>how your body spends energy, and which nutrients it can save for later.</em>
+              Big idea 3: <em>your body uses some things right away and stores others, and its needs change with your day.</em>
             </Note>
-            <p>Your body uses energy all day, not only during exercise. Dietitians describe it in three parts. Tap each card — which do you think is biggest?</p>
+            <p>Your body uses energy all day, not only during exercise. Dietitians describe it in three parts. Tap each card. Which do you think is biggest?</p>
             <Sources items={[SRC.weight]} />
           </>
         ),
@@ -223,176 +261,87 @@ export const LESSONS: Lesson[] = [
         ),
       },
       {
-        title: "Needs change from day to day",
+        title: "Your turn: Maya's practice day",
         wide: true,
-        gate: "Build Maya's Tuesday correctly",
-        body: (
-          <p>
-            The three parts don&rsquo;t all change. Basal metabolism stays about the same every day; what changes most is <strong>purposeful exercise</strong>. Try it.
-          </p>
-        ),
+        gate: "Finish the practice to continue",
+        body: <p>Basal metabolism stays about the same every day. What changes most is purposeful exercise. Try it with Maya.</p>,
         visual: (done) => (
-          <div data-coach="maya" className="w-full">
-            <MayaPractice onDone={done} />
+          <div data-coach="p3" className="w-full">
+            <P3Maya onDone={done} />
           </div>
         ),
       },
       {
-        title: "Keep it, or use it and lose it?",
+        title: "Protein is used, not saved",
+        wide: true,
+        gate: "Move the slider to spread the protein",
+        body: (
+          <>
+            <p>
+              Your body doesn&rsquo;t keep a spare protein tank. Extra protein at one meal isn&rsquo;t saved for the next one; it&rsquo;s mostly used for energy. So muscles get
+              a supply after each meal that brings some.
+            </p>
+            <Sources items={[SRC.protein]} />
+          </>
+        ),
+        visual: (done) => (
+          <div data-coach="spread" className="w-full">
+            <ProteinSpread onDone={done} />
+          </div>
+        ),
+      },
+      {
+        title: "Used up, or stored?",
         top: true,
-        gate: "Sort all eight cards, then check",
+        gate: "Flip both cards",
         body: (
           <>
-            <p>Your body saves some nutrients for later, and not others. That changes how often you need them. Go with your gut on each card.</p>
-            <Term word="Water-soluble vs fat-soluble">
-              Water-soluble vitamins (B vitamins, C) dissolve in water, so extra leaves in urine. Fat-soluble vitamins (A, D, E, K) dissolve in fat and are stored.
-            </Term>
-            <Sources items={[SRC2.vitamins, SRC.protein]} />
+            <p>
+              Some nutrients are stored, others aren&rsquo;t. <strong>Water-soluble</strong> vitamins (C and most B vitamins) leave in urine when there&rsquo;s extra, so you need
+              them often. <strong>Fat-soluble</strong> vitamins (A, D, E, K) are stored in body fat.
+            </p>
+            <Note tone="warn">Talk to a doctor or Registered Dietitian before taking high doses of anything.</Note>
+            <Sources items={[SRC2.vitamins, SRC2.vitd]} />
           </>
         ),
         visual: (done) => (
-          <div data-coach="storage" className="w-full">
-            <StorageSort onDone={done} />
-          </div>
-        ),
-      },
-      {
-        title: "Once a week isn't enough",
-        wide: true,
-        gate: "Cover Sam's whole week",
-        body: (
-          <p>
-            Vitamin C is water-soluble: your body uses what it needs and flushes most of the rest within a day or so. Plan Sam&rsquo;s week, then watch the level.
-          </p>
-        ),
-        visual: (done) => (
-          <div data-coach="vitc" className="w-full">
-            <VitCPractice onDone={done} />
-          </div>
-        ),
-      },
-      {
-        title: "So what does that mean for your plate?",
-        body: (
-          <>
-            <p>What your body doesn&rsquo;t store, you need often. What it does store, you can go a while without — and a big dose of it can build up.</p>
-            <Note tone="warn">Supplements are a separate question. Talk to a doctor or Registered Dietitian before taking high doses of anything.</Note>
-          </>
-        ),
-        visual: (
           <div data-coach="keep" className="w-full">
-            <StorageTakeaways />
+            <KeepOrUse onDone={done} />
+          </div>
+        ),
+      },
+      {
+        title: "Water changes with your day",
+        top: true,
+        gate: "Try the color check and open three foods",
+        body: (
+          <>
+            <p>
+              Sweat raises how much you need. A general reference for adults is about <strong>2.7 liters a day for women and 3.7 for men</strong>, counting the water in food
+              and all drinks. It&rsquo;s a reference, not a target to hit.
+            </p>
+            <Term word="On a practice day">Drink some in the hours before, sip during, and drink after to replace what you sweated.</Term>
+            <Sources items={[SRC2.water, SRC2.waterNASEM]} />
+          </>
+        ),
+        visual: (done) => (
+          <div data-coach="water" className="w-full">
+            <WaterLesson onDone={done} />
           </div>
         ),
       },
     ],
     tryTitle: "Spread Alex's protein",
-    Try: ({ condition, onDone }) => (
-      <Chain onDone={onDone} steps={[(d) => <AlexProteinTask condition={condition} onDone={d} />]} />
-    ),
+    Try: ({ condition, onDone }) => <Chain onDone={onDone} steps={[(d) => <AlexProteinTask condition={condition} onDone={d} />]} />,
   },
 
-  /* ───────── Big idea 3 ───────── */
+  /* ───────── Big idea 4 · PLATE ───────── */
   {
-    id: "i3-partners",
-    chapter: 2,
-    short: "Absorption partners",
-    title: "Absorption partners",
-    minutes: 6,
-    slides: [
-      {
-        title: "Three nutrients students often run low on",
-        top: true,
-        gate: "Tap all three cards",
-        body: (
-          <>
-            <Note>
-              Big idea 3: <em>eating a nutrient isn&rsquo;t the same as absorbing it.</em> What you eat with it can help or block.
-            </Note>
-            <p>Tap each card. Each one has a surprise.</p>
-            <Sources items={[SRC2.iron, SRC2.spinach, SRC2.winter]} />
-          </>
-        ),
-        visual: (done) => (
-          <div data-coach="micros" className="w-full">
-            <MicroCards onDone={done} />
-          </div>
-        ),
-      },
-      {
-        title: "The absorption lab",
-        wide: true,
-        gate: "Try at least three changes",
-        body: (
-          <>
-            <p>A lentil-and-rice plate has plant iron and a little calcium. Add things and watch how much your body actually takes in.</p>
-            <Note>Try adding tea, then move it to between meals. Try spinach. Which add-on surprised you?</Note>
-            <Sources items={[SRC2.ironHP, SRC2.calcium]} />
-          </>
-        ),
-        visual: (done) => (
-          <div data-coach="lab" className="w-full">
-            <AbsorptionLab onDone={done} />
-          </div>
-        ),
-      },
-      {
-        title: "Four pairings worth remembering",
-        body: (
-          <>
-            <p>
-              Vitamins A, D, E and K dissolve in fat: a salad with a little olive-oil dressing lets you absorb more of the vitamin A in carrots and greens than the same salad
-              with no fat.
-            </p>
-            <Term word="Absorption partners">Vitamin C + plant iron. Vitamin D + calcium. A little fat + vitamins A, D, E, K. And one to keep apart: tea or coffee with an iron-rich meal.</Term>
-            <Sources items={[SRC2.vitd, SRC.fats]} />
-          </>
-        ),
-        visual: (
-          <div data-coach="partners" className="grid w-full grid-cols-2 gap-2.5">
-            {[
-              { a: "/food/bell-pepper.webp", b: "/food/lentils.webp", t: "Vitamin C + plant iron", ok: true },
-              { a: "/food/salmon.webp", b: "/food/milk.webp", t: "Vitamin D + calcium", ok: true },
-              { a: "/food/olive-oil.webp", b: "/food/carrot.webp", t: "A little fat + vitamin A", ok: true },
-              { a: "/food/tea.webp", b: "/food/lentil-soup.webp", t: "Tea with an iron-rich meal", ok: false },
-            ].map((p, i) => (
-              <motion.div key={p.t} initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.12 }} className={`rounded-[22px] p-3 text-center ${p.ok ? "bg-ok-tint" : "bg-wrong-tint"}`}>
-                <div className="flex items-center justify-center gap-1">
-                  <motion.img src={p.a} alt="" className="illus h-14 w-14 object-contain" animate={{ x: p.ok ? [0, 6, 0] : [0, -6, 0] }} transition={{ repeat: Infinity, duration: 2.4 }} />
-                  <span className="font-display text-[22px] font-bold">{p.ok ? "+" : "×"}</span>
-                  <motion.img src={p.b} alt="" className="illus h-14 w-14 object-contain" animate={{ x: p.ok ? [0, -6, 0] : [0, 6, 0] }} transition={{ repeat: Infinity, duration: 2.4 }} />
-                </div>
-                <p className="mt-1 text-[13px] font-semibold leading-tight">{p.t}</p>
-              </motion.div>
-            ))}
-          </div>
-        ),
-      },
-      {
-        title: "Your turn: find the partner",
-        wide: true,
-        gate: "Pair all three plates",
-        body: <p>Each plate has a nutrient your body won&rsquo;t make the most of on its own. Give it the partner that helps.</p>,
-        visual: (done) => (
-          <div data-coach="pairs-practice" className="w-full">
-            <PartnersPractice onDone={done} />
-          </div>
-        ),
-      },
-    ],
-    tryTitle: "Fix Maya's lunch",
-    Try: ({ condition, onDone }) => (
-      <Chain onDone={onDone} steps={[(d) => <MayaIronTask condition={condition} onDone={d} />]} />
-    ),
-  },
-
-  /* ───────── Big idea 4 ───────── */
-  {
-    id: "i4-calories",
+    id: "i4-plate",
     chapter: 3,
-    short: "Calories vs nutrients",
-    title: "Calories vs nutrients",
-    minutes: 7,
+    short: "How much is on the plate",
+    title: "How much is on the plate",
+    minutes: 5,
     slides: [
       {
         title: "Same calories, different food",
@@ -401,9 +350,9 @@ export const LESSONS: Lesson[] = [
         body: (
           <>
             <Note>
-              Big idea 4: <em>calories tell you how much energy, not what comes with it.</em>
+              Big idea 4: <em>calories tell you how much energy, not what comes with it, and amounts matter.</em>
             </Note>
-            <p>Two foods with the same calories can bring very different amounts of protein, fiber and vitamins — and keep you full for very different lengths of time.</p>
+            <p>Two foods with the same calories can bring very different amounts of protein and fiber, and keep you full for very different lengths of time.</p>
             <Sources items={[SRC.fdc]} />
           </>
         ),
@@ -414,43 +363,11 @@ export const LESSONS: Lesson[] = [
         ),
       },
       {
-        title: "Same shelf, very different food",
-        body: (
-          <>
-            <p>Foods that sit side by side in the store can be very different inside. For each pair, guess which has more, then check the number.</p>
-            <Note>The name and the shelf don&rsquo;t tell you everything; one portion&rsquo;s numbers do.</Note>
-          </>
-        ),
-        visual: (
-          <div data-coach="pairs" className="w-full">
-            <SameBucketPairs />
-          </div>
-        ),
-      },
-      {
-        title: "Not all fat is the same",
-        top: true,
-        gate: "Sort all seven foods, then check",
-        body: (
-          <>
-            <p>Fat isn&rsquo;t the enemy — you need it. But there are two main kinds. A quick test: is it liquid or solid at room temperature?</p>
-            <Term word="Unsaturated vs saturated">Unsaturated fats (oils, nuts, fish, avocado) are linked with better heart health. Saturated fats (butter, fatty meat, cheese) are better kept smaller.</Term>
-            <Sources items={[SRC2.satfat]} />
-          </>
-        ),
-        visual: (done) => (
-          <div data-coach="fats" className="w-full">
-            <FatSort onDone={done} />
-          </div>
-        ),
-      },
-      {
         title: "Your hand is a measuring tool",
         gate: "Open all four hand cards",
         body: (
           <>
             <p>In a dining hall there&rsquo;s no label, but your hand is always with you. These are rough references for sizing a plate, not how much you should eat.</p>
-            <p className="text-[15px] text-muted">Hand sizes differ. Compare your fist with a measuring cup once, so you know what yours means.</p>
             <Sources items={[SRC.portions]} />
           </>
         ),
@@ -461,22 +378,22 @@ export const LESSONS: Lesson[] = [
         ),
       },
       {
-        title: "Size three servings",
+        title: "Your turn: measure by hand",
         wide: true,
-        gate: "Size all three right",
-        body: <p>Now use the hand guide. Count the hand units, then turn them into an amount.</p>,
+        gate: "Finish the practice to continue",
+        body: <p>Match each serving to the hand that measures it.</p>,
         visual: (done) => (
-          <div data-coach="portions" className="w-full">
-            <PortionsPractice onDone={done} />
+          <div data-coach="p4" className="w-full">
+            <P4Hands onDone={done} />
           </div>
         ),
       },
       {
-        title: "Two plates that look the same",
+        title: "Energy you can't see",
         body: (
           <>
             <p>Plate B was stir-fried in about 2 tablespoons of oil. It looks almost the same as plate A, but carries about 60% more energy.</p>
-            <Note>Oil, creamy sauces, dressings and sweet drinks are small in size and big in energy. When you size a plate, ask what it was cooked in or topped with.</Note>
+            <Note>Oil, creamy sauces, dressings and sweet drinks are small in size and big in energy. Olive oil and lemon instead of a creamy dressing is lighter, and it&rsquo;s unsaturated fat.</Note>
           </>
         ),
         visual: (
@@ -487,18 +404,16 @@ export const LESSONS: Lesson[] = [
       },
     ],
     tryTitle: "Lighten Riley's lunch",
-    Try: ({ condition, onDone }) => (
-      <Chain onDone={onDone} steps={[(d) => <RileyTask condition={condition} onDone={d} />]} />
-    ),
+    Try: ({ condition, onDone }) => <Chain onDone={onDone} steps={[(d) => <RileyTask condition={condition} onDone={d} />]} />,
   },
 
-  /* ───────── Big idea 5 ───────── */
+  /* ───────── Big idea 5 · LIVE ───────── */
   {
-    id: "i5-life",
+    id: "i5-live",
     chapter: 4,
     short: "Real life",
     title: "Real life",
-    minutes: 7,
+    minutes: 5,
     slides: [
       {
         title: "Timing: what's coming next?",
@@ -507,10 +422,10 @@ export const LESSONS: Lesson[] = [
         body: (
           <>
             <Note>
-              Big idea 5: <em>what helps depends on your day</em> — when you last ate, and what&rsquo;s coming next.
+              Big idea 5: <em>put it together for your day</em>: when you last ate, and what&rsquo;s coming next.
             </Note>
             <p>
-              Many people do well eating about every 4 hours. Jamie has class 9–12 and 1–4, soccer 5–7, and bed at 11 — and right now skips breakfast and eats a huge late
+              Many people do well eating about every 4 hours. Jamie has class 9–12 and 1–4, soccer 5–7, and bed at 11, and right now skips breakfast and eats a huge late
               dinner. Drag, add and resize meals and watch the energy line.
             </p>
             <Sources items={[SRC.timing, SRC.breakfast]} />
@@ -523,75 +438,25 @@ export const LESSONS: Lesson[] = [
         ),
       },
       {
-        title: "Water: how much, when, and how to tell",
-        top: true,
-        gate: "Try the color check and open three foods",
+        title: "Your turn: heard on campus",
+        wide: true,
+        gate: "Finish the practice to continue",
         body: (
           <>
-            <p>
-              Water needs differ a lot from person to person and day to day — heat, sweat and activity all raise them. A general reference for adults is about{" "}
-              <strong>2.7 liters a day for women and 3.7 for men</strong>, counting the water in food and all drinks.
-            </p>
-            <Term word="On a practice day">
-              Drink some water in the couple of hours before, sip during, and drink after to replace what you sweated. Spread it through the day instead of chugging it at
-              night.
-            </Term>
-            <Sources items={[SRC2.water, SRC2.waterNASEM]} />
-          </>
-        ),
-        visual: (done) => (
-          <div data-coach="water" className="w-full">
-            <WaterLesson onDone={done} />
-          </div>
-        ),
-      },
-      {
-        title: "Supplements: food first",
-        top: true,
-        gate: "Flip at least four cards",
-        body: (
-          <>
-            <p>
-              Supplements can fill a <em>specific</em> gap — but they don&rsquo;t replace meals, vegetables or sleep. Most students who eat a varied diet don&rsquo;t need any.
-            </p>
-            <Note tone="warn">This module doesn&rsquo;t recommend any supplement or dose. If you think you need one, ask a doctor or a Registered Dietitian.</Note>
-            <Sources items={[SRC2.vitamins, SRC2.exercise, SRC2.vitd]} />
-          </>
-        ),
-        visual: (done) => (
-          <div data-coach="supps" className="w-full">
-            <SupplementsLesson onDone={done} />
-          </div>
-        ),
-      },
-      {
-        title: "Heard on campus",
-        top: true,
-        gate: "Judge all four claims",
-        body: (
-          <>
-            <p>Real life also means advice from friends, coaches and the internet. Use what you&rsquo;ve learned to judge each claim.</p>
+            <p>Advice from friends, coaches and the internet. Each claim can be checked with one big idea from earlier.</p>
             <Note tone="warn">This module doesn&rsquo;t recommend any supplement or dose. For that, ask a doctor or a Registered Dietitian.</Note>
-            <Sources items={[SRC2.creatine, SRC2.exercise]} />
+            <Sources items={[SRC2.creatine, SRC2.vitamins]} />
           </>
         ),
         visual: (done) => (
-          <div data-coach="claims" className="w-full">
-            <ClaimCards onDone={done} />
+          <div data-coach="p5" className="w-full">
+            <P5Claims onDone={done} />
           </div>
         ),
       },
     ],
-    tryTitle: "Plan Jamie's whole day, then help Lee",
-    Try: ({ condition, onDone }) => (
-      <Chain
-        onDone={onDone}
-        steps={[
-          (d) => <PlanDayTask condition={condition} onDone={d} />,
-          (d) => <LeeTask condition={condition} onDone={d} />,
-        ]}
-      />
-    ),
+    tryTitle: "Plan Jamie's whole day",
+    Try: ({ condition, onDone }) => <Chain onDone={onDone} steps={[(d) => <PlanDayTask condition={condition} onDone={d} />]} />,
   },
 
   /* ───────── Wrap-up ───────── */
@@ -609,7 +474,7 @@ export const LESSONS: Lesson[] = [
           <>
             <p>Tap any idea to see it again. The nutrient guide stays open to you in the corner.</p>
             <Note>This is general nutrition education, not individual medical or dietary advice. Personal needs differ. A Registered Dietitian can give you individual guidance.</Note>
-            <Sources items={[SRC.fdc, SRC2.iron, SRC2.calcium, SRC2.vitd, SRC2.vitamins, SRC.portions, SRC.timing]} />
+            <Sources items={[SRC.fdc, SRC2.vitamins, SRC2.vitd, SRC.protein, SRC.portions, SRC.timing, SRC2.water]} />
           </>
         ),
         visual: (

@@ -143,20 +143,20 @@ export function FourRoles() {
 
 /* ── The route through the module ── */
 const ROUTE = [
-  { t: "Pre-check", m: "7 min", b: "Ten questions on what you already know. Pick “I’m not sure” when you are.", img: "/food/crackers.webp" },
-  { t: "How food becomes you", m: "8 min", b: "Follow a bite through your body, and see why some meals last longer.", img: "/food/oatmeal.webp" },
-  { t: "What your body uses and keeps", m: "7 min", b: "How your body spends energy, what it stores, and why protein needs spreading out.", img: "/food/egg.webp" },
-  { t: "Absorption partners", m: "6 min", b: "Iron, calcium, vitamin D: what helps your body take them in, and what blocks it.", img: "/food/lemon.webp" },
-  { t: "Calories vs nutrients", m: "7 min", b: "Same calories, very different food. Fat types, hand portions, and hidden oil.", img: "/food/olive-oil.webp" },
-  { t: "Real life", m: "7 min", b: "Timing, water and supplements — then plan Jamie's whole day and watch it play out.", img: "/food/banana.webp" },
-  { t: "Post-check", m: "7 min", b: "Ten new questions. See how far you moved.", img: "/food/apple.webp" },
+  { t: "Pre-check", m: "5 min", b: "Ten questions on what you already know. Pick “I’m not sure” when you are.", img: "/food/crackers.webp" },
+  { t: "What's in your food", m: "6 min", b: "Four buckets, energy per gram, and what vitamins, minerals and good fats do.", img: "/food/milk.webp" },
+  { t: "What makes a meal last", m: "6 min", b: "Follow a bite through your body, then slow a breakfast down so it lasts.", img: "/food/oatmeal.webp" },
+  { t: "What your body needs", m: "6 min", b: "How you spend energy, why protein needs spreading, what's stored, and water.", img: "/food/egg.webp" },
+  { t: "How much is on the plate", m: "5 min", b: "Same calories, very different food. Hand portions and hidden oil.", img: "/food/olive-oil.webp" },
+  { t: "Real life", m: "5 min", b: "Timing around class and practice, then plan Jamie's whole day and watch it play out.", img: "/food/banana.webp" },
+  { t: "Post-check", m: "5 min", b: "Ten new questions. See how far you moved.", img: "/food/apple.webp" },
 ];
 
 export function Route() {
   return (
     <section className="bg-night text-[#f8f1e4]">
       <div className="mx-auto max-w-7xl px-6 py-28 sm:px-10">
-        <h2 className="font-display max-w-[14ch] text-[clamp(36px,5vw,72px)] font-extrabold leading-[0.92] tracking-[-0.02em]">How the 50 minutes go</h2>
+        <h2 className="font-display max-w-[14ch] text-[clamp(36px,5vw,72px)] font-extrabold leading-[0.92] tracking-[-0.02em]">How the 40 minutes go</h2>
         <ol className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {ROUTE.map((r, i) => (
             <motion.li

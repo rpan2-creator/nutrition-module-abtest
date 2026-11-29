@@ -76,7 +76,7 @@ export function LearnSlides({ id, slides, onDone, open = false }: { id: string; 
     const line = SLIDE_LINES[`${id}:${i}`];
     if (!line) return;
     // slide 0 waits for the lesson's opening line first
-    const t = setTimeout(() => coachSay({ text: line.text, target: line.target, mood: "neutral" }), i === 0 ? 4200 : 500);
+    const t = setTimeout(() => coachSay({ id: `slide-${id}-${i}`, text: line.text, target: line.target, mood: "neutral", gesture: "point" }), i === 0 ? 4200 : 500);
     return () => clearTimeout(t);
   }, [id, i]);
 
@@ -85,7 +85,7 @@ export function LearnSlides({ id, slides, onDone, open = false }: { id: string; 
   const isCleared = !!cleared[i];
   useEffect(() => {
     if (!gate || isCleared || open) return;
-    const t = setTimeout(() => coachSay({ text: `${gate}.`, mood: "encourage" }), GATE_NUDGE_MS);
+    const t = setTimeout(() => coachSay({ id: `gate-${id}-${i}`, text: `${gate}.`, mood: "encourage", gesture: "point", target: '[data-gate-target]' }), GATE_NUDGE_MS);
     return () => clearTimeout(t);
   }, [gate, isCleared, open, i]);
 
@@ -97,7 +97,7 @@ export function LearnSlides({ id, slides, onDone, open = false }: { id: string; 
     if (!isCleared) wasLocked.current = true;
     else if (wasLocked.current) {
       wasLocked.current = false;
-      coachSay({ text: "Nice. Press Next when you're ready.", mood: "happy" });
+      coachSay({ id: "gate-open", text: "Nice. Press Next when you're ready.", mood: "happy", gesture: "nod", target: "[data-next-slide]" });
       setNudge(true);
       const t = setTimeout(() => setNudge(false), 1600);
       return () => clearTimeout(t);
@@ -121,10 +121,10 @@ export function LearnSlides({ id, slides, onDone, open = false }: { id: string; 
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={i}
-            initial={{ opacity: 0, x: 40 }}
+            initial={{ opacity: 0, x: 28 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -40 }}
-            transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
+            exit={{ opacity: 0, x: -28 }}
+            transition={{ duration: 0.45, ease: [0.3, 0.7, 0.2, 1] }}
             className={`grid gap-8 p-6 sm:p-10 ${s.wide ? "" : `lg:grid-cols-[1.05fr_1fr] ${s.top ? "lg:items-start" : "lg:items-center"}`}`}
           >
             <div className={s.wide ? "max-w-3xl" : ""}>
@@ -159,6 +159,7 @@ export function LearnSlides({ id, slides, onDone, open = false }: { id: string; 
             </span>
           )}
           <button
+            data-next-slide
             onClick={() => go(i + 1)}
             disabled={i === slides.length - 1 || locked}
             className={`rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition-[background-color,transform] hover:bg-red active:scale-95 disabled:cursor-not-allowed disabled:hover:bg-line ${nudge ? "nudge" : ""} ${i === slides.length - 1 ? "invisible" : "disabled:bg-line disabled:text-muted"}`}
@@ -234,7 +235,7 @@ export function Chain({ steps, onDone }: { steps: ((done: () => void) => React.R
   }, [n]);
   return (
     <div className="grid gap-10">
-      <div className="flex items-center gap-2" aria-label={`Task ${Math.min(n, steps.length)} of ${steps.length}`}>
+      <div className={`flex items-center gap-2 ${steps.length === 1 ? "hidden" : ""}`} aria-label={`Task ${Math.min(n, steps.length)} of ${steps.length}`}>
         {steps.map((_, k) => (
           <span key={k} className={`h-1.5 rounded-full transition-all duration-500 ${k < n - 1 ? "w-8 bg-ink/60" : k === n - 1 ? "w-12 bg-red" : "w-8 bg-line"}`} />
         ))}

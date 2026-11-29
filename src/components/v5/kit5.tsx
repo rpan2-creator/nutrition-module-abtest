@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 
 /* ════════════════════════════════════════════════════════════════
@@ -31,65 +32,132 @@ export const ART = {
 export const F = (id: string) => `/food/${id}.webp`;
 
 /**
- * Drag a food card onto a drop zone (mouse or touch), or tap a card and then
- * tap a zone. A picture of the food follows the pointer while dragging.
+ * Drag a food card onto a drop zone (mouse, pen or touch), or tap a card and
+ * then tap a zone (also Enter/Space from the keyboard).
+ * - The floating picture lives in a portal on <body>, so transformed parents
+ *   (slide animations) can't push it off the pointer.
+ * - The zone under the pointer is the TOP-MOST element with data-zone, so
+ *   nested zones resolve correctly; rects are read live on every move.
+ * - Window-level listeners: a card that re-renders mid-drag can't lose it.
+ * - Edge auto-scroll, snap-back when dropped on nothing, a soft "land" on a zone.
  */
+type Press = { key: string; img: string; text?: string; x: number; y: number; ox: number; oy: number; touch: boolean; dragging: boolean; drop: (z: string) => void };
 export function useDrag(disabled = false) {
   const zones = useRef<Record<string, HTMLElement | null>>({});
-  const press = useRef<{ key: string; img: string; x: number; y: number; dragging: boolean; drop: (z: string) => void } | null>(null);
-  const [ghost, setGhost] = useState<{ img: string; text?: string; x: number; y: number } | null>(null);
-  const [hot, setHot] = useState<string | null>(null);
+  const press = useRef<Press | null>(null);
+  const ghostRef = useRef<HTMLDivElement | null>(null);
+  const pos = useRef({ x: 0, y: 0 });
+  const raf = useRef(0);
+  const hotRef = useRef<string | null>(null);
+  const [ghost, setGhost] = useState<{ img: string; text?: string } | null>(null);
+  const [hot, setHotState] = useState<string | null>(null);
   const [selected, setSelected] = useState<{ key: string; drop: (z: string) => void } | null>(null);
+  const setHot = (z: string | null) => {
+    if (hotRef.current !== z) {
+      hotRef.current = z;
+      setHotState(z);
+    }
+  };
 
   const zoneAt = (x: number, y: number) => {
-    for (const [id, el] of Object.entries(zones.current)) {
-      if (!el) continue;
-      const b = el.getBoundingClientRect();
-      if (x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) return id;
+    if (typeof document === "undefined") return null;
+    for (const el of document.elementsFromPoint(x, y)) {
+      const id = (el as HTMLElement).closest?.("[data-zone]")?.getAttribute("data-zone");
+      if (id && zones.current[id]) return id;
     }
     return null;
   };
 
+  const paint = () => {
+    raf.current = 0;
+    const p = press.current;
+    const g = ghostRef.current;
+    if (!p || !p.dragging) return;
+    const { x, y } = pos.current;
+    if (g) g.style.transform = `translate3d(${x}px, ${y - (p.touch ? 46 : 0)}px, 0) translate(-50%, -50%) rotate(5deg) scale(1.06)`;
+    // edge auto-scroll
+    const edge = 90;
+    const vy = y < edge ? -(edge - y) / 5 : y > window.innerHeight - edge ? (y - (window.innerHeight - edge)) / 5 : 0;
+    if (vy) window.scrollBy(0, vy);
+    setHot(zoneAt(x, y - (p.touch ? 46 : 0)));
+    if (vy) raf.current = requestAnimationFrame(paint);
+  };
+
+  const end = (e: PointerEvent | null, cancelled: boolean) => {
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onCancel);
+    cancelAnimationFrame(raf.current);
+    raf.current = 0;
+    const p = press.current;
+    press.current = null;
+    if (!p) return;
+    if (!p.dragging) {
+      setHot(null);
+      if (!cancelled && !disabled) setSelected((s) => (s?.key === p.key ? null : { key: p.key, drop: p.drop }));
+      return;
+    }
+    const y = (e?.clientY ?? 0) - (p.touch ? 46 : 0);
+    const z = !cancelled && e ? zoneAt(e.clientX, y) : null;
+    setHot(null);
+    setSelected(null);
+    const g = ghostRef.current;
+    if (z) {
+      p.drop(z);
+      try {
+        navigator.vibrate?.(8);
+      } catch {}
+      if (g) {
+        const a = g.animate([{ opacity: 1 }, { opacity: 0, transform: `${g.style.transform} scale(.6)` }], { duration: 160, easing: "ease-in" });
+        a.onfinish = () => setGhost(null);
+      } else setGhost(null);
+    } else if (g) {
+      // fly home
+      const a = g.animate([{ transform: g.style.transform }, { transform: `translate3d(${p.ox}px, ${p.oy}px, 0) translate(-50%, -50%) rotate(0deg) scale(.9)`, opacity: 0.2 }], { duration: 260, easing: "cubic-bezier(.3,.7,.2,1)" });
+      a.onfinish = () => setGhost(null);
+    } else setGhost(null);
+  };
+  function onMove(e: PointerEvent) {
+    const p = press.current;
+    if (!p) return;
+    pos.current = { x: e.clientX, y: e.clientY };
+    if (!p.dragging) {
+      if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) return;
+      p.dragging = true;
+      setSelected(null);
+      setGhost({ img: p.img, text: p.text });
+    }
+    e.preventDefault();
+    if (!raf.current) raf.current = requestAnimationFrame(paint);
+  }
+  function onUp(e: PointerEvent) {
+    end(e, false);
+  }
+  function onCancel() {
+    end(null, true);
+  }
+
   /** Props for a draggable card. */
   const card = (key: string, img: string, drop: (zone: string) => void, text?: string) => ({
     onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
-      if (disabled) return;
-      press.current = { key, img, x: e.clientX, y: e.clientY, dragging: false, drop };
-      e.currentTarget.setPointerCapture(e.pointerId);
-    },
-    onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
-      const p = press.current;
-      if (!p || p.key !== key) return;
-      if (!p.dragging && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 7) return;
-      p.dragging = true;
-      setGhost({ img, text, x: e.clientX, y: e.clientY });
-      setHot(zoneAt(e.clientX, e.clientY));
-    },
-    onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
-      const p = press.current;
-      press.current = null;
-      setGhost(null);
-      setHot(null);
-      if (!p || disabled) return;
-      if (p.dragging) {
-        const z = zoneAt(e.clientX, e.clientY);
-        if (z) p.drop(z);
-        setSelected(null);
-      } else setSelected((s) => (s?.key === key ? null : { key, drop }));
-    },
-    onPointerCancel: () => {
-      press.current = null;
-      setGhost(null);
-      setHot(null);
+      if (disabled || e.button > 0) return;
+      const r = e.currentTarget.getBoundingClientRect();
+      press.current = { key, img, text, x: e.clientX, y: e.clientY, ox: r.left + r.width / 2, oy: r.top + r.height / 2, touch: e.pointerType === "touch", dragging: false, drop };
+      pos.current = { x: e.clientX, y: e.clientY };
+      window.addEventListener("pointermove", onMove, { passive: false });
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onCancel);
     },
     onKeyDown: (e: React.KeyboardEvent) => {
       if (disabled) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         setSelected((s) => (s?.key === key ? null : { key, drop }));
-      }
+      } else if (e.key === "Escape") setSelected(null);
     },
+    onDragStart: (e: React.DragEvent) => e.preventDefault(),
     "aria-pressed": selected?.key === key,
+    "data-picked": selected?.key === key || undefined,
     style: { touchAction: "none" as const },
   });
 
@@ -102,21 +170,45 @@ export function useDrag(disabled = false) {
       if (selected && !disabled) {
         selected.drop(id);
         setSelected(null);
+        try {
+          navigator.vibrate?.(8);
+        } catch {}
       }
     },
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if ((e.key === "Enter" || e.key === " ") && selected && !disabled) {
+        e.preventDefault();
+        selected.drop(id);
+        setSelected(null);
+      }
+    },
+    tabIndex: selected ? 0 : undefined,
     "data-hot": hot === id || undefined,
+    "data-armed": (selected && !disabled) || undefined,
     "data-zone": id,
   });
 
-  const ghostEl = ghost ? (
-    !ghost.img ? (
-      <span className="pointer-events-none fixed z-[70] -translate-x-1/2 -translate-y-1/2 rotate-6 rounded-full bg-ink px-4 py-2 font-display text-[18px] font-extrabold text-white shadow-xl" style={{ left: ghost.x, top: ghost.y }}>
-        {ghost.text}
-      </span>
-    ) : (
-    <img src={ghost.img} alt="" className="illus pointer-events-none fixed z-[70] h-20 w-20 -translate-x-1/2 -translate-y-1/2 rotate-6 drop-shadow-[0_14px_14px_rgba(17,0,0,.35)]" style={{ left: ghost.x, top: ghost.y }} />
-    )
-  ) : null;
+  const ghostEl =
+    ghost && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            ref={(el) => {
+              ghostRef.current = el;
+              const p = press.current;
+              if (el && p) el.style.transform = `translate3d(${pos.current.x}px, ${pos.current.y - (p.touch ? 46 : 0)}px, 0) translate(-50%, -50%) rotate(5deg) scale(1.06)`;
+            }}
+            className="pointer-events-none fixed left-0 top-0 z-[90] will-change-transform"
+            aria-hidden
+          >
+            {!ghost.img ? (
+              <span className="block whitespace-nowrap rounded-full bg-ink px-4 py-2 font-display text-[18px] font-extrabold text-white shadow-xl">{ghost.text}</span>
+            ) : (
+              <img src={ghost.img} alt="" className="illus h-24 w-24 object-contain drop-shadow-[0_18px_16px_rgba(17,0,0,.32)]" />
+            )}
+          </div>,
+          document.body,
+        )
+      : null;
 
   return { card, zone, hot, selected: selected?.key ?? null, ghostEl, clear: () => setSelected(null) };
 }
