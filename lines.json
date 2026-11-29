@@ -1,5 +1,5 @@
-{"lines":[
- {"id":"sample-calm","text":"Hi, I'm Bo! Let's find out what's in your bowl. Drag a food into every bucket it belongs to.","ex":0.3,"cfg":0.4},
- {"id":"sample-warm","text":"Hi, I'm Bo! Let's find out what's in your bowl. Drag a food into every bucket it belongs to.","ex":0.42,"cfg":0.45},
- {"id":"sample-hint","text":"Hmm, not quite yet. Check the multiplier for each row: four, four, or nine per gram.","ex":0.35,"cfg":0.4}
+{"prefix":"me-","lines":[
+ {"id":"sample-a","text":"Hi, I'm Bo! Let's find out what's in your bowl. Drag a food into every bucket it belongs to.","ex":0.4,"cfg":0.5},
+ {"id":"sample-b","text":"Hmm, not quite yet. Here's a hint: check the multiplier for each row.","ex":0.35,"cfg":0.5},
+ {"id":"sample-c","text":"Yes, that's it! Nice work. Here's why it works.","ex":0.5,"cfg":0.45}
 ]}

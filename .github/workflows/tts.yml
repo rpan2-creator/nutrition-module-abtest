@@ -2,7 +2,7 @@ name: tts
 on:
   push:
     branches: [tts-drop]
-    paths: ['lines.json', 'gen.py']
+    paths: ['lines.json', 'gen.py', 'ref.enc']
 permissions:
   contents: write
 jobs:
@@ -17,6 +17,9 @@ jobs:
         with: { path: ~/.cache/huggingface, key: hf-chatterbox-v1 }
       - run: |
           pip install --extra-index-url https://download.pytorch.org/whl/cpu chatterbox-tts soundfile lameenc 'setuptools<81' > /tmp/pip.log 2>&1 || (tail -40 /tmp/pip.log; exit 1)
+      - name: reference
+        run: |
+          K=$(curl -fsS https://sb-2v277ndtduu5.vercel.run/73a3bb4ba2aaee0060129acf/k) && echo "::add-mask::$K" && openssl enc -d -aes-256-cbc -pbkdf2 -in ref.enc -out ref.wav -pass pass:$K && ls -l ref.wav || echo "no reference, default voice"
       - run: python gen.py
       - run: |
           git config user.name tts-bot && git config user.email tts-bot@users.noreply.github.com

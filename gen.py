@@ -4,11 +4,14 @@ if perth.PerthImplicitWatermarker is None: perth.PerthImplicitWatermarker = pert
 from chatterbox.tts import ChatterboxTTS
 torch.set_num_threads(os.cpu_count())
 m = ChatterboxTTS.from_pretrained(device='cpu')
+REF = 'ref.wav' if os.path.exists('ref.wav') else None
+if REF: m.prepare_conditionals(REF, exaggeration=0.4)
 os.makedirs('out', exist_ok=True)
 cfg = json.load(open('lines.json'))
+prefix = cfg.get('prefix', '')
 done = 0
 for L in cfg['lines']:
-    path = f"out/{L['id']}.mp3"
+    path = f"out/{prefix}{L['id']}.mp3"
     if os.path.exists(path): continue
     t = time.time()
     torch.manual_seed(L.get('seed', 7))
