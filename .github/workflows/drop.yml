@@ -1,0 +1,28 @@
+name: asset-drop
+on:
+  push:
+    branches: [asset-drop]
+    paths: [urls.txt]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download
+        run: |
+          mkdir -p raw
+          while read -r name url; do
+            [ -z "$name" ] && continue
+            [ -f "raw/$name.png" ] && continue
+            curl -sfL -o "raw/$name.png" "$url" || echo "fail $name"
+          done < urls.txt
+          ls -la raw
+      - name: commit
+        run: |
+          git config user.name "asset-bot"
+          git config user.email "asset-bot@users.noreply.github.com"
+          git add raw
+          git commit -m "assets [skip ci]" || echo nothing
+          git push
