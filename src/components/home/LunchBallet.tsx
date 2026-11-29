@@ -200,7 +200,7 @@ export default function LunchBallet() {
 
         {/* 1 · hero */}
         <motion.div style={{ opacity: heroOpacity, y: heroY, pointerEvents: heroEvents }} className="absolute inset-0 z-30 mx-auto flex max-w-7xl flex-col justify-center px-6 sm:px-10">
-          <p className="font-serif text-[15px] italic text-[#f0c9b8]">A 45-minute nutrition module for college students</p>
+          <p className="font-serif text-[15px] italic text-[#f0c9b8]">A 50-minute nutrition module for college students</p>
           <h1 className="font-serif mt-5 max-w-[11ch] text-[clamp(46px,7.6vw,120px)] font-medium uppercase leading-[0.9] tracking-[-0.01em] text-[#f6ead9]">
             What&rsquo;s really on your plate?
           </h1>

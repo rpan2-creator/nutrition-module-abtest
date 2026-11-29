@@ -222,3 +222,31 @@ export function AutoDone({ onDone, children }: { onDone: () => void; children: R
   useEffect(onDone, [onDone]);
   return <>{children}</>;
 }
+
+/** Shows tasks one after another; each appears once the one before it is done. */
+export function Chain({ steps, onDone }: { steps: ((done: () => void) => React.ReactNode)[]; onDone: () => void }) {
+  const [n, setN] = useState(1);
+  const refs = useRef<(HTMLDivElement | null)[]>([]);
+  useEffect(() => {
+    if (n <= 1) return;
+    const t = setTimeout(() => refs.current[n - 1]?.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
+    return () => clearTimeout(t);
+  }, [n]);
+  return (
+    <div className="grid gap-10">
+      <div className="flex items-center gap-2" aria-label={`Task ${Math.min(n, steps.length)} of ${steps.length}`}>
+        {steps.map((_, k) => (
+          <span key={k} className={`h-1.5 rounded-full transition-all duration-500 ${k < n - 1 ? "w-8 bg-ink/60" : k === n - 1 ? "w-12 bg-red" : "w-8 bg-line"}`} />
+        ))}
+        <span className="ml-1 text-[13px] text-muted">
+          Task {Math.min(n, steps.length)} of {steps.length}
+        </span>
+      </div>
+      {steps.slice(0, n).map((s, k) => (
+        <motion.div key={k} ref={(el) => { refs.current[k] = el; }} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="scroll-mt-32">
+          {s(() => (k === steps.length - 1 ? onDone() : setN((x) => Math.max(x, k + 2))))}
+        </motion.div>
+      ))}
+    </div>
+  );
+}

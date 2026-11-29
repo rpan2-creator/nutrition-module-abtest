@@ -513,14 +513,14 @@ export function FuelCurve({ onDone }: { onDone?: () => void }) {
 /* ═══════════════════ 2.1 Keep or flush: storage sort ═══════════════════ */
 
 const STORE_CARDS = [
-  { id: "carb", label: "Carbohydrate", bin: "store" as const, color: "var(--carb)", line: "Stored as glycogen in liver and muscles — a small tank that hard exercise can empty in an hour or two." },
-  { id: "fat", label: "Fat", bin: "store" as const, color: "var(--fat)", line: "Your body can store a lot of fat. Extra energy from any source can end up here." },
-  { id: "protein", label: "Protein", bin: "flush" as const, color: "var(--protein)", line: "There's no spare-protein tank. Extra protein in one meal gets used as energy, not saved for tomorrow's muscles." },
-  { id: "b2", label: "Vitamin B2", bin: "flush" as const, color: "#c99a00", line: "Water-soluble: what you don't use leaves in urine — it's what turns urine bright yellow after a vitamin pill." },
-  { id: "c", label: "Vitamin C", bin: "flush" as const, color: "#e07a14", line: "Water-soluble: you need it regularly from fruit and vegetables." },
-  { id: "a", label: "Vitamin A", bin: "store" as const, color: "#b4430f", line: "Fat-soluble: stored in your liver. Too much from supplements can build up and cause harm." },
-  { id: "d", label: "Vitamin D", bin: "store" as const, color: "#d9a400", line: "Fat-soluble: stored in your body for a while. Also not something to megadose on your own." },
-  { id: "b12", label: "Vitamin B12", bin: "store" as const, color: "#8f1d3a", line: "The exception: water-soluble, but your liver can store years' worth." },
+  { id: "carb", img: "/food/rice.webp", label: "Carbohydrate", bin: "store" as const, color: "var(--carb)", line: "Stored as glycogen in liver and muscles — a small tank that hard exercise can empty in an hour or two." },
+  { id: "fat", img: "/food/avocado.webp", label: "Fat", bin: "store" as const, color: "var(--fat)", line: "Your body can store a lot of fat. Extra energy from any source can end up here." },
+  { id: "protein", img: "/food/chicken.webp", label: "Protein", bin: "flush" as const, color: "var(--protein)", line: "There's no spare-protein tank. Extra protein in one meal gets used as energy, not saved for tomorrow's muscles." },
+  { id: "b2", img: "/food/milk.webp", label: "Vitamin B2", bin: "flush" as const, color: "#c99a00", line: "Water-soluble: what you don't use leaves in urine — it's what turns urine bright yellow after a vitamin pill." },
+  { id: "c", img: "/food/orange.webp", label: "Vitamin C", bin: "flush" as const, color: "#e07a14", line: "Water-soluble: you need it regularly from fruit and vegetables." },
+  { id: "a", img: "/food/carrot.webp", label: "Vitamin A", bin: "store" as const, color: "#b4430f", line: "Fat-soluble: stored in your liver. Too much from supplements can build up and cause harm." },
+  { id: "d", img: "/food/salmon.webp", label: "Vitamin D", bin: "store" as const, color: "#d9a400", line: "Fat-soluble: stored in your body for a while. Also not something to megadose on your own." },
+  { id: "b12", img: "/food/egg.webp", label: "Vitamin B12", bin: "store" as const, color: "#8f1d3a", line: "The exception: water-soluble, but your liver can store years' worth." },
 ];
 
 export function StorageSort({ onDone }: { onDone?: () => void }) {
@@ -570,9 +570,12 @@ export function StorageSort({ onDone }: { onDone?: () => void }) {
               if (b) put(c.id, b);
             }}
             onClick={() => setSel(sel === c.id ? null : c.id)}
-            className={`cursor-grab touch-none rounded-full px-3 py-1.5 text-[13.5px] font-semibold text-white active:cursor-grabbing ${sel === c.id ? "ring-4 ring-ink/25" : ""}`}
+            className={`flex cursor-grab touch-none items-center gap-1.5 rounded-full py-1 pl-1 pr-3 text-[13.5px] font-semibold text-white active:cursor-grabbing ${sel === c.id ? "ring-4 ring-ink/25" : ""}`}
             style={{ background: c.color }}
           >
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/90">
+              <img src={c.img} alt="" className="illus h-7 w-7 object-contain" />
+            </span>
             {c.label}
           </motion.button>
         ))}
@@ -622,10 +625,13 @@ export function StorageSort({ onDone }: { onDone?: () => void }) {
                           return n;
                         });
                       }}
-                      className={`rounded-full px-2.5 py-1 text-[12.5px] font-semibold text-white ${checked ? (ok ? "ring-2 ring-ok ring-offset-1" : "shake ring-2 ring-wrong ring-offset-1") : ""}`}
+                      className={`flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-2.5 text-[12.5px] font-semibold text-white ${checked ? (ok ? "ring-2 ring-ok ring-offset-1" : "shake ring-2 ring-wrong ring-offset-1") : ""}`}
                       style={{ background: c.color }}
                       title={checked ? undefined : "Tap to take it back out"}
                     >
+                      <span className="grid h-6 w-6 place-items-center rounded-full bg-white/90">
+                        <img src={c.img} alt="" className="illus h-5 w-5 object-contain" />
+                      </span>
                       {checked && (ok ? "✓ " : "✗ ")}
                       {c.label}
                     </motion.button>
@@ -704,6 +710,7 @@ const MICROS = [
     job: "Helps your blood carry oxygen. Low iron can leave you tired and foggy.",
     where: "Meat, fish, poultry; beans, lentils, tofu; iron-fortified cereal.",
     twist: "Iron from meat is absorbed better than iron from plants. Vegetarians need almost twice as much.",
+    foods: ["/food/steak.webp", "/food/lentils.webp", "/food/tofu.webp"],
   },
   {
     id: "calcium",
@@ -712,6 +719,7 @@ const MICROS = [
     job: "Builds bones and teeth; your muscles and nerves use it every second.",
     where: "Dairy; fortified plant milks; tofu made with calcium.",
     twist: "Spinach has calcium, but you absorb only about 5% of it — milk gives you about 28%.",
+    foods: ["/food/milk.webp", "/food/soy-milk.webp", "/food/yogurt.webp"],
   },
   {
     id: "vitd",
@@ -720,6 +728,7 @@ const MICROS = [
     job: "Helps your body absorb calcium.",
     where: "Mostly sunlight on your skin; few foods: salmon, egg yolks, fortified milk.",
     twist: "At Pittsburgh's latitude, winter sun from about November to February is too weak for your skin to make it.",
+    foods: ["/food/salmon.webp", "/food/egg.webp", "/food/milk.webp"],
   },
 ];
 
@@ -742,8 +751,10 @@ export function MicroCards({ onDone }: { onDone?: () => void }) {
           >
             <motion.div animate={{ rotateX: on ? 0 : 0 }} className="rounded-[20px] border border-line bg-tray p-3.5 transition-[border-color,box-shadow] group-hover:border-ink/40">
               <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full font-display text-[15px] font-extrabold text-white" style={{ background: m.color }}>
-                  {m.name === "Vitamin D" ? "D" : m.name.slice(0, 2)}
+                <span className="relative flex h-12 w-[92px] shrink-0 items-center -space-x-4">
+                  {m.foods.map((f, k) => (
+                    <motion.img key={f} src={f} alt="" className="illus h-12 w-12 object-contain" animate={on ? { y: [0, -6, 0] } : {}} transition={{ delay: k * 0.08, duration: 0.5 }} />
+                  ))}
                 </span>
                 <span className="flex-1">
                   <span className="block text-[15.5px] font-semibold">{m.name}</span>
@@ -777,10 +788,10 @@ export function MicroCards({ onDone }: { onDone?: () => void }) {
 
 type AddOn = { id: string; label: string; icon?: string; img?: string; iron: number; calcium: number; line: string };
 const ADD_ONS: AddOn[] = [
-  { id: "pepper", label: "Red bell pepper", icon: "pepper", iron: 30, calcium: 0, line: "Vitamin C helps you absorb the plant iron in the lentils." },
-  { id: "orange", label: "An orange", icon: "orange", iron: 25, calcium: 0, line: "More vitamin C — another iron booster." },
-  { id: "tea", label: "Black tea with the meal", icon: "tea", iron: -30, calcium: 0, line: "Tea (and coffee) at the same meal blocks some plant-iron absorption." },
-  { id: "soy", label: "Fortified soy milk", icon: "soymilk", iron: 0, calcium: 40, line: "Fortified plant milk brings calcium close to dairy milk. Shake it — the calcium settles." },
+  { id: "pepper", label: "Red bell pepper", img: "/food/bell-pepper.webp", iron: 30, calcium: 0, line: "Vitamin C helps you absorb the plant iron in the lentils." },
+  { id: "orange", label: "An orange", img: "/food/orange.webp", iron: 25, calcium: 0, line: "More vitamin C — another iron booster." },
+  { id: "tea", label: "Black tea with the meal", img: "/food/tea.webp", iron: -30, calcium: 0, line: "Tea (and coffee) at the same meal blocks some plant-iron absorption." },
+  { id: "soy", label: "Fortified soy milk", img: "/food/soy-milk.webp", iron: 0, calcium: 40, line: "Fortified plant milk brings calcium close to dairy milk. Shake it — the calcium settles." },
   { id: "almond", label: "Unfortified almond milk", img: "/food/almond-milk.webp", iron: 0, calcium: 3, line: "Without “fortified” on the label, almond milk brings very little calcium." },
   { id: "spinach", label: "A side of spinach", img: "/food/spinach.webp", iron: 4, calcium: 2, line: "Spinach looks like a powerhouse, but oxalate in it locks up most of its iron and calcium." },
 ];
@@ -818,7 +829,7 @@ export function AbsorptionLab({ onDone }: { onDone?: () => void }) {
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="relative h-[120px] w-[230px]">
               <span className="absolute left-[18%] top-[8%]">
-                <FoodIcon id="lentils" className="h-20 w-20" />
+                <img src="/food/lentils.webp" alt="" className="illus h-20 w-20 object-contain" />
               </span>
               <img src="/food/rice.webp" alt="" className="illus absolute right-[14%] top-[4%] h-20 w-20" />
               <AnimatePresence>

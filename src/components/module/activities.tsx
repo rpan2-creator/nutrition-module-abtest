@@ -135,7 +135,7 @@ const HANDS = [
   { key: "fist", img: "/food/hand-fist.webp", name: "Your fist", amount: "≈ 1 cup", uses: "Cooked rice or pasta, cereal, raw vegetables, a glass of milk", food: "/food/rice.webp" },
   { key: "cupped", img: "/food/hand-cupped.webp", name: "A cupped palm", amount: "≈ ½ cup", uses: "Cooked grains, beans, fruit, starchy sides", food: "/food/black-beans.webp" },
   { key: "palm", img: "/food/hand-palm.webp", name: "Your open palm", amount: "≈ 3 oz", uses: "Cooked meat, fish, poultry, tofu — palm only, no fingers", food: "/food/salmon.webp" },
-  { key: "thumb", img: "/food/hand-thumb.webp", name: "Your thumb", amount: "≈ 2 tbsp", uses: "Peanut butter, salad dressing, oil, butter", food: "/food/peanut-butter.webp" },
+  { key: "thumb", img: "/food/hand-thumb.webp", name: "Your thumb", amount: "≈ 1 tbsp", uses: "Peanut butter, salad dressing, oil, butter", food: "/food/peanut-butter.webp" },
 ];
 
 export function HandCards({ onDone }: { onDone?: () => void }) {

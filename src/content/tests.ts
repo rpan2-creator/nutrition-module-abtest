@@ -12,6 +12,8 @@ import type { KC } from "./kcs";
 export interface Option {
   id: string;
   text: string;
+  /** A food picture; when every option has one, options show as picture cards. */
+  img?: string;
   /** Set apart from the real options (used for "I'm not sure"). */
   aside?: boolean;
 }
@@ -53,6 +55,8 @@ export interface TextItem extends BaseItem {
 export type TestItem = ChoiceItem | MultiItem | TextItem;
 
 const o = (...texts: string[]): Option[] => texts.map((text, i) => ({ id: "abcde"[i], text }));
+/** Options with pictures: pass [text, imageId] pairs. */
+const oi = (...pairs: [string, string][]): Option[] => pairs.map(([text, img], i) => ({ id: "abcde"[i], text, img: `/food/${img}.webp` }));
 
 export const FORM_A: TestItem[] = [
   {
@@ -60,7 +64,7 @@ export const FORM_A: TestItem[] = [
     kc: "digestion_speed",
     type: "choice",
     prompt: "A 2-hour lab starts in 30 minutes. Which snack will give you the steadiest energy through the lab?",
-    options: o("A can of cola", "A sleeve of white crackers", "Whole-grain toast with an egg", "A pack of sports gummies"),
+    options: oi(["A can of cola", "soda"], ["A sleeve of white crackers", "crackers"], ["Whole-grain toast with an egg", "egg"], ["A pack of sports gummies", "gummies"]),
     correct: "c",
     explanation: "Whole-grain toast brings fiber and the egg brings protein and fat, so it digests slowly. Cola, crackers and gummies are mostly fast sugar or refined starch: a quick rise and a quick drop.",
   },
@@ -70,6 +74,7 @@ export const FORM_A: TestItem[] = [
     type: "choice",
     prompt: "Which addition would make a bowl of white rice stay in your stomach longer, so it keeps you full longer?",
     options: o("A second scoop of white rice", "A glass of apple juice", "Tofu cooked in a little sesame oil", "A sprinkle of sugar"),
+    images: ["/food/rice.webp"],
     correct: "c",
     explanation: "Protein (tofu) and fat (sesame oil) slow digestion. More rice, juice or sugar add fast carbohydrate, which moves on quickly.",
   },
@@ -101,7 +106,7 @@ export const FORM_A: TestItem[] = [
     kc: "absorption",
     type: "choice",
     prompt: "You're having a bean-and-rice burrito. Which side would help you absorb the most iron from it?",
-    options: o("A glass of milk", "Bell-pepper salsa with a squeeze of lime", "A large iced tea", "Extra cheese"),
+    options: oi(["A glass of milk", "milk"], ["Bell-pepper salsa with a squeeze of lime", "bell-pepper"], ["A large iced tea", "tea"], ["Extra cheese", "cheese-stick"]),
     correct: "b",
     explanation: "Vitamin C (bell pepper, lime) helps your body absorb plant iron. Tea at the meal blocks some of it, and milk and cheese don't help.",
   },
@@ -110,7 +115,7 @@ export const FORM_A: TestItem[] = [
     kc: "micronutrient_source",
     type: "choice",
     prompt: "Ana doesn't eat dairy. Which is the most reliable calcium source for her?",
-    options: o("A large spinach salad", "Fortified soy milk (shaken)", "Unfortified almond milk", "Brown rice"),
+    options: oi(["A large spinach salad", "spinach"], ["Fortified soy milk (shaken)", "soy-milk"], ["Unfortified almond milk", "almond-milk"], ["Brown rice", "brown-rice"]),
     correct: "b",
     explanation: "Fortified soy milk brings about as much calcium as dairy milk (shake it — the calcium settles). Spinach's calcium is poorly absorbed, and unfortified almond milk and rice bring very little.",
   },
@@ -119,7 +124,7 @@ export const FORM_A: TestItem[] = [
     kc: "calorie_density",
     type: "multi",
     prompt: "Each of these is about 200 kcal. Which TWO bring the most protein and fiber?",
-    options: o("About 1 cup of shelled edamame", "A glazed doughnut", "A bag of pretzels", "About 1½ cups of lentil soup", "1⅓ cans of soda"),
+    options: oi(["About 1 cup of shelled edamame", "edamame"], ["A glazed doughnut", "doughnut"], ["A bag of pretzels", "pretzels"], ["About 1½ cups of lentil soup", "lentil-soup"], ["1⅓ cans of soda", "soda"]),
     correct: ["a", "d"],
     explanation: "Edamame and lentils bring a lot of protein and fiber for their calories. The doughnut, pretzels and soda bring the same energy with almost none.",
   },
@@ -128,7 +133,7 @@ export const FORM_A: TestItem[] = [
     kc: "needs_timing",
     type: "choice",
     prompt: "A long lab meant Morgan ate a big, late lunch at 3:30. Soccer practice starts at 5. What's best for Morgan at 4:30?",
-    options: o("Another full meal", "A large smoothie", "Water, or a small piece of fruit if hungry", "An energy drink"),
+    options: oi(["Another full meal", "meal"], ["A large smoothie", "smoothie"], ["Water, or a small piece of fruit if hungry", "water"], ["An energy drink", "energy-drink"]),
     correct: "c",
     explanation: "Morgan ate a big meal an hour ago, which is still digesting and will fuel practice. More food now will sit heavily. What helps depends on when you last ate and what's next.",
   },
@@ -150,7 +155,7 @@ export const FORM_B: TestItem[] = [
     kc: "digestion_speed",
     type: "choice",
     prompt: "Class starts in 30 minutes and runs 2 hours. Which snack will give you the steadiest energy through class?",
-    options: o("A bottle of fruit punch", "A few plain rice cakes", "A pear with a cheese stick", "A candy bar"),
+    options: oi(["A bottle of fruit punch", "orange-juice"], ["A few plain rice cakes", "crackers"], ["A pear with a cheese stick", "pear"], ["A candy bar", "chocolate"]),
     correct: "c",
     explanation: "The pear brings fiber and the cheese brings protein and fat, so it digests slowly. Fruit punch, rice cakes and candy are mostly fast sugar or refined starch.",
   },
@@ -160,6 +165,7 @@ export const FORM_B: TestItem[] = [
     type: "choice",
     prompt: "Which addition would make a slice of white toast keep you full longer?",
     options: o("Jam", "Peanut butter", "Honey", "A second slice of white toast"),
+    images: ["/food/bread.webp"],
     correct: "b",
     explanation: "Peanut butter adds fat and some protein, which slow digestion. Jam, honey and more white toast add fast carbohydrate.",
   },
@@ -191,7 +197,7 @@ export const FORM_B: TestItem[] = [
     kc: "absorption",
     type: "choice",
     prompt: "You're having a tofu-and-rice stir-fry. Which addition would help you absorb the most iron from it?",
-    options: o("A cup of coffee with the meal", "Broccoli and red pepper in the stir-fry", "A glass of black tea", "A glass of milk"),
+    options: oi(["A cup of coffee with the meal", "coffee"], ["Broccoli and red pepper in the stir-fry", "bell-pepper"], ["A glass of black tea", "tea"], ["A glass of milk", "milk"]),
     correct: "b",
     explanation: "Broccoli and red pepper bring vitamin C, which helps you absorb plant iron. Coffee and tea at the meal block some of it; milk doesn't help.",
   },
@@ -209,7 +215,7 @@ export const FORM_B: TestItem[] = [
     kc: "calorie_density",
     type: "multi",
     prompt: "Each of these is about 200 kcal. Which TWO bring the most protein and fiber?",
-    options: o("A small handful of pumpkin seeds (about 1⅓ oz)", "A pack of fruit gummies", "A butter croissant", "About 1½ cups of black-bean soup", "A sweet iced coffee"),
+    options: oi(["A small handful of pumpkin seeds (about 1⅓ oz)", "pumpkin-seeds"], ["A pack of fruit gummies", "gummies"], ["A butter croissant", "croissant"], ["About 1½ cups of black-bean soup", "black-beans"], ["A sweet iced coffee", "iced-latte"]),
     correct: ["a", "d"],
     explanation: "Pumpkin seeds and black-bean soup bring protein and fiber with their calories. Gummies, a croissant and sweet coffee bring the same energy with almost none.",
   },
@@ -218,7 +224,7 @@ export const FORM_B: TestItem[] = [
     kc: "needs_timing",
     type: "choice",
     prompt: "An exam ran late, so Ellie ate a big breakfast-lunch at 11:00. Swim practice starts at 12:30. What's best for Ellie at 12:00?",
-    options: o("A full lunch", "A burger and fries", "Water, or a small piece of fruit if hungry", "An energy drink"),
+    options: oi(["A full lunch", "meal"], ["A burger and fries", "burger"], ["Water, or a small piece of fruit if hungry", "water"], ["An energy drink", "energy-drink"]),
     correct: "c",
     explanation: "Ellie ate a big meal an hour ago that's still digesting and will fuel practice. More food now will sit heavily.",
   },

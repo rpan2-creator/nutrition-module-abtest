@@ -43,14 +43,14 @@ const PAIRS = [
     id: "snack",
     q: "Both are about 200 kcal. Which one keeps you full longer and brings more nutrients?",
     a: { name: "A small handful of almonds", amt: "about 28 almonds", img: "/food/almonds.webp", protein: 7, fiber: 4, sugar: 2, extra: "mostly unsaturated fat, vitamin E, magnesium" },
-    b: { name: "A milk-chocolate bar", amt: "about 1⅓ oz", icon: "candy", protein: 3, fiber: 1, sugar: 19, extra: "mostly sugar and saturated fat" },
+    b: { name: "A milk-chocolate bar", amt: "about 1⅓ oz", img: "/food/chocolate.webp", protein: 3, fiber: 1, sugar: 19, extra: "mostly sugar and saturated fat" },
     best: "a" as const,
     line: "Same energy, but the almonds bring about twice the protein, four times the fiber and a tenth of the sugar — so they last longer.",
   },
   {
     id: "bowl",
     q: "Both are about 200 kcal. Which one is the bigger, more filling snack?",
-    a: { name: "A bag of potato chips", amt: "about 1⅓ oz", icon: "chips", protein: 2, fiber: 2, sugar: 0, extra: "mostly starch and fat; lots of salt" },
+    a: { name: "A bag of potato chips", amt: "about 1⅓ oz", img: "/food/chips.webp", protein: 2, fiber: 2, sugar: 0, extra: "mostly starch and fat; lots of salt" },
     b: { name: "Greek yogurt with berries", amt: "1 cup plain yogurt, 1 cup raspberries, 1 tsp honey", img: "/food/yogurt.webp", protein: 18, fiber: 8, sugar: 15, extra: "calcium; most of the sugar comes from the fruit and milk" },
     best: "b" as const,
     line: "The yogurt bowl is about four times the volume, with nine times the protein. Calories tell you the energy; they don't tell you what else comes with it.",
@@ -291,10 +291,10 @@ export function FatSort({ onDone }: { onDone?: () => void }) {
       ]}
       cards={[
         { id: "olive", label: "Olive oil", img: "/food/olive-oil.webp", bin: 0, line: "Liquid at room temperature: mostly unsaturated fat." },
-        { id: "butter", label: "Butter", icon: "butter", bin: 1, line: "Solid at room temperature: mostly saturated fat." },
+        { id: "butter", label: "Butter", img: "/food/butter.webp", bin: 1, line: "Solid at room temperature: mostly saturated fat." },
         { id: "salmon", label: "Salmon", img: "/food/salmon.webp", bin: 0, line: "Brings omega-3 fats, a type of unsaturated fat your body can't make." },
-        { id: "walnut", label: "Walnuts", icon: "walnut", bin: 0, line: "Mostly unsaturated, including some plant omega-3." },
-        { id: "bacon", label: "Bacon", icon: "bacon", bin: 1, line: "Processed meat, high in saturated fat and salt." },
+        { id: "walnut", label: "Walnuts", img: "/food/walnuts.webp", bin: 0, line: "Mostly unsaturated, including some plant omega-3." },
+        { id: "bacon", label: "Bacon", img: "/food/bacon.webp", bin: 1, line: "Processed meat, high in saturated fat and salt." },
         { id: "avocado", label: "Avocado", img: "/food/avocado.webp", bin: 0, line: "Mostly unsaturated fat, plus fiber." },
         { id: "cheese", label: "Cheese", img: "/food/cheese-stick.webp", bin: 1, line: "Brings protein and calcium, but its fat is mostly saturated." },
       ]}
@@ -735,30 +735,31 @@ export function Takeaways() {
 
 /* ═══════════════════ Optional nutrient guide ═══════════════════ */
 
-type Dex = { id: string; name: string; group: string; color: string; what: string; where: string; part: number };
+type Dex = { id: string; name: string; group: string; color: string; what: string; where: string; part: number; foods: string[]; keep?: string; partner?: string };
+const FD = (...ids: string[]) => ids.map((x) => `/food/${x}.webp`);
 export const NUTRIENTS: Dex[] = [
-  { id: "carb", name: "Carbohydrate", group: "Big three + fiber", color: "var(--carb)", part: 0, what: "Fastest fuel for brain and muscles; small store as glycogen.", where: "Rice, pasta, bread, oats, potatoes, fruit, beans" },
-  { id: "protein", name: "Protein", group: "Big three + fiber", color: "var(--protein)", part: 0, what: "Builds and repairs muscle; digests slowly. No reserve tank.", where: "Eggs, yogurt, chicken, fish, tofu, beans, lentils" },
-  { id: "fat", name: "Fat", group: "Big three + fiber", color: "var(--fat)", part: 0, what: "Concentrated energy (9 kcal/g); carries vitamins A, D, E, K.", where: "Oils, nuts, seeds, avocado, fish, dairy" },
-  { id: "fiber", name: "Fiber", group: "Big three + fiber", color: "var(--fiber)", part: 0, what: "Slows sugar into the blood; feeds gut bacteria.", where: "Vegetables, fruit, beans, whole grains" },
-  { id: "unsat", name: "Unsaturated fat", group: "Big three + fiber", color: "var(--fiber)", part: 3, what: "Liquid at room temperature; the type to choose more often.", where: "Olive oil, nuts, avocado, fish" },
-  { id: "omega3", name: "Omega-3", group: "Big three + fiber", color: "#4a6fa5", part: 3, what: "An unsaturated fat your body can't make.", where: "Salmon, sardines, walnuts, flax, chia" },
-  { id: "b2", name: "Vitamin B2", group: "Water-soluble vitamins", color: "#c99a00", part: 1, what: "Helps turn food into energy. Extra leaves in urine (bright yellow).", where: "Milk, yogurt, eggs, fortified cereal" },
-  { id: "b12", name: "Vitamin B12", group: "Water-soluble vitamins", color: "#8f1d3a", part: 1, what: "Needed for blood and nerves. Stored for years. Found naturally only in animal foods.", where: "Meat, fish, eggs, dairy; fortified plant milk for vegans" },
-  { id: "folate", name: "Folate", group: "Water-soluble vitamins", color: "#4f7a2b", part: 1, what: "Helps make new cells. Not stored much.", where: "Leafy greens, beans, lentils, fortified bread" },
-  { id: "c", name: "Vitamin C", group: "Water-soluble vitamins", color: "#e07a14", part: 1, what: "Helps heal tissue and absorb plant iron. Not stored.", where: "Bell peppers, citrus, berries, broccoli, tomatoes" },
-  { id: "a", name: "Vitamin A", group: "Fat-soluble vitamins", color: "#b4430f", part: 1, what: "Vision and immune function. Stored in the liver.", where: "Carrots, sweet potato, spinach, eggs" },
-  { id: "d", name: "Vitamin D", group: "Fat-soluble vitamins", color: "#d9a400", part: 2, what: "Helps absorb calcium. Made in skin from sun (weak in winter up north).", where: "Salmon, egg yolk, fortified milk" },
-  { id: "e", name: "Vitamin E", group: "Fat-soluble vitamins", color: "#8a6d1d", part: 2, what: "Protects cells from damage.", where: "Nuts, seeds, vegetable oils" },
-  { id: "k", name: "Vitamin K", group: "Fat-soluble vitamins", color: "#2f6b3a", part: 2, what: "Helps blood clot.", where: "Leafy greens, broccoli" },
-  { id: "iron", name: "Iron", group: "Minerals", color: "#8f1d3a", part: 2, what: "Carries oxygen in blood. Plant iron absorbs better with vitamin C.", where: "Meat, fish; beans, lentils, tofu, fortified cereal" },
-  { id: "calcium", name: "Calcium", group: "Minerals", color: "#4a6fa5", part: 2, what: "Bones, teeth, muscles. Needs vitamin D to absorb well.", where: "Dairy, fortified plant milk, calcium-set tofu" },
-  { id: "zinc", name: "Zinc", group: "Minerals", color: "#6f6060", part: 2, what: "Immune function and healing. Like iron, absorbs better from animal foods.", where: "Meat, shellfish, beans, seeds, nuts" },
-  { id: "mg", name: "Magnesium", group: "Minerals", color: "#4f7a2b", part: 3, what: "Muscle and nerve function, energy use.", where: "Nuts, seeds, beans, whole grains, leafy greens" },
-  { id: "k+", name: "Potassium", group: "Minerals", color: "#b86e00", part: 3, what: "Fluid balance and muscle contractions.", where: "Bananas, potatoes, beans, yogurt" },
-  { id: "na", name: "Sodium", group: "Minerals", color: "#6f6060", part: 3, what: "Needed in small amounts; most people get too much from packaged food.", where: "Salt, chips, processed meat, canned soup" },
-  { id: "creatine", name: "Creatine", group: "Other", color: "#8f1d3a", part: 4, what: "Energy for short, hard efforts. Made in your body; some from meat and fish.", where: "Beef, fish (supplements: ask a doctor or RD)" },
-  { id: "caffeine", name: "Caffeine", group: "Other", color: "#6b2f1a", part: 4, what: "A stimulant, not a nutrient. Not food: it doesn't fill an eating gap.", where: "Coffee, tea, energy drinks, soda" },
+  { id: "carb", name: "Carbohydrate", group: "The big three + fiber", color: "#b86e00", part: 0, foods: FD("rice", "oatmeal", "banana"), keep: "Small store (glycogen)", what: "Fastest fuel for brain and muscles. 4 kcal per gram.", where: "Rice, pasta, bread, oats, potatoes, fruit, beans" },
+  { id: "protein", name: "Protein", group: "The big three + fiber", color: "#8f1d3a", part: 0, foods: FD("chicken", "egg", "tofu"), keep: "No spare tank", what: "Builds and repairs muscle; digests slowly, so meals last. 4 kcal per gram.", where: "Eggs, yogurt, chicken, fish, tofu, beans, lentils" },
+  { id: "fat", name: "Fat", group: "The big three + fiber", color: "#8a6d1d", part: 0, foods: FD("olive-oil", "avocado", "almonds"), keep: "Large store", what: "Concentrated energy (9 kcal per gram); carries vitamins A, D, E, K.", where: "Oils, nuts, seeds, avocado, fish, dairy" },
+  { id: "fiber", name: "Fiber", group: "The big three + fiber", color: "#4f7a2b", part: 0, foods: FD("broccoli", "black-beans", "raspberries"), what: "Slows sugar into the blood and feeds your gut bacteria.", where: "Vegetables, fruit, beans, whole grains" },
+  { id: "unsat", name: "Unsaturated fat", group: "The big three + fiber", color: "#4f7a2b", part: 3, foods: FD("olive-oil", "walnuts", "avocado"), what: "Liquid at room temperature; the type to choose more often.", where: "Olive oil, nuts, avocado, fish" },
+  { id: "omega3", name: "Omega-3", group: "The big three + fiber", color: "#4a6fa5", part: 3, foods: FD("salmon", "walnuts"), what: "An unsaturated fat your body can't make on its own.", where: "Salmon, sardines, walnuts, flax, chia" },
+  { id: "b2", name: "Vitamin B2", group: "Water-soluble vitamins", color: "#c99a00", part: 1, foods: FD("milk", "yogurt", "egg"), keep: "Not stored", what: "Helps turn food into energy. Extra leaves in urine — that's the bright yellow.", where: "Milk, yogurt, eggs, fortified cereal" },
+  { id: "b12", name: "Vitamin B12", group: "Water-soluble vitamins", color: "#8f1d3a", part: 1, foods: FD("egg", "salmon", "milk"), keep: "Stored for years", what: "Needed for blood and nerves. Found naturally only in animal foods.", where: "Meat, fish, eggs, dairy; fortified plant milk for vegans" },
+  { id: "folate", name: "Folate", group: "Water-soluble vitamins", color: "#4f7a2b", part: 1, foods: FD("spinach", "lentils", "black-beans"), keep: "Not stored much", what: "Helps make new cells.", where: "Leafy greens, beans, lentils, fortified bread" },
+  { id: "c", name: "Vitamin C", group: "Water-soluble vitamins", color: "#e07a14", part: 1, foods: FD("orange", "bell-pepper", "raspberries"), keep: "Not stored", partner: "Helps you absorb plant iron", what: "Helps heal tissue and protects cells.", where: "Bell peppers, citrus, berries, broccoli, tomatoes" },
+  { id: "a", name: "Vitamin A", group: "Fat-soluble vitamins", color: "#b4430f", part: 1, foods: FD("carrot", "sweet-potato", "spinach"), keep: "Stored in the liver", partner: "Absorbed better with a little fat", what: "Vision and immune function.", where: "Carrots, sweet potato, spinach, eggs" },
+  { id: "d", name: "Vitamin D", group: "Fat-soluble vitamins", color: "#d9a400", part: 2, foods: FD("salmon", "egg", "milk"), keep: "Stored", partner: "Helps you absorb calcium", what: "Made in skin from sunlight — too weak in winter this far north.", where: "Salmon, egg yolk, fortified milk" },
+  { id: "e", name: "Vitamin E", group: "Fat-soluble vitamins", color: "#8a6d1d", part: 2, foods: FD("almonds", "pumpkin-seeds", "olive-oil"), keep: "Stored", what: "Protects cells from damage.", where: "Nuts, seeds, vegetable oils" },
+  { id: "k", name: "Vitamin K", group: "Fat-soluble vitamins", color: "#2f6b3a", part: 2, foods: FD("spinach", "broccoli"), keep: "Stored", what: "Helps blood clot.", where: "Leafy greens, broccoli" },
+  { id: "iron", name: "Iron", group: "Minerals", color: "#8f1d3a", part: 2, foods: FD("steak", "lentils", "tofu"), partner: "Vitamin C helps; tea at the meal blocks", what: "Carries oxygen in your blood. Low iron can leave you tired.", where: "Meat, fish; beans, lentils, tofu, fortified cereal" },
+  { id: "calcium", name: "Calcium", group: "Minerals", color: "#4a6fa5", part: 2, foods: FD("milk", "soy-milk", "yogurt"), partner: "Vitamin D helps you absorb it", what: "Bones, teeth and every muscle movement.", where: "Dairy, fortified plant milk, calcium-set tofu" },
+  { id: "zinc", name: "Zinc", group: "Minerals", color: "#6f6060", part: 2, foods: FD("steak", "pumpkin-seeds", "chickpeas"), what: "Immune function and healing. Absorbs better from animal foods.", where: "Meat, shellfish, beans, seeds, nuts" },
+  { id: "mg", name: "Magnesium", group: "Minerals", color: "#4f7a2b", part: 3, foods: FD("almonds", "spinach", "black-beans"), what: "Muscle and nerve function, energy use.", where: "Nuts, seeds, beans, whole grains, leafy greens" },
+  { id: "potassium", name: "Potassium", group: "Minerals", color: "#b86e00", part: 3, foods: FD("banana", "potato", "yogurt"), what: "Fluid balance and muscle contractions.", where: "Bananas, potatoes, beans, yogurt" },
+  { id: "na", name: "Sodium", group: "Minerals", color: "#6f6060", part: 3, foods: FD("chips", "ramen", "pretzels"), what: "Needed in small amounts; most people get too much from packaged food.", where: "Salt, chips, instant noodles, processed meat" },
+  { id: "creatine", name: "Creatine", group: "Other things you'll hear about", color: "#8f1d3a", part: 4, foods: FD("steak", "salmon"), what: "Energy for short, hard efforts. Your body makes it; some comes from meat and fish.", where: "Beef, fish (supplements: ask a doctor or RD)" },
+  { id: "caffeine", name: "Caffeine", group: "Other things you'll hear about", color: "#6b2f1a", part: 4, foods: FD("coffee", "tea", "energy-drink"), what: "A stimulant, not a nutrient. It doesn't fill an eating gap.", where: "Coffee, tea, energy drinks, soda" },
 ];
 
 export function NutrientGuide({ unlockedPart, onClose }: { unlockedPart: number; onClose: () => void }) {
@@ -766,15 +767,16 @@ export function NutrientGuide({ unlockedPart, onClose }: { unlockedPart: number;
   const [open, setOpen] = useState<string | null>(null);
   const groups = Array.from(new Set(NUTRIENTS.map((n) => n.group)));
   const unlocked = NUTRIENTS.filter((n) => n.part <= unlockedPart).length;
+  const cur = NUTRIENTS.find((n) => n.id === open);
   useEffect(() => {
-    const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const h = (e: KeyboardEvent) => e.key === "Escape" && (open ? setOpen(null) : onClose());
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [onClose]);
+  }, [onClose, open]);
 
   return (
     <motion.div className="fixed inset-0 z-[60] flex justify-end" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <button className="absolute inset-0 bg-night/30 backdrop-blur-[2px]" onClick={onClose} aria-label="Close nutrient guide" />
+      <button className="absolute inset-0 bg-night/35 backdrop-blur-[3px]" onClick={onClose} aria-label="Close nutrient guide" />
       <motion.aside
         role="dialog"
         aria-label="Nutrient guide"
@@ -782,57 +784,71 @@ export function NutrientGuide({ unlockedPart, onClose }: { unlockedPart: number;
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
         transition={{ type: "spring", stiffness: 260, damping: 30 }}
-        className="relative flex h-full w-full max-w-[420px] flex-col bg-porcelain shadow-2xl"
+        className="relative flex h-full w-full max-w-[520px] flex-col overflow-hidden bg-porcelain shadow-2xl"
       >
-        <div className="border-b border-line p-5">
-          <div className="flex items-start justify-between gap-2">
+        {/* header: a little still life */}
+        <div className="relative overflow-hidden bg-night px-6 pb-5 pt-6 text-[#fdfbee]">
+          <div className="pointer-events-none absolute -right-6 -top-4 flex -space-x-6 opacity-90" aria-hidden>
+            {FD("orange", "salmon", "broccoli").map((f, i) => (
+              <motion.img key={f} src={f} alt="" className="illus h-24 w-24 object-contain" initial={{ y: -40, opacity: 0, rotate: -20 }} animate={{ y: 0, opacity: 1, rotate: i * 8 - 8 }} transition={{ delay: 0.15 + i * 0.1, type: "spring", stiffness: 200, damping: 14 }} />
+            ))}
+          </div>
+          <div className="relative flex items-start justify-between gap-2">
             <div>
-              <p className="font-display text-[24px] font-bold leading-none">Nutrient guide</p>
-              <p className="mt-1 text-[13px] text-muted">
-                Optional. {unlocked} of {NUTRIENTS.length} unlocked — more open as you go.
-              </p>
+              <p className="font-display text-[32px] font-extrabold leading-none">Nutrient guide</p>
+              <p className="mt-2 text-[13px] text-[#fdfbee]/70">Optional. {unlocked} of {NUTRIENTS.length} unlocked — more open as you go.</p>
             </div>
-            <button onClick={onClose} className="rounded-full border border-line px-3 py-1 text-[13px] font-semibold hover:border-ink">
+          </div>
+          <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-white/15">
+            <motion.div className="h-full rounded-full bg-red" initial={{ width: 0 }} animate={{ width: `${(unlocked / NUTRIENTS.length) * 100}%` }} transition={{ delay: 0.3, duration: 0.8 }} />
+          </div>
+          <div className="relative mt-4 flex gap-2">
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search, e.g. iron" className="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[14px] text-white placeholder:text-white/50 outline-none focus:border-white/60" />
+            <button onClick={onClose} className="shrink-0 rounded-full bg-[#fdfbee] px-4 py-2 text-[13px] font-semibold text-ink">
               Close
             </button>
           </div>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search, e.g. iron" className="mt-3 w-full rounded-full border border-line bg-tray px-4 py-2 text-[14px] outline-none focus:border-ink" />
         </div>
-        <div className="flex-1 overflow-y-auto p-5">
+
+        <div className="relative flex-1 overflow-y-auto p-5">
           {groups.map((g) => {
             const list = NUTRIENTS.filter((n) => n.group === g && n.name.toLowerCase().includes(q.toLowerCase()));
             if (!list.length) return null;
             return (
-              <div key={g} className="mb-5">
-                <p className="mb-2 text-[12.5px] font-semibold text-muted">{g}</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {list.map((n) => {
+              <div key={g} className="mb-6">
+                <p className="mb-2.5 font-display text-[17px] font-bold">{g}</p>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {list.map((n, i) => {
                     const lock = n.part > unlockedPart;
-                    const on = open === n.id;
                     return (
                       <motion.button
-                        layout
                         key={n.id}
                         disabled={lock}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.03 * i }}
+                        whileHover={lock ? undefined : { y: -3 }}
                         onClick={() => {
-                          setOpen(on ? null : n.id);
-                          if (!on) track({ phase: "learn", screen: "nutrient-guide", event_type: "click", item_id: `dex-${n.id}` });
+                          setOpen(n.id);
+                          track({ phase: "learn", screen: "nutrient-guide", event_type: "click", item_id: `dex-${n.id}` });
                         }}
-                        className={`rounded-2xl border p-3 text-left transition-colors ${on ? "col-span-2 border-ink bg-tray" : "border-line bg-tray hover:border-ink/40"} disabled:cursor-not-allowed disabled:opacity-45`}
+                        className="group relative overflow-hidden rounded-[22px] bg-tray text-left shadow-[0_6px_18px_-14px_rgba(17,0,0,.6)] ring-1 ring-line disabled:cursor-not-allowed"
                       >
-                        <span className="flex items-center gap-2">
-                          <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: lock ? "var(--line)" : n.color }} />
-                          <span className="text-[14px] font-semibold">{lock ? "Locked" : n.name}</span>
-                        </span>
-                        {lock && <span className="mt-0.5 block text-[11.5px] text-muted">Opens in part {n.part + 1}</span>}
-                        {on && (
-                          <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 block text-[13.5px] leading-snug">
-                            {n.what}
-                            <span className="mt-1.5 block text-[12.5px] text-muted">
-                              <strong className="text-ink">Found in:</strong> {n.where}
-                            </span>
-                          </motion.span>
-                        )}
+                        <div className="relative flex h-[78px] items-end justify-center overflow-hidden" style={{ background: lock ? "#ece7d6" : `color-mix(in srgb, ${n.color} 16%, #fffdf4)` }}>
+                          <div className={`flex -space-x-4 pb-1 transition-transform duration-300 group-hover:scale-110 ${lock ? "opacity-30 grayscale" : ""}`}>
+                            {n.foods.slice(0, 3).map((f) => (
+                              <img key={f} src={f} alt="" className="illus h-14 w-14 object-contain" />
+                            ))}
+                          </div>
+                          {lock && <span className="absolute inset-0 grid place-items-center text-[22px]" aria-hidden>🔒</span>}
+                        </div>
+                        <div className="px-3 pb-3 pt-2">
+                          <p className="flex items-center gap-1.5 text-[14.5px] font-semibold">
+                            <span className="h-2.5 w-2.5 rounded-full" style={{ background: lock ? "#cfc6ae" : n.color }} />
+                            {lock ? "Locked" : n.name}
+                          </p>
+                          <p className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-muted">{lock ? `Opens in big idea ${n.part + 1}` : n.what}</p>
+                        </div>
                       </motion.button>
                     );
                   })}
@@ -842,6 +858,37 @@ export function NutrientGuide({ unlockedPart, onClose }: { unlockedPart: number;
           })}
           <p className="text-[11.5px] leading-snug text-muted">General education, not medical advice. Sources: NIH Office of Dietary Supplements; MedlinePlus.</p>
         </div>
+
+        {/* detail card slides up */}
+        <AnimatePresence>
+          {cur && (
+            <motion.div className="absolute inset-0 z-10 flex flex-col bg-porcelain" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 260, damping: 30 }}>
+              <div className="relative flex h-[210px] shrink-0 items-end justify-center overflow-hidden" style={{ background: `color-mix(in srgb, ${cur.color} 22%, #fffdf4)` }}>
+                <button onClick={() => setOpen(null)} className="absolute left-4 top-4 rounded-full bg-tray px-3 py-1.5 text-[13px] font-semibold shadow-sm">
+                  ← All nutrients
+                </button>
+                <div className="flex -space-x-6 pb-3">
+                  {cur.foods.map((f, i) => (
+                    <motion.img key={f} src={f} alt="" className="illus h-32 w-32 object-contain drop-shadow-lg" initial={{ y: 80, opacity: 0, rotate: -15 }} animate={{ y: 0, opacity: 1, rotate: (i - 1) * 7 }} transition={{ delay: 0.1 + i * 0.08, type: "spring", stiffness: 220, damping: 14 }} />
+                  ))}
+                </div>
+              </div>
+              <div className="flex-1 overflow-y-auto p-6">
+                <p className="text-[12.5px] font-semibold" style={{ color: cur.color }}>
+                  {cur.group}
+                </p>
+                <p className="font-display text-[34px] font-extrabold leading-none">{cur.name}</p>
+                <p className="mt-3 text-[16px] leading-relaxed">{cur.what}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {cur.keep && <span className="rounded-full bg-cream-2 px-3 py-1 text-[12.5px] font-semibold">🫙 {cur.keep}</span>}
+                  {cur.partner && <span className="rounded-full bg-ok-tint px-3 py-1 text-[12.5px] font-semibold text-ok">🤝 {cur.partner}</span>}
+                </div>
+                <p className="mt-5 text-[13px] font-semibold text-muted">Found in</p>
+                <p className="mt-1 text-[15px] leading-relaxed">{cur.where}</p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.aside>
     </motion.div>
   );

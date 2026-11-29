@@ -343,14 +343,17 @@ function BigPail({ hot, color, layer }: { color: string; hot: boolean; layer: "b
  * also works: tap a food, then a bucket. Tap a food inside a bucket to take it out.
  * Logging is unchanged: one answer per food (item_id pack-<food>), then a summary.
  */
-export function PackBuckets({ onDone }: { onDone: () => void }) {
+export const PACK_ITEMS = () => PACK;
+export function PackBuckets({ onDone, task }: { onDone?: () => void; task?: { locked: boolean; revealed: boolean; set: (a: Record<string, Macro[]> | null, ready: boolean) => void } }) {
   const [picks, setPicks] = useState<Record<string, Macro[]>>({});
   const [selected, setSelected] = useState<string | null>(null);
   const [hot, setHot] = useState<Macro | null>(null);
   /** The food being dragged and where the pointer is (a picture follows it; the shelf card stays put). */
   const [ghost, setGhost] = useState<{ id: string; x: number; y: number } | null>(null);
   const press = useRef<{ id: string; x: number; y: number; dragging: boolean } | null>(null);
-  const [checked, setChecked] = useState(false);
+  const [checkedOwn, setChecked] = useState(false);
+  const checked = task ? task.revealed : checkedOwn;
+  const frozen = task ? task.locked : checkedOwn;
   const shownAt = useRef(performance.now());
   const bucketRefs = useRef<Partial<Record<Macro, HTMLDivElement | null>>>({});
 
@@ -361,6 +364,11 @@ export function PackBuckets({ onDone }: { onDone: () => void }) {
     return p.roles.length === m.length && p.roles.every((r) => m.includes(r));
   };
   const right = PACK.filter(isRight).length;
+  const taskSet = task?.set;
+  useEffect(() => {
+    if (taskSet) taskSet(picks, PACK.every((p) => (picks[p.f.id] ?? []).length > 0));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picks]);
 
   /** Every placement and removal is logged, so the data shows how learners sorted, not only the final result. */
   const moves = useRef(0);
@@ -381,7 +389,7 @@ export function PackBuckets({ onDone }: { onDone: () => void }) {
     });
   }
   function add(id: string, r: Macro, via: "drag" | "tap") {
-    if (checked) return;
+    if (frozen) return;
     if ((picks[id] ?? []).includes(r)) return;
     logMove("place", id, r, via);
     setPicks((p) => {
@@ -390,7 +398,7 @@ export function PackBuckets({ onDone }: { onDone: () => void }) {
     });
   }
   function remove(id: string, r: Macro) {
-    if (checked) return;
+    if (frozen) return;
     logMove("remove", id, r, "tap");
     setPicks((p) => ({ ...p, [id]: (p[id] ?? []).filter((x) => x !== r) }));
   }
@@ -411,11 +419,11 @@ export function PackBuckets({ onDone }: { onDone: () => void }) {
       track({ phase: "learn", screen: "p1-pack", event_type: "answer", item_id: `pack-${p.f.id}`, kc: "multi_roles", response: picks[p.f.id] ?? [], correct: isRight(p), attempt: 1, duration_ms: performance.now() - shownAt.current, meta: { moves: moves.current } });
     }
     track({ phase: "learn", screen: "p1-pack", event_type: "section_complete", kc: "multi_roles", meta: { right, of: PACK.length } });
-    onDone();
+    onDone?.();
   }
 
   return (
-    <div className="rounded-[28px] bg-tray p-5 sm:p-8">
+    <div className={task ? "" : "rounded-[28px] bg-tray p-5 sm:p-8"}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="max-w-[58ch] text-[15px] leading-relaxed">
           Drag each food into <strong>every</strong> bucket it belongs in. Some foods go in more than one.
@@ -437,7 +445,7 @@ export function PackBuckets({ onDone }: { onDone: () => void }) {
               key={p.f.id}
               type="button"
               onPointerDown={(e) => {
-                if (checked) return;
+                if (frozen) return;
                 press.current = { id: p.f.id, x: e.clientX, y: e.clientY, dragging: false };
                 e.currentTarget.setPointerCapture(e.pointerId);
               }}
@@ -619,7 +627,7 @@ export function PackBuckets({ onDone }: { onDone: () => void }) {
         </div>
       )}
 
-      {!checked && (
+      {!checked && !task && (
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <button
             onClick={check}

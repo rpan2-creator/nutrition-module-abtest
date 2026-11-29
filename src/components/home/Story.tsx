@@ -144,11 +144,11 @@ export function FourRoles() {
 /* ── The route through the module ── */
 const ROUTE = [
   { t: "Pre-check", m: "7 min", b: "Nine questions on what you already know. Pick “I’m not sure” when you are.", img: "/food/crackers.webp" },
-  { t: "How food becomes you", m: "6 min", b: "Follow a bite through your body, and see why some meals last longer.", img: "/food/oatmeal.webp" },
-  { t: "What your body keeps", m: "5 min", b: "Sort what your body stores from what it flushes — and why protein needs spreading out.", img: "/food/egg.webp" },
+  { t: "How food becomes you", m: "8 min", b: "Follow a bite through your body, and see why some meals last longer.", img: "/food/oatmeal.webp" },
+  { t: "What your body uses and keeps", m: "7 min", b: "How your body spends energy, what it stores, and why protein needs spreading out.", img: "/food/egg.webp" },
   { t: "Absorption partners", m: "6 min", b: "Iron, calcium, vitamin D: what helps your body take them in, and what blocks it.", img: "/food/lemon.webp" },
   { t: "Calories vs nutrients", m: "7 min", b: "Same calories, very different food. Fat types, hand portions, and hidden oil.", img: "/food/olive-oil.webp" },
-  { t: "Real life", m: "7 min", b: "Plan a real student's day, then judge what you hear on campus.", img: "/food/banana.webp" },
+  { t: "Real life", m: "7 min", b: "Plan Jamie's whole day and watch it play out, then judge what you hear on campus.", img: "/food/banana.webp" },
   { t: "Post-check", m: "7 min", b: "Nine new questions. See how far you moved.", img: "/food/apple.webp" },
 ];
 
@@ -156,7 +156,7 @@ export function Route() {
   return (
     <section className="bg-night text-[#fdfbee]">
       <div className="mx-auto max-w-7xl px-6 py-28 sm:px-10">
-        <h2 className="font-display max-w-[14ch] text-[clamp(36px,5vw,72px)] font-extrabold leading-[0.92] tracking-[-0.02em]">How the 45 minutes go</h2>
+        <h2 className="font-display max-w-[14ch] text-[clamp(36px,5vw,72px)] font-extrabold leading-[0.92] tracking-[-0.02em]">How the 50 minutes go</h2>
         <ol className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {ROUTE.map((r, i) => (
             <motion.li
