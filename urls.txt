@@ -1,1 +1,8 @@
 a https://www.figma.com/api/mcp/asset/a45927e8-576d-4440-b40a-f385f3919c36.png
+b https://www.figma.com/api/mcp/asset/7393572e-341d-4fbb-ad0e-f08af2c7671e.png
+c https://www.figma.com/api/mcp/asset/a50ff94f-f42a-46fc-82ed-13ea695c28c0.png
+d https://www.figma.com/api/mcp/asset/c438806f-5ba7-4d19-b33d-7579d8cdd085.png
+jamie https://www.figma.com/api/mcp/asset/30a77fc1-738f-4ea5-8f4e-e01f91c10522.png
+body https://www.figma.com/api/mcp/asset/17b6553d-fddb-434f-bd64-37192363acba.png
+people https://www.figma.com/api/mcp/asset/60084116-189d-46d8-a2f4-d732e3b8baab.png
+tray https://www.figma.com/api/mcp/asset/67899fd8-b2cd-4d7b-9316-213a1c962a35.png
