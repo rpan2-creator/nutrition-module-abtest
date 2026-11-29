@@ -266,7 +266,7 @@ export function PredictPairs({ id, kc, pairs, macro, condition, onDone }: { id: 
       </div>
       <AnimatePresence>
         {pick && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`mt-6 max-w-xl rounded-2xl p-4 text-[15px] leading-relaxed ${pick === winner ? "bg-cream-2" : "bg-[#fde9e1]"}`}>
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`mt-6 max-w-xl rounded-2xl p-4 text-[15px] leading-relaxed ${pick === winner ? "bg-cream-2" : "bg-wrong-tint"}`}>
             <p className="font-semibold">{pick === winner ? "Right." : condition === "predict" ? "Most people guess that one." : "Look again at the numbers."}</p>
             <p className="mt-1">{pr.explain}</p>
             <button onClick={next} className="mt-3 rounded-full bg-ink px-5 py-2 text-[14px] font-semibold text-white">

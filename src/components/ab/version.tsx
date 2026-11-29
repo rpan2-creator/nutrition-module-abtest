@@ -1,27 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Condition, getSession } from "@/lib/session";
+import { Condition, getSession, isPreview } from "@/lib/session";
 
 /** How each study version is named and described everywhere on the site. */
 export const VERSIONS: Record<Condition, { name: string; tag: string; short: string; long: string; bg: string; fg: string }> = {
   A: {
     name: "Version A",
-    tag: "Read the key point",
-    short: "After each chapter's main task, you read a key-point card.",
-    long: "Same lessons and practice. After the main task in each of the four chapters, you read a short key-point card that explains the idea, then continue.",
+    tag: "Answer, then read why",
+    short: "At five main tasks, you answer and then read why it works.",
+    long: "Same lessons, practice and feedback. At each of the five main tasks you pick an answer, then read the feedback and the “Why it works” explanation.",
     bg: "#110000",
     fg: "#fdfbee",
   },
   B: {
     name: "Version B",
-    tag: "Explain, then compare",
-    short: "After each chapter's main task, you write one sentence, then compare it with a model answer.",
-    long: "Same lessons and practice. After the main task in each of the four chapters, you write a one-sentence explanation, compare it with a model answer, and check your own sentence against three questions.",
+    tag: "Explain first, then compare",
+    short: "At five main tasks, you write why you chose your answer before seeing the feedback.",
+    long: "Same lessons, practice and feedback. At each of the five main tasks you pick an answer, write one sentence on why before any feedback appears, then see the same feedback as Version A and tick which key points your sentence made.",
     bg: "#d50000",
     fg: "#fdfbee",
   },
 };
+
+/**
+ * True only for the team's preview mode (?preview=1). Participants never see
+ * version names, so they don't know which condition they are in.
+ */
+export function usePreview(): boolean {
+  const [p, setP] = useState(false);
+  useEffect(() => setP(isPreview()), []);
+  return p;
+}
 
 export function useVersion(): Condition | null {
   const [v, setV] = useState<Condition | null>(null);
@@ -37,8 +47,10 @@ export function useVersion(): Condition | null {
   return v;
 }
 
-/** A small pill naming the version. */
+/** A small pill naming the version. Shown in preview mode only. */
 export function VersionPill({ v, className = "" }: { v: Condition; className?: string }) {
+  const preview = usePreview();
+  if (!preview) return null;
   const info = VERSIONS[v];
   return (
     <span
@@ -51,10 +63,11 @@ export function VersionPill({ v, className = "" }: { v: Condition; className?: s
   );
 }
 
-/** The strip under the site header that tells the learner which version they are in. */
+/** The strip under the site header naming the version. Shown in preview mode only. */
 export function VersionBar() {
   const v = useVersion();
-  if (!v) return null;
+  const preview = usePreview();
+  if (!v || !preview) return null;
   const info = VERSIONS[v];
   return (
     <div style={{ background: info.bg, color: info.fg }}>

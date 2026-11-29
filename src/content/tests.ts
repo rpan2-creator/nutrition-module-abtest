@@ -1,24 +1,32 @@
 import type { KC } from "./kcs";
 
 /**
- * Two parallel forms. Item n in form A and item n in form B test the same KC
- * with different foods or numbers. Every participant, in both versions, takes
- * form A as the pre-check and form B as the post-check, so the only thing that
- * differs between versions is the explanation step inside the lessons.
- * Values used are general reference values (4/4/9 kcal per gram; Mifflin-St Jeor;
- * adult BMI categories; HPRC hand-portion guide).
+ * v3: two parallel 8-item forms. Item n in form A and item n in form B test the
+ * same KC with different foods and situations that never appear in the lessons
+ * (transfer, not recall). Everyone takes A as the pre-check and B as the
+ * post-check. Subscales: items 1 and 3 = facts; 2, 4–7 = principle/transfer;
+ * 8 = explanation (0–2, coded by two raters blind to version).
+ * Food values are approximate USDA FoodData Central figures for one usual serving.
  */
 
 export interface Option {
   id: string;
   text: string;
+  /** Set apart from the real options (used for "I'm not sure"). */
+  aside?: boolean;
 }
+
+/** Answer id for "I'm not sure" on the pre/post checks. Scored as incorrect, logged on its own. */
+export const UNSURE = "unsure";
+export const UNSURE_OPTION: Option = { id: UNSURE, text: "I'm not sure", aside: true };
 
 interface BaseItem {
   id: string;
   kc: KC;
   prompt: string;
   image?: string;
+  /** Several pictures shown side by side (e.g. the two foods a question compares). Only foods the question names. */
+  images?: string[];
   /** Shown after the test, on the results page only. Tests give no feedback. */
   explanation: string;
 }
@@ -49,265 +57,208 @@ const o = (...texts: string[]): Option[] => texts.map((text, i) => ({ id: "abcde
 export const FORM_A: TestItem[] = [
   {
     id: "A1",
-    kc: "macro_roles",
+    kc: "food_nuance",
     type: "choice",
-    prompt: "During a hard workout, which macronutrient is your body's main quick source of energy?",
-    options: o("Protein", "Carbohydrate", "Fat", "Fiber"),
-    correct: "b",
-    explanation: "Carbohydrate is the body's main quick energy source, especially during intense activity.",
+    prompt: "Which of these gives the most protein in one usual serving?",
+    options: o("Unsweetened almond milk, 1 cup", "Oat milk, 1 cup", "Cottage cheese, ½ cup", "Hummus, 2 tablespoons"),
+    correct: "c",
+    explanation: "Cottage cheese has about 12 g of protein in ½ cup. Almond milk has about 1 g, oat milk about 3 g, and 2 tablespoons of hummus about 2 g. Plant “milks” look like milk but most carry far less protein.",
   },
   {
     id: "A2",
-    kc: "multi_roles",
-    type: "multi",
-    prompt: "Black beans are a meaningful source of which of these? Select all that apply.",
-    image: "/food/black-beans.webp",
-    options: o("Carbohydrate", "Protein", "Fiber", "Fat"),
-    correct: ["a", "b", "c"],
-    explanation: "Beans count as both a protein food and a carbohydrate food, and they are high in fiber. They contain very little fat.",
+    kc: "real_source",
+    type: "choice",
+    prompt: "Jordan spreads 2 tablespoons of peanut butter on toast and calls it a high-protein breakfast. Which statement is most accurate?",
+    options: o(
+      "Right — peanut butter is a protein food, so the breakfast is high in protein",
+      "Partly — peanut butter adds some protein (about 7 g), but most of its energy is fat; eggs or Greek yogurt would add much more protein",
+      "Wrong — peanut butter has no protein",
+      "Right — toast plus peanut butter covers every role a meal needs",
+    ),
+    correct: "b",
+    explanation: "Peanut butter is shelved with protein foods, but 2 tablespoons give about 7 g of protein and 16 g of fat. Judge one portion, not the shelf it sits on.",
   },
   {
     id: "A3",
-    kc: "product_diff",
-    type: "choice",
-    prompt: "Two cups of the same size: plain Greek yogurt and plain regular yogurt. Which usually has more protein?",
-    image: "/food/yogurt.webp",
-    options: o("Plain regular yogurt", "Plain Greek yogurt", "About the same", "It depends only on the brand's fat level"),
-    correct: "b",
-    explanation: "Greek yogurt is strained, which removes liquid and concentrates protein. It often has around twice the protein per serving.",
+    kc: "multi_roles",
+    type: "multi",
+    prompt: "Which of these are meaningful sources of BOTH carbohydrate and protein? Select all that apply.",
+    options: o("Lentils", "White rice", "Chicken breast", "Dairy milk", "Chickpeas"),
+    correct: ["a", "d", "e"],
+    explanation: "Lentils, chickpeas and dairy milk bring both. White rice is mostly carbohydrate with little protein; chicken is protein with no carbohydrate.",
   },
   {
     id: "A4",
-    kc: "energy_density",
+    kc: "hidden_energy",
     type: "choice",
-    prompt: "Which provides more energy: 10 g of fat or 10 g of protein?",
-    options: o("10 g of protein", "10 g of fat", "They are the same", "It depends on the food"),
+    prompt: "Two chicken grain bowls start out the same. Which addition adds the most energy?",
+    options: o(
+      "An extra fist of grilled vegetables",
+      "A drizzle of about 2 tablespoons of olive oil, plus a 16 oz fruit juice on the side",
+      "An extra palm of chicken",
+      "An extra fist of lettuce",
+    ),
     correct: "b",
-    explanation: "Fat provides about 9 kcal per gram; protein and carbohydrate about 4. So 10 g fat ≈ 90 kcal and 10 g protein ≈ 40 kcal.",
+    explanation: "About 2 tablespoons of oil (≈ 240 kcal) and 16 oz of juice (≈ 220 kcal) add more than the extra chicken (≈ 140 kcal). Oil, sauces and drinks barely change how a meal looks.",
   },
   {
     id: "A5",
-    kc: "energy_calc",
+    kc: "portion_adjust",
     type: "choice",
-    prompt: "A snack bar has 10 g carbohydrate, 5 g protein, and 5 g fat. About how much energy is that?",
-    options: o("About 60 kcal", "About 105 kcal", "About 150 kcal", "About 200 kcal"),
+    prompt: "Taylor's dinner is 3 fists of pasta in a creamy sauce, with no vegetables. Taylor wants a lighter dinner that still keeps them full. What is the best change?",
+    options: o(
+      "Skip the pasta and eat only a green salad",
+      "Keep the pasta but make it about 1½ fists, use less sauce, and add a fist of vegetables and a palm of chicken",
+      "Keep everything and drink a diet soda with it",
+      "Keep everything tonight and skip breakfast tomorrow",
+    ),
     correct: "b",
-    explanation: "10 × 4 + 5 × 4 + 5 × 9 = 40 + 20 + 45 = 105 kcal.",
+    explanation: "Adjusting amounts and adding what's missing (vegetables, protein) makes the meal lighter and still filling. A salad alone is unlikely to keep Taylor full, and skipping a meal makes the next gap longer.",
   },
   {
     id: "A6",
-    kc: "energy_use",
+    kc: "needs_timing",
     type: "choice",
-    prompt: "For most people, which part makes up the largest share of the energy they use in a day?",
-    options: o("Digesting food", "Purposeful exercise (workouts, sports)", "Basal metabolism (breathing, heartbeat, staying warm)", "Activities of daily living (walking to class, chores)"),
-    correct: "c",
-    explanation: "Basal metabolism, the energy that keeps you alive at rest, is usually the largest part, often more than half of daily energy use.",
-  },
-  {
-    id: "A9",
-    kc: "portion_estimation",
-    type: "choice",
-    prompt: "Using the hand guide, a mound of cooked rice about the size of your fist is roughly…",
-    image: "/food/rice.webp",
-    options: o("¼ cup", "½ cup", "1 cup", "2 cups"),
-    correct: "c",
-    explanation: "A fist is about 1 cup. A cupped palm is about ½ cup. Hand sizes vary, so check your fist against a measuring cup once.",
-  },
-  {
-    id: "A10",
-    kc: "plate_adjust",
-    type: "choice",
-    prompt: "Lunch is a large plate of pasta with a little tomato sauce. Which one change most likely makes it more balanced?",
+    prompt: "Chris ate lunch at 12. He has a lab from 1 to 5, intramural soccer from 6 to 7, and dinner at 8. What would help most?",
     options: o(
-      "Remove the pasta completely",
-      "Add more tomato sauce",
-      "Add a palm-sized portion of chicken or beans and a fist of vegetables",
-      "Add a glass of juice",
+      "Nothing until 8, to save room for dinner",
+      "A large burger meal at 5:15",
+      "A banana and a cheese stick around 5, then dinner at 8",
+      "An energy drink at 5:45",
     ),
     correct: "c",
-    explanation: "The plate is missing a protein source and vegetables. Adding them, rather than removing the carbohydrate, improves balance.",
+    explanation: "Lunch to dinner is 8 hours, with a game in between. A light carbohydrate-plus-protein snack about an hour before playing fuels the game without a heavy stomach.",
   },
   {
-    id: "A11",
-    kc: "snack_pairing",
-    type: "choice",
-    prompt: "You have an apple before a 3-hour lab. Which addition pairs a protein source with it?",
-    image: "/food/apple.webp",
-    options: o("A second apple", "A glass of orange juice", "A cup of plain Greek yogurt", "A handful of pretzels"),
-    correct: "c",
-    explanation: "The apple supplies carbohydrate and fiber. Greek yogurt adds protein, which in general makes the snack more balanced.",
+    id: "A7",
+    kc: "whole_day",
+    type: "multi",
+    prompt:
+      "Ari's day: black coffee for breakfast; a bagel with cream cheese at 11:30; chips at 4; a big steak, rice and salad at 9 pm. Ari often feels tired in afternoon classes. Which TWO changes would help the whole day most?",
+    options: o(
+      "Add eggs or Greek yogurt to breakfast",
+      "Swap the 4 pm chips for an apple and a cheese stick",
+      "Make the 9 pm steak bigger",
+      "Cut the rice at dinner",
+      "Add a second coffee at 2 pm",
+    ),
+    correct: ["a", "b"],
+    explanation: "Almost all of Ari's protein comes at 9 pm and breakfast is only coffee. Adding protein early and making the afternoon snack carbohydrate plus protein spreads energy through the day; a bigger dinner adds where there is already plenty.",
   },
   {
-    id: "A12",
+    id: "A8",
     kc: "causal_justification",
     type: "text",
-    prompt: "In one sentence, explain why your choice in the last question helps. Try: food → its nutritional role → why that helps here.",
-    placeholder: "Greek yogurt adds … which …",
-    rubric: "2 = names the food, its role (protein), and why it helps (balance/keeps you full/steady energy). 1 = role or benefit only. 0 = 'it's healthy' or no reason.",
-    explanation: "Example: Greek yogurt adds protein, and pairing protein with the apple's carbohydrate generally keeps the snack more satisfying.",
-  },
-  {
-    id: "A13",
-    kc: "meal_timing",
-    type: "choice",
-    prompt: "Jordan is busy all day, skips breakfast and lunch, then eats a huge dinner at 10 pm. Which change best follows general guidance on eating regularly?",
-    options: o(
-      "Keep it the same: what matters is only the total for the day",
-      "Eat breakfast, lunch, and a mid-afternoon snack, with a normal dinner",
-      "Skip dinner too, to balance out the big meals",
-      "Only eat when extremely hungry",
-    ),
-    correct: "b",
-    explanation: "Eating about every 3–4 hours keeps energy steady through classes and makes overeating late at night less likely.",
-  },
-  {
-    id: "A14",
-    kc: "transfer",
-    type: "choice",
     prompt:
-      "Alex has a cup of flavored yogurt and a large coffee at 8 am, then three hours of class with no break before lunch. Alex is usually starving by 10. Which change would most likely help breakfast last until lunch?",
-    options: o(
-      "Add a second large coffee",
-      "Switch to plain Greek yogurt and add a handful of nuts",
-      "Swap the yogurt for a glass of orange juice",
-      "Skip breakfast and eat a bigger lunch",
-    ),
-    correct: "b",
-    explanation:
-      "Greek yogurt has about twice the protein of regular yogurt, and nuts add fat and fiber. Together they slow digestion, so breakfast lasts longer. Coffee and juice add little staying power, and skipping breakfast makes the gap longer.",
+      "Riley eats a salad with grilled chicken at 11:30 and has basketball practice at 4:30. A friend suggests adding a whole-grain roll to lunch. In one sentence, explain why that could help.",
+    placeholder: "Write one sentence.",
+    rubric: "1 point: names the role (the roll adds carbohydrate, the body's quick fuel). 1 point: links it to the situation (salad and chicken have little carbohydrate; practice is later in the afternoon).",
+    explanation: "Salad and chicken bring fiber and protein but little carbohydrate. The roll adds carbohydrate, the body's quick fuel, which helps Riley have energy for practice later.",
   },
 ];
 
 export const FORM_B: TestItem[] = [
   {
     id: "B1",
-    kc: "macro_roles",
+    kc: "food_nuance",
     type: "choice",
-    prompt: "Which macronutrient's main job includes building and repairing body tissues such as muscle?",
-    options: o("Carbohydrate", "Fat", "Protein", "Fiber"),
-    correct: "c",
-    explanation: "Protein supplies the building blocks (amino acids) for building and repairing tissues.",
+    prompt: "Which of these gives the most protein in one usual serving?",
+    options: o("Coconut-milk yogurt, 150 g", "Plain skyr (Icelandic yogurt), 150 g", "Cream cheese, 2 tablespoons", "Rice milk, 1 cup"),
+    correct: "b",
+    explanation: "Skyr is strained like Greek yogurt and has about 15 g of protein in 150 g. Coconut-milk yogurt and rice milk have about 1 g; cream cheese about 2 g.",
   },
   {
     id: "B2",
-    kc: "multi_roles",
-    type: "multi",
-    prompt: "Cooked lentils are a meaningful source of which of these? Select all that apply.",
-    image: "/food/edamame.webp",
-    options: o("Carbohydrate", "Protein", "Fiber", "Fat"),
-    correct: ["a", "b", "c"],
-    explanation: "Like other beans and peas, lentils provide carbohydrate, protein, and fiber, with very little fat.",
+    kc: "real_source",
+    type: "choice",
+    prompt: "Alex adds a small handful of almonds to his oatmeal and calls it a high-protein breakfast. Which statement is most accurate?",
+    options: o(
+      "Right — nuts are a protein food, so the breakfast is high in protein",
+      "Partly — almonds add some protein (about 6 g), but most of their energy is fat; milk or Greek yogurt would add much more protein",
+      "Wrong — almonds have no protein",
+      "Right — oatmeal plus almonds covers every role a meal needs",
+    ),
+    correct: "b",
+    explanation: "A small handful (1 oz) of almonds has about 6 g of protein and 14 g of fat. They add some protein, but they are mostly a fat source.",
   },
   {
     id: "B3",
-    kc: "product_diff",
-    type: "choice",
-    prompt: "One cup of dairy milk and one cup of unsweetened almond milk. Which usually has more protein?",
-    options: o("Almond milk", "Dairy milk", "About the same", "Neither has any protein"),
-    correct: "b",
-    explanation: "Dairy milk has about 8 g protein per cup. Almond milk usually has only about 1 g. Soy milk is the plant milk closest to dairy.",
+    kc: "multi_roles",
+    type: "multi",
+    prompt: "Which of these are meaningful sources of BOTH carbohydrate and protein? Select all that apply.",
+    options: o("Kidney beans", "Baked potato", "Salmon", "Plain regular yogurt", "Split peas"),
+    correct: ["a", "d", "e"],
+    explanation: "Kidney beans, split peas and regular yogurt bring both. A potato is mostly carbohydrate; salmon is protein and fat with no carbohydrate.",
   },
   {
     id: "B4",
-    kc: "energy_density",
+    kc: "hidden_energy",
     type: "choice",
-    prompt: "Which provides more energy: 14 g of olive oil or 14 g of table sugar?",
-    options: o("Table sugar", "Olive oil", "They are the same", "Neither provides energy"),
+    prompt: "Two turkey sandwiches start out the same. Which addition adds the most energy?",
+    options: o(
+      "An extra cup of berries",
+      "A small handful of almonds, plus 2 tablespoons of honey-mustard dressing",
+      "An extra boiled egg",
+      "An extra fist of steamed broccoli",
+    ),
     correct: "b",
-    explanation: "Oil is fat (≈9 kcal/g → ~126 kcal). Sugar is carbohydrate (≈4 kcal/g → ~56 kcal).",
+    explanation: "Almonds (≈ 165 kcal) and 2 tablespoons of honey-mustard dressing (≈ 130 kcal) add more than an egg (≈ 70 kcal), berries or broccoli. Small, dense foods and sauces carry a lot of energy.",
   },
   {
     id: "B5",
-    kc: "energy_calc",
+    kc: "portion_adjust",
     type: "choice",
-    prompt: "A yogurt cup has 20 g carbohydrate, 10 g protein, and 2 g fat. About how much energy is that?",
-    options: o("About 100 kcal", "About 138 kcal", "About 170 kcal", "About 320 kcal"),
+    prompt: "Morgan's takeout lunch is 3 fists of fried rice, nothing else. Morgan wants a lighter lunch that still lasts until the evening. What is the best change?",
+    options: o(
+      "Skip lunch and have a bigger dinner",
+      "Eat about half the fried rice and add a fist of steamed vegetables and an egg or a palm of tofu",
+      "Eat all of it, then go for a long walk",
+      "Swap it for a large fruit smoothie",
+    ),
     correct: "b",
-    explanation: "20 × 4 + 10 × 4 + 2 × 9 = 80 + 40 + 18 = 138 kcal.",
+    explanation: "Adjusting the amount and adding the missing roles (vegetables, protein) keeps the meal filling. Skipping lunch or swapping to a smoothie leaves out protein and makes the afternoon harder.",
   },
   {
     id: "B6",
-    kc: "energy_use",
+    kc: "current_vs_target",
     type: "choice",
-    prompt: "Which part of daily energy use changes the most from one day to the next?",
-    options: o("Basal metabolism", "Physical activity (daily movement and exercise)", "Digesting food", "Body temperature"),
-    correct: "b",
-    explanation: "Basal metabolism stays fairly steady. Daily movement and purposeful exercise are the parts that change most with how active your day is.",
-  },
-  {
-    id: "B9",
-    kc: "portion_estimation",
-    type: "choice",
-    prompt: "Using the hand guide, a piece of cooked chicken about the size of your open palm is roughly…",
-    image: "/food/chicken.webp",
-    options: o("1 oz", "3 oz", "8 oz", "12 oz"),
-    correct: "b",
-    explanation: "An open palm (no fingers) is about 3 oz of cooked meat, fish, or poultry.",
-  },
-  {
-    id: "B10",
-    kc: "plate_adjust",
-    type: "choice",
-    prompt: "A dining-hall plate has a burger patty and a big pile of fries, and no vegetables. Which one change most likely makes it more balanced?",
+    prompt: "Dana usually skips breakfast and eats a big lunch at 1. Today she has an exam at 9 am and swim practice at 3 pm. Which plan fits today best?",
     options: o(
-      "Remove the burger patty",
-      "Swap about half of the fries for a fist of vegetables or salad",
-      "Add a second side of fries",
-      "Add a soda",
+      "Keep her usual pattern; it works for her",
+      "Eat a breakfast with carbohydrate and protein before the exam, a normal lunch, and a light snack about an hour before swimming",
+      "Skip lunch so she swims light",
+      "Eat a big lunch at 2:30, right before practice",
     ),
     correct: "b",
-    explanation: "The plate already has protein and carbohydrate but no vegetables. Swapping part of the fries keeps the plate filling while adding fiber.",
+    explanation: "Her usual pattern doesn't fit today: the exam needs fuel in the morning, and a big meal right before swimming sits heavily. What she usually does is not the same as what today calls for.",
   },
   {
-    id: "B11",
-    kc: "snack_pairing",
-    type: "choice",
-    prompt: "You have a handful of whole-wheat crackers between classes. Which addition pairs a protein source with them?",
-    image: "/food/crackers.webp",
-    options: o("More crackers", "A cheese stick", "A juice box", "A handful of grapes"),
-    correct: "b",
-    explanation: "Crackers supply carbohydrate. A cheese stick adds protein, which in general makes the snack more balanced.",
+    id: "B7",
+    kc: "whole_day",
+    type: "multi",
+    prompt:
+      "Kai's day: cereal with almond milk at 7; no lunch; an energy drink at 3; training at 5; a large pasta-and-chicken dinner at 7:30. Which TWO changes would help the whole day most?",
+    options: o(
+      "Add yogurt or eggs to breakfast",
+      "Eat a lunch with carbohydrate and protein around noon",
+      "Make the dinner pasta bigger",
+      "Cut the cereal at breakfast",
+      "Add a protein shake after dinner",
+    ),
+    correct: ["a", "b"],
+    explanation: "Kai trains after a long gap with almost no protein before dinner. Adding protein at breakfast and eating lunch fills the gaps where they are; adding more at night piles it where there is already plenty.",
   },
   {
-    id: "B12",
+    id: "B8",
     kc: "causal_justification",
     type: "text",
-    prompt: "In one sentence, explain why your choice in the last question helps. Try: food → its nutritional role → why that helps here.",
-    placeholder: "A cheese stick adds … which …",
-    rubric: "2 = names the food, its role (protein), and why it helps (balance/keeps you full/steady energy). 1 = role or benefit only. 0 = 'it's healthy' or no reason.",
-    explanation: "Example: A cheese stick adds protein, and pairing protein with the crackers' carbohydrate generally keeps the snack more satisfying.",
-  },
-  {
-    id: "B13",
-    kc: "meal_timing",
-    type: "choice",
-    prompt: "Classes run from 8 am to 4 pm. You eat breakfast at 7 am. Which plan best follows general guidance on eating regularly?",
-    options: o(
-      "Nothing until a big dinner at 7 pm, to save it all for one meal",
-      "Lunch around noon and a snack in the mid-afternoon",
-      "Only coffee until dinner",
-      "Skip breakfast tomorrow too, to balance it out",
-    ),
-    correct: "b",
-    explanation: "Eating about every 3–4 hours keeps energy steady through classes and makes overeating at night less likely.",
-  },
-  {
-    id: "B14",
-    kc: "transfer",
-    type: "choice",
-    prompt: "Sam eats a banana at 3 pm, then has class until 6:30 pm before dinner. Which is the most reasonable adjustment?",
-    options: o(
-      "Skip the banana and wait for dinner",
-      "Add a cheese stick or peanut butter, or pack a second snack",
-      "Have a soda instead of the banana",
-      "Nothing can be improved about this afternoon",
-    ),
-    correct: "b",
-    explanation: "A banana alone is mostly carbohydrate. Adding protein, or a second snack, helps it last through a long afternoon of class.",
+    prompt:
+      "Before a 9 am exam that runs until noon, Jess usually eats only a banana. A friend suggests adding a cup of Greek yogurt. In one sentence, explain why that could help.",
+    placeholder: "Write one sentence.",
+    rubric: "1 point: names the role (Greek yogurt adds protein, which digests slower and keeps you full). 1 point: links it to the situation (a banana alone is mostly carbohydrate; the exam runs a long morning).",
+    explanation: "A banana is mostly carbohydrate. Greek yogurt adds protein, which slows digestion, so breakfast lasts through a three-hour exam.",
   },
 ];
-
-/** Fixed for everyone: pre-check = form A, post-check = form B (same in both versions). */
 export function formFor(_order: "AB" | "BA" | undefined, which: "pre" | "post") {
   return which === "pre" ? { form: FORM_A, name: "A" } : { form: FORM_B, name: "B" };
 }

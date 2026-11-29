@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { VERSIONS } from "./version";
-import { FIXED_VERSION } from "@/lib/session";
+import { VERSIONS, usePreview } from "./version";
 
 /**
  * Home-page section that shows the A/B study at a glance: the one step that differs,
  * drawn as it appears in the module, with a start link for each version and one
- * for random assignment.
+ * for random assignment. Rendered in preview mode only.
  */
 export function AbChooser() {
-  if (FIXED_VERSION) return <FixedVersion v={FIXED_VERSION} />;
+  // Team-only: participants never see the two versions described.
+  const preview = usePreview();
+  if (!preview) return null;
   return (
     <section id="versions" className="bg-porcelain">
       <div className="mx-auto max-w-6xl px-6 py-24 sm:px-10">
@@ -32,12 +33,12 @@ export function AbChooser() {
             <div className="mt-6 rounded-2xl bg-[#fdfbee] p-5 text-ink" aria-label="What version A looks like">
               <p className="text-[12px] font-semibold text-red">Key point</p>
               <p className="mt-1 text-[15px] leading-relaxed">
-                Plate B was cooked in about 2 tbsp of oil (one thumb). Fat has 9 kcal per gram, so that&rsquo;s about 240 extra kcal you can&rsquo;t see.
+                Plate B was cooked in about 2 tbsp of olive oil (one thumb). Olive oil is fat, at 9 kcal per gram, so that&rsquo;s about 240 extra kcal you can&rsquo;t see.
               </p>
               <span className="mt-3 inline-block rounded-full bg-ink px-4 py-1.5 text-[13px] font-semibold text-[#fdfbee]">Continue</span>
             </div>
             <div className="mt-auto pt-7">
-              <Link href="/start?v=A" className="inline-flex rounded-full bg-[#fdfbee] px-6 py-3 text-[15px] font-semibold text-ink transition-transform hover:scale-[1.03]">
+              <Link href="/start?preview=1&v=A" className="inline-flex rounded-full bg-[#fdfbee] px-6 py-3 text-[15px] font-semibold text-ink transition-transform hover:scale-[1.03]">
                 Start Version A
               </Link>
             </div>
@@ -55,7 +56,7 @@ export function AbChooser() {
               </p>
               <p className="text-[12px] font-semibold text-red">2 · Compare with the model answer</p>
               <p className="rounded-xl bg-cream-2 px-3 py-2 text-[14px] leading-relaxed">
-                Plate B was cooked in about 2 tbsp of oil (one thumb). Fat has 9 kcal per gram, so that&rsquo;s about 240 extra kcal you can&rsquo;t see.
+                Plate B was cooked in about 2 tbsp of olive oil (one thumb). Olive oil is fat, at 9 kcal per gram, so that&rsquo;s about 240 extra kcal you can&rsquo;t see.
               </p>
               <p className="text-[12px] font-semibold text-red">3 · Check your own sentence</p>
               <ul className="grid gap-1 text-[13.5px]">
@@ -65,7 +66,7 @@ export function AbChooser() {
               </ul>
             </div>
             <div className="mt-auto pt-7">
-              <Link href="/start?v=B" className="inline-flex rounded-full bg-[#fdfbee] px-6 py-3 text-[15px] font-semibold text-red transition-transform hover:scale-[1.03]">
+              <Link href="/start?preview=1&v=B" className="inline-flex rounded-full bg-[#fdfbee] px-6 py-3 text-[15px] font-semibold text-red transition-transform hover:scale-[1.03]">
                 Start Version B
               </Link>
             </div>
@@ -79,42 +80,6 @@ export function AbChooser() {
           <Link href="/start" className="inline-flex shrink-0 rounded-full bg-ink px-6 py-3 text-[15px] font-semibold text-[#fdfbee] hover:bg-red">
             Start with a random version
           </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** On the single-version sites: say which version this is and what the other one does. */
-function FixedVersion({ v }: { v: "A" | "B" }) {
-  const info = VERSIONS[v];
-  const other = VERSIONS[v === "A" ? "B" : "A"];
-  return (
-    <section id="versions" className="bg-porcelain">
-      <div className="mx-auto max-w-6xl px-6 py-20 sm:px-10">
-        <p className="text-[15px] font-semibold text-red">A/B study</p>
-        <div className="mt-4 grid gap-5 lg:grid-cols-[1.3fr_1fr] lg:items-stretch">
-          <div className="rounded-[30px] p-7 sm:p-9" style={{ background: info.bg, color: info.fg }}>
-            <p className="text-[15px] opacity-80">This site is</p>
-            <p className="font-display mt-1 text-[clamp(52px,8vw,88px)] font-extrabold leading-[0.9]">{info.name}</p>
-            <p className="mt-2 text-[20px] font-semibold">{info.tag}</p>
-            <p className="mt-4 max-w-[52ch] text-[16px] leading-relaxed opacity-85">{info.long}</p>
-            <Link href="/start" className="mt-7 inline-flex rounded-full bg-[#fdfbee] px-6 py-3 text-[15px] font-semibold transition-transform hover:scale-[1.03]" style={{ color: info.bg }}>
-              Start {info.name}
-            </Link>
-          </div>
-          <div className="flex flex-col justify-between rounded-[30px] bg-cream-2 p-7">
-            <div>
-              <p className="font-semibold">The same in both versions</p>
-              <p className="mt-1 text-[15px] leading-relaxed text-muted">Lessons, pictures, practice tasks and feedback, and the pre-check and post-check.</p>
-            </div>
-            <div className="mt-6">
-              <p className="font-semibold">The other version</p>
-              <p className="mt-1 text-[15px] leading-relaxed text-muted">
-                {other.name}: {other.short}
-              </p>
-            </div>
-          </div>
         </div>
       </div>
     </section>

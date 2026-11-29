@@ -9,6 +9,7 @@ export type EventType =
   | "click"
   | "answer"
   | "skip"
+  | "back"
   | "reveal"
   | "hover"
   | "feedback_view"
@@ -83,6 +84,10 @@ export function track(e: TrackEvent) {
     client_ts: new Date().toISOString(),
   });
   phCapture(e.event_type, { ...e, condition: s.condition });
+  // Let the on-screen guide react (local only, nothing is sent).
+  try {
+    window.dispatchEvent(new CustomEvent("nm-track", { detail: e }));
+  } catch {}
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => flush(), 1500);
 }

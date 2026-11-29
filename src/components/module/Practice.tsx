@@ -14,6 +14,8 @@ export interface PracticeItem {
   correct: string | string[];
   /** Why the answer works — shown after checking, right or wrong. */
   explain: string;
+  /** Optional hint per wrong option, shown after a wrong first try (names the likely mistake, not the answer). */
+  hints?: Record<string, string>;
   image?: string;
 }
 
@@ -26,6 +28,7 @@ export function Practice({ item, onDone }: { item: PracticeItem; onDone: () => v
   const [value, setValue] = useState<string | string[] | null>(multiple ? [] : null);
   const [revealed, setRevealed] = useState(false);
   const [wasRight, setWasRight] = useState<boolean | null>(null);
+  const [lastPick, setLastPick] = useState<string | null>(null);
   const attempts = useRef(0);
   const shownAt = useRef(performance.now());
 
@@ -46,6 +49,7 @@ export function Practice({ item, onDone }: { item: PracticeItem; onDone: () => v
       duration_ms: performance.now() - shownAt.current,
     });
     setWasRight(right);
+    setLastPick(typeof value === "string" ? value : null);
     setRevealed(true);
     if (right || attempts.current >= 2) onDone();
   }
@@ -79,7 +83,7 @@ export function Practice({ item, onDone }: { item: PracticeItem; onDone: () => v
         <button
           onClick={check}
           disabled={!ready}
-          className="mt-5 rounded-full border border-ink px-5 py-2.5 text-[15px] font-semibold transition-colors hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:hover:bg-transparent"
+          className="btn-primary mt-5"
         >
           Check answer
         </button>
@@ -87,12 +91,13 @@ export function Practice({ item, onDone }: { item: PracticeItem; onDone: () => v
       {revealed && (
         <div
           role="status"
-          className={`mt-5 rounded-2xl p-4 text-[15px] leading-relaxed ${wasRight ? "bg-cream-2" : "bg-[color-mix(in_srgb,var(--wrong)_8%,white)]"}`}
+          className={`mt-5 rounded-2xl p-4 text-[15px] leading-relaxed rise ${wasRight ? "bg-ok-tint" : "bg-wrong-tint"}`}
         >
-          <p className="font-semibold">{wasRight ? "That's right." : attempts.current >= 2 ? "Here's the answer." : "Not quite — try once more."}</p>
+          <p className="font-semibold">{wasRight && <Burst />}{wasRight ? "That's right." : attempts.current >= 2 ? "Here's the answer." : "Not quite — try once more."}</p>
+          {!wasRight && attempts.current < 2 && lastPick && item.hints?.[lastPick] && <p className="mt-1">{item.hints[lastPick]}</p>}
           {(wasRight || attempts.current >= 2) && <p className="mt-1">{item.explain}</p>}
           {!wasRight && attempts.current < 2 && (
-            <button onClick={retry} className="mt-3 rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white">
+            <button onClick={retry} className="btn-primary mt-3">
               Try again
             </button>
           )}
@@ -162,5 +167,18 @@ export function Explain({
         </div>
       )}
     </div>
+  );
+}
+
+/** A one-off ring of dots next to a correct answer. */
+export function Burst() {
+  const colors = ["var(--ok)", "var(--carb)", "var(--red)", "var(--fiber)", "var(--protein)", "var(--fat)", "var(--ok)", "var(--carb)"];
+  return (
+    <span className="burst mr-2 h-3 w-3 align-middle" aria-hidden>
+      {colors.map((c, i) => (
+        <i key={i} style={{ background: c, ["--a" as string]: `${i * 45}deg`, animationDelay: `${i * 12}ms` }} />
+      ))}
+      <span className="absolute inset-0 grid place-items-center text-[12px] leading-none text-ok">✓</span>
+    </span>
   );
 }

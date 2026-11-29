@@ -95,14 +95,13 @@ export function isPreview(): boolean {
 
 
 
-/** A tester can force a version with ?v=A or ?v=B on any page; it applies to the next new session. */
-/** Set per deployment: the A site and the B site are the same code with this fixed. */
-export const FIXED_VERSION: Condition | null =
-  process.env.NEXT_PUBLIC_FIXED_VERSION === "A" || process.env.NEXT_PUBLIC_FIXED_VERSION === "B" ? process.env.NEXT_PUBLIC_FIXED_VERSION : null;
-
+/**
+ * One link for everyone: participants are assigned at random on /start and never
+ * choose or see their version. The team can force a version with ?v=A or ?v=B,
+ * but only in preview mode, so preview data stays out of the study.
+ */
 export function forcedVersion(): Condition | null {
-  if (FIXED_VERSION) return FIXED_VERSION;
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined" || !isPreview()) return null;
   try {
     const q = new URLSearchParams(window.location.search).get("v");
     if (q === "A" || q === "B") sessionStorage.setItem("nm-force-v", q);

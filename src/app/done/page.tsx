@@ -1,9 +1,11 @@
 "use client";
 
+import { Bowl } from "@/components/Coach";
+
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { FlowHeader, Button, useFlowGuard } from "@/components/Shell";
-import { VersionPill } from "@/components/ab/version";
+import { usePreview, VersionPill } from "@/components/ab/version";
 import { answersKey, StoredAnswer } from "@/components/TestRunner";
 import { FORM_A, FORM_B, TestItem } from "@/content/tests";
 import { KCS } from "@/content/kcs";
@@ -20,6 +22,7 @@ function load(which: "pre" | "post"): { form: string; answers: StoredAnswer[] } 
 
 export default function DonePage() {
   const session = useFlowGuard("done");
+  const preview = usePreview();
   const [post, setPost] = useState<{ form: string; answers: StoredAnswer[] } | null>(null);
   useEffect(() => setPost(load("post")), []);
 
@@ -32,12 +35,32 @@ export default function DonePage() {
     <>
       <FlowHeader phase="done" />
       <main className="mx-auto max-w-3xl px-5 py-12">
-        <p className="mb-4 flex flex-wrap items-center gap-2 text-[15px] text-muted">
-          You completed <VersionPill v={session.condition} />
-        </p>
-        <h1 className="font-display text-[clamp(36px,6vw,64px)] font-bold leading-[0.95]">Thanks — you&rsquo;re done.</h1>
+        {preview && (
+          <p className="mb-4 flex flex-wrap items-center gap-2 text-[15px] text-muted">
+            You completed <VersionPill v={session.condition} />
+          </p>
+        )}
+        <div className="flex items-center gap-5">
+          <motion.div
+            initial={{ scale: 0, rotate: -15 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.1 }}
+            className="h-20 w-20 shrink-0 sm:h-24 sm:w-24"
+          >
+            <Bowl mood="happy" />
+          </motion.div>
+          <h1 className="font-display text-[clamp(36px,6vw,64px)] font-bold leading-[0.95]">Thanks — you&rsquo;re done.</h1>
+        </div>
+        <motion.p
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="mt-4 inline-block rounded-[18px] rounded-tl-md border border-line bg-tray px-4 py-2.5 text-[15.5px] shadow-[0_8px_24px_-14px_rgba(42,6,6,0.4)]"
+        >
+          <span className="font-semibold text-red-2">Bo: </span>Nice work. Try the four questions on your next meal.
+        </motion.p>
         <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-muted">
-          Here&rsquo;s how your two checks compare. The written explanation isn&rsquo;t scored automatically.
+          Here&rsquo;s how your two checks compare. The written answer isn&rsquo;t counted in these scores.
         </p>
 
         <div className="mt-10 grid max-w-xl grid-cols-2 gap-4">
@@ -61,7 +84,14 @@ export default function DonePage() {
           })}
         </div>
 
-        {post && (
+        {/* While the study is collecting data, answers stay hidden so they can't be passed on. Team previews still see them. */}
+        {!preview && (
+          <p className="mt-10 max-w-[60ch] rounded-2xl bg-cream-2 p-5 text-[15px] leading-relaxed">
+            We&rsquo;re still collecting responses, so we aren&rsquo;t showing the answers yet. Please don&rsquo;t share the questions with
+            anyone who hasn&rsquo;t done the module. Thank you for helping with our study.
+          </p>
+        )}
+        {post && preview && (
           <section className="mt-14">
             <h2 className="font-display text-[28px] font-bold">Post-check answers</h2>
             <ol className="mt-6 grid gap-3">

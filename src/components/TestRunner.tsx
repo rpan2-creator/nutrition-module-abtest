@@ -4,22 +4,42 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FlowHeader, Button, useFlowGuard } from "@/components/Shell";
 import { Options } from "@/components/items/Options";
-import { formFor, isCorrect, TestItem } from "@/content/tests";
+import { formFor, isCorrect, TestItem, UNSURE, UNSURE_OPTION } from "@/content/tests";
 import { completePhase } from "@/lib/flow";
 import { track } from "@/lib/track";
 
 export interface StoredAnswer {
   id: string;
+  /** Final answer: the one that is scored. */
   answer: unknown;
   correct: boolean | null;
   skipped?: boolean;
+  /** True when the learner chose "I'm not sure" (scored as incorrect). */
+  unsure?: boolean;
+  /** The answer given the first time through, before any "Previous question". */
+  first_answer?: unknown;
+  first_correct?: boolean | null;
+  /** True if the learner went back and changed this answer. */
+  changed?: boolean;
+  /** Time on this question across all visits, in ms. */
+  time_ms?: number;
 }
 
 export function answersKey(which: "pre" | "post") {
   return `nm-answers-${which}`;
 }
 
-/** One question per screen, no feedback. Logs answer, changes, and time per item. */
+/** In-progress test: lets a learner who reloads continue at the same question. */
+function progressKey(which: "pre" | "post") {
+  return `nm-progress-${which}`;
+}
+
+/**
+ * One question per screen, no feedback. Logs answer, changes, and time per item.
+ * "Previous question" goes back ONE step, only from the newest question, so a later
+ * question can't be used to rethink answers several questions back. The final
+ * answer is scored; the first answer and whether it changed are kept too.
+ */
 export default function TestRunner({ which }: { which: "pre" | "post" }) {
   const router = useRouter();
   const session = useFlowGuard(which);
@@ -28,18 +48,49 @@ export default function TestRunner({ which }: { which: "pre" | "post" }) {
   const [answers, setAnswers] = useState<StoredAnswer[]>([]);
   const shownAt = useRef(0);
   const changes = useRef(0);
+  const answersRef = useRef<StoredAnswer[]>([]);
+  answersRef.current = answers;
+  /** What was selected on the newest question when the learner went back, restored on return. */
+  const draft = useRef<{ index: number; value: string | string[] | null } | null>(null);
 
   const order = session?.order;
   const form = useMemo(() => (order ? formFor(order, which) : null), [order, which]);
   const item: TestItem | undefined = form?.form[index];
+  const [restored, setRestored] = useState(false);
+
+  // Resume after a reload instead of starting over at question 1.
+  useEffect(() => {
+    if (!form || restored) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(progressKey(which)) ?? "null");
+      if (saved?.form === form.name && Array.isArray(saved.answers) && saved.answers.length < form.form.length) {
+        setAnswers(saved.answers);
+        setIndex(saved.answers.length);
+      }
+    } catch {}
+    setRestored(true);
+  }, [form, which, restored]);
 
   useEffect(() => {
-    if (!item || !form) return;
+    if (!item || !form || !restored) return;
     shownAt.current = performance.now();
     changes.current = 0;
-    setValue(item.type === "multi" ? [] : item.type === "text" ? "" : null);
-    track({ phase: which, screen: `${which}-${item.id}`, event_type: "page_view", item_id: item.id, kc: item.kc, meta: { form: form.name, position: index + 1 } });
-  }, [item, form, index, which]);
+    const prev = answersRef.current[index];
+    const empty = item.type === "multi" ? [] : item.type === "text" ? "" : null;
+    if (prev) setValue(prev.answer as string | string[] | null);
+    else if (draft.current?.index === index) {
+      setValue(draft.current.value);
+      draft.current = null;
+    } else setValue(empty);
+    track({
+      phase: which,
+      screen: `${which}-${item.id}`,
+      event_type: "page_view",
+      item_id: item.id,
+      kc: item.kc,
+      meta: { form: form.name, position: index + 1, revisit: Boolean(prev) },
+    });
+  }, [item, form, index, which, restored]);
 
   if (!session || !form || !item) {
     return <FlowHeader phase={which} />;
@@ -49,24 +100,62 @@ export default function TestRunner({ which }: { which: "pre" | "post" }) {
   const ready =
     item.type === "text" ? typeof value === "string" && value.trim().length > 0 :
     item.type === "multi" ? Array.isArray(value) && value.length > 0 : value !== null;
+  const revisiting = index < answers.length;
+  // One step back, and only from the newest question.
+  const canGoBack = index > 0 && index === answers.length;
 
-  async function next(skipped = false) {
-    if (!item || !form || !session) return;
-    const correct = skipped ? (item.type === "text" ? null : false) : isCorrect(item, value);
+  function back() {
+    if (!canGoBack || !item || !form) return;
+    draft.current = { index, value };
     track({
       phase: which,
       screen: `${which}-${item.id}`,
-      event_type: skipped ? "skip" : "answer",
+      event_type: "back",
       item_id: item.id,
       kc: item.kc,
-      response: skipped ? null : value,
+      duration_ms: performance.now() - shownAt.current,
+      meta: { form: form.name, position: index + 1, to: form.form[index - 1].id },
+    });
+    setIndex(index - 1);
+    window.scrollTo({ top: 0 });
+  }
+
+  // Every question must be answered: there is no skip, and Next stays disabled until there is an answer.
+  async function next() {
+    if (!item || !form || !session || !ready) return;
+    const correct = isCorrect(item, value);
+    const unsure = value === UNSURE || (Array.isArray(value) && value.includes(UNSURE));
+    const elapsed = performance.now() - shownAt.current;
+    const prev = answers[index];
+    track({
+      phase: which,
+      screen: `${which}-${item.id}`,
+      event_type: "answer",
+      item_id: item.id,
+      kc: item.kc,
+      response: value,
       correct,
       attempt: changes.current,
-      duration_ms: performance.now() - shownAt.current,
-      meta: { form: form.name, position: index + 1, skipped },
+      duration_ms: elapsed,
+      meta: { form: form.name, position: index + 1, revisit: Boolean(prev), unsure },
     });
-    const all = [...answers, { id: item.id, answer: skipped ? null : value, correct, skipped }];
+    const firstAnswer = prev ? (prev.first_answer ?? prev.answer) : value;
+    const entry: StoredAnswer = {
+      id: item.id,
+      answer: value,
+      correct,
+      skipped: false,
+      unsure,
+      first_answer: firstAnswer,
+      first_correct: prev ? (prev.first_correct ?? prev.correct) : correct,
+      changed: JSON.stringify(firstAnswer) !== JSON.stringify(value),
+      time_ms: Math.round((prev?.time_ms ?? 0) + elapsed),
+    };
+    const all = prev ? answers.map((a, i) => (i === index ? entry : a)) : [...answers, entry];
     setAnswers(all);
+    try {
+      localStorage.setItem(progressKey(which), JSON.stringify({ form: form.name, answers: all }));
+    } catch {}
     if (index + 1 < total) {
       setIndex(index + 1);
       window.scrollTo({ top: 0 });
@@ -76,30 +165,39 @@ export default function TestRunner({ which }: { which: "pre" | "post" }) {
     const score = { correct: scored.filter((a) => a.correct).length, total: scored.length };
     try {
       localStorage.setItem(answersKey(which), JSON.stringify({ form: form.name, answers: all }));
+      localStorage.removeItem(progressKey(which));
     } catch {}
+    // The whole answer sheet is saved with the participant, one entry per question.
+    const sheet = all.map((a) => ({ ...a, skipped: Boolean(a.skipped) }));
     await completePhase(
       session,
       which,
       which === "pre" ? "learn" : "done",
       which === "pre" ? { preScore: score } : { postScore: score },
-      which === "pre" ? { pre_correct: score.correct, pre_total: score.total } : { post_correct: score.correct, post_total: score.total },
+      which === "pre"
+        ? { pre_correct: score.correct, pre_total: score.total, pre_answers: sheet }
+        : { post_correct: score.correct, post_total: score.total, post_answers: sheet },
     );
     router.push(which === "pre" ? "/learn" : "/done");
   }
 
   return (
     <>
-      <FlowHeader phase={which} right={`${index + 1} of ${total}`} />
+      <FlowHeader phase={which} right={`Question ${index + 1} of ${total}`} />
       <main className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
         <div className="h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
-          <div className="h-full rounded-full bg-red transition-[width] duration-300" style={{ width: `${(index / total) * 100}%` }} />
+          <div className="h-full rounded-full bg-red transition-[width] duration-300" style={{ width: `${((index + 1) / total) * 100}%` }} />
         </div>
         <p className="mt-6 text-[14px] text-muted">
-          {which === "pre" ? "Pre-check" : "Post-check"} · answer as best you can, or skip if you have no idea. No feedback until the end.
+          {which === "pre" ? "Pre-check" : "Post-check"} · Answer each question, or pick &ldquo;I&rsquo;m not sure&rdquo;. No feedback until the end.
         </p>
         <h1 className="mt-3 text-[clamp(22px,3vw,28px)] font-semibold leading-snug">{item.prompt}</h1>
-        {item.image && (
-          <img src={item.image} alt="" className="illus mt-6 h-36 w-36 sm:h-44 sm:w-44" />
+        {(item.images ?? (item.image ? [item.image] : [])).length > 0 && (
+          <div className="mt-6 flex flex-wrap items-end gap-6">
+            {(item.images ?? [item.image!]).map((src) => (
+              <img key={src} src={src} alt="" className={`illus ${item.images && item.images.length > 1 ? "h-28 w-28 sm:h-36 sm:w-36" : "h-36 w-36 sm:h-44 sm:w-44"}`} />
+            ))}
+          </div>
         )}
         <div className="mt-8">
           {item.type === "text" ? (
@@ -116,7 +214,7 @@ export default function TestRunner({ which }: { which: "pre" | "post" }) {
           ) : (
             <Options
               name={item.id}
-              options={item.options}
+              options={[...item.options, UNSURE_OPTION]}
               multiple={item.type === "multi"}
               value={value}
               onChange={(v) => {
@@ -126,13 +224,23 @@ export default function TestRunner({ which }: { which: "pre" | "post" }) {
             />
           )}
         </div>
-        <div className="mt-10 flex items-center justify-between gap-4">
-          <button onClick={() => next(true)} className="rounded-full px-4 py-2.5 text-[15px] font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
-            Skip this question
-          </button>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+          {canGoBack ? (
+            <button
+              onClick={back}
+              className="rounded-full px-4 py-2.5 text-[15px] font-medium text-muted underline-offset-4 hover:text-ink hover:underline"
+            >
+              ← Previous question
+            </button>
+          ) : (
+            <span className="text-[14px] text-muted">{revisiting ? "You can change your answer, then continue." : ""}</span>
+          )}
+          <div className="flex items-center gap-4">
+          {!ready && <p className="text-[14px] text-muted">{item.type === "text" ? "Write an answer to continue" : "Choose an answer to continue"}</p>}
           <Button onClick={() => next()} disabled={!ready}>
             {index + 1 < total ? "Next question" : which === "pre" ? "Finish and start learning" : "Finish and see results"}
           </Button>
+          </div>
         </div>
       </main>
     </>

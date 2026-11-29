@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { KCS } from "@/content/kcs";
+import { FORM_A, FORM_B, type TestItem } from "@/content/tests";
+import { ACTIVE_WINDOW_MIN, TARGET_PER_GROUP } from "@/lib/tables";
 
 /* Pre/post colors validated for CVD separation and contrast (dataviz validator). */
 const PRE = "#8d7d7d";
@@ -13,13 +15,26 @@ interface Participant {
   condition: "A" | "B";
   test_order: string;
   background: string | null;
+  education: string | null;
   pre_correct: number | null;
   pre_total: number | null;
   post_correct: number | null;
   post_total: number | null;
+  pre_answers: SheetEntry[] | null;
+  post_answers: SheetEntry[] | null;
   pre_completed_at: string | null;
   learn_completed_at: string | null;
   post_completed_at: string | null;
+}
+interface SheetEntry {
+  id: string;
+  answer: unknown;
+  correct: boolean | null;
+  skipped?: boolean;
+  first_answer?: unknown;
+  first_correct?: boolean | null;
+  changed?: boolean;
+  time_ms?: number;
 }
 interface Event {
   id: number;
@@ -68,7 +83,7 @@ function download(name: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
-type Tab = "overview" | "kc" | "items" | "people";
+type Tab = "overview" | "kc" | "items" | "sheets" | "people";
 
 export default function AdminPage() {
   const [password, setPassword] = useState("");
@@ -203,6 +218,7 @@ function Dashboard({
             ["overview", "Overview"],
             ["kc", "By knowledge component"],
             ["items", "By item"],
+            ["sheets", "Answer sheets"],
             ["people", "Participants"],
           ] as [Tab, string][]
         ).map(([id, label]) => (
@@ -222,6 +238,7 @@ function Dashboard({
         {tab === "overview" && <Overview data={data} />}
         {tab === "kc" && <ByKC events={data.events} />}
         {tab === "items" && <ByItem events={data.events} />}
+        {tab === "sheets" && <Sheets data={data} />}
         {tab === "people" && <People data={data} selected={selected} setSelected={setSelected} />}
       </div>
     </main>
@@ -239,7 +256,7 @@ function Overview({ data }: { data: { participants: Participant[]; events: Event
       .map((p) => (p.pre_completed_at && p.learn_completed_at ? (new Date(p.learn_completed_at).getTime() - new Date(p.pre_completed_at).getTime()) / 60000 : null))
       .filter((x): x is number => x != null);
     const ids = new Set(done.map((p) => p.id));
-    // transfer item on the post-check (A13/B13): never practiced in the module
+    // transfer item on the post-check (A14/B14): never practiced in the module
     const tr = data.events.filter((e) => ids.has(e.participant_id) && e.phase === "post" && e.kc === "transfer" && (e.event_type === "answer" || e.event_type === "skip"));
     const transfer = tr.length ? Math.round((tr.filter((e) => e.correct).length / tr.length) * 100) : null;
     // time spent in the one step that differs between versions, per participant (all four chapters)
@@ -259,6 +276,7 @@ function Overview({ data }: { data: { participants: Participant[]; events: Event
         one-sentence explanation first, then compares it with the same model and self-checks (innovative principle). Scores are % correct on auto-scored items for
         participants who finished; the written-explanation item is not scored.
       </p>
+      <Balance participants={data.participants} />
       <div className="mt-6 overflow-x-auto rounded-2xl bg-tray">
         <table className="w-full text-left text-[14px]">
           <thead className="border-b border-line text-muted">
@@ -356,49 +374,471 @@ function ByKC({ events }: { events: Event[] }) {
   );
 }
 
+/* ───────────── By item: each question, A vs B, and what people picked ───────────── */
+
+const TEST_ITEMS = new Map<string, TestItem>([...FORM_A, ...FORM_B].map((it) => [it.id, it]));
+type PhaseFilter = "all" | "pre" | "learn" | "post";
+
+/** Turns a saved response into words: option text for test items, readable values otherwise. */
+function answerLabel(itemId: string, response: unknown, skipped: boolean): string {
+  if (skipped) return "(skipped)";
+  if (response == null || response === "") return "(no answer)";
+  if (response === "unsure" || (Array.isArray(response) && response.includes("unsure"))) return "(not sure)";
+  const it = TEST_ITEMS.get(itemId);
+  if (it && it.type !== "text") {
+    const text = (id: unknown) => it.options.find((o) => o.id === id)?.text ?? String(id);
+    return Array.isArray(response) ? [...response].sort().map(text).join(" + ") || "(none)" : text(response);
+  }
+  if (Array.isArray(response)) return response.map(String).join(" + ") || "(none)";
+  if (typeof response === "object") return JSON.stringify(response);
+  return String(response);
+}
+
+function isTextItem(itemId: string, es: Event[]) {
+  const it = TEST_ITEMS.get(itemId);
+  if (it) return it.type === "text";
+  return es.every((e) => e.correct === null) && es.some((e) => typeof e.response === "string");
+}
+
+interface ItemRow {
+  id: string;
+  phase: string;
+  kc: string;
+  text: boolean;
+  /** Each participant's first answer (or skip) to this item. */
+  first: Event[];
+  stat: Record<"A" | "B", { n: number; correct: number; scored: number }>;
+  time: string;
+  prompt: string | null;
+}
+
 function ByItem({ events }: { events: Event[] }) {
-  const rows = useMemo(() => {
-    const ans = events.filter((e) => e.event_type === "answer" && e.item_id);
+  const [phase, setPhase] = useState<PhaseFilter>("all");
+  const [open, setOpen] = useState<string | null>(null);
+
+  const rows = useMemo<ItemRow[]>(() => {
+    const ans = [...events]
+      .filter((e) => (e.event_type === "answer" || e.event_type === "skip") && e.item_id)
+      .sort((a, b) => a.id - b.id);
     const byId = new Map<string, Event[]>();
     for (const e of ans) byId.set(e.item_id!, [...(byId.get(e.item_id!) ?? []), e]);
     return [...byId.entries()]
       .map(([id, es]) => {
-        const scored = es.filter((e) => e.correct !== null);
-        const first = scored.filter((e) => (e.attempt ?? 1) <= 1 || e.phase !== "learn");
+        // Practice: each person's FIRST try (before feedback). Pre/post: each person's
+        // FINAL answer (after any "Previous question"), which is the scored one.
+        const useLast = es[0].phase === "pre" || es[0].phase === "post";
+        const ordered = useLast ? [...es].reverse() : es;
+        const seen = new Set<string>();
+        const first = ordered.filter((e) => (seen.has(e.participant_id) ? false : (seen.add(e.participant_id), true)));
+        const stat = { A: { n: 0, correct: 0, scored: 0 }, B: { n: 0, correct: 0, scored: 0 } };
+        for (const e of first) {
+          const c = e.condition === "A" || e.condition === "B" ? e.condition : null;
+          if (!c) continue;
+          stat[c].n++;
+          if (e.correct !== null) {
+            stat[c].scored++;
+            if (e.correct) stat[c].correct++;
+          }
+        }
         return {
           id,
           phase: es[0].phase,
           kc: es[0].kc ? KCS[es[0].kc as keyof typeof KCS] ?? es[0].kc : "—",
-          n: new Set(es.map((e) => e.participant_id)).size,
-          correct: scored.length ? `${pct(first.filter((e) => e.correct).length, first.length)}%` : "open text",
-          time: secs(median(es.map((e) => e.duration_ms ?? 0).filter(Boolean))),
+          text: isTextItem(id, es),
+          first,
+          stat,
+          time: secs(median(first.map((e) => e.duration_ms ?? 0).filter(Boolean))),
+          prompt: TEST_ITEMS.get(id)?.prompt ?? null,
         };
       })
-      .sort((a, b) => a.phase.localeCompare(b.phase) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+      .sort((a, b) => ["pre", "learn", "post"].indexOf(a.phase) - ["pre", "learn", "post"].indexOf(b.phase) || a.id.localeCompare(b.id, undefined, { numeric: true }));
   }, [events]);
+
+  const shown = rows.filter((r) => phase === "all" || r.phase === phase);
+  const rate = (s: { correct: number; scored: number }) => (s.scored ? pct(s.correct, s.scored) : null);
+
   return (
-    <div className="overflow-x-auto rounded-2xl bg-tray">
-      <table className="w-full text-left text-[14px]">
-        <thead className="border-b border-line text-muted">
+    <div>
+      <p className="max-w-[75ch] text-[15px] text-muted">
+        One answer per person per question, split by version: in practice activities their <strong className="text-ink">first try</strong> (before feedback); on
+        the pre- and post-check their <strong className="text-ink">final</strong> answer, which is the scored one. <strong className="text-ink">B − A</strong> is the difference in percentage points; with about 10 people per version, one person moves a
+        result by about 10 points, so read single items as hints and use the overall scores for conclusions. Click a row to see what people picked.
+      </p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        {(["all", "pre", "learn", "post"] as const).map((f) => (
+          <button
+            key={f}
+            onClick={() => setPhase(f)}
+            className={`rounded-full px-4 py-1.5 text-[14px] font-medium ${phase === f ? "bg-ink text-white" : "border border-line bg-tray hover:border-ink"}`}
+          >
+            {{ all: "All", pre: "Pre-check", learn: "Practice in the module", post: "Post-check" }[f]}
+          </button>
+        ))}
+      </div>
+      <div className="mt-4 overflow-x-auto rounded-2xl bg-tray">
+        <table className="w-full text-left text-[14px]">
+          <thead className="border-b border-line text-muted">
+            <tr>
+              {["Item", "Phase", "Knowledge component", "A: people", "A: correct", "B: people", "B: correct", "B − A", "Median time"].map((h) => (
+                <th key={h} className="whitespace-nowrap px-4 py-3 font-medium">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((r) => {
+              const a = rate(r.stat.A);
+              const b = rate(r.stat.B);
+              const diff = a != null && b != null ? b - a : null;
+              return (
+                <Fragment key={r.id}>
+                  <tr
+                    onClick={() => setOpen(open === r.id ? null : r.id)}
+                    className={`cursor-pointer border-b border-line last:border-0 ${open === r.id ? "bg-porcelain" : "hover:bg-porcelain"}`}
+                  >
+                    <td className="px-4 py-2.5 font-mono text-[13px]">
+                      <span className="mr-1.5 inline-block w-3 text-muted">{open === r.id ? "▾" : "▸"}</span>
+                      {r.id}
+                    </td>
+                    <td className="px-4 py-2.5">{r.phase}</td>
+                    <td className="px-4 py-2.5">{r.kc}</td>
+                    <td className="px-4 py-2.5 tabular-nums">{r.stat.A.n}</td>
+                    <td className="px-4 py-2.5 tabular-nums">{r.text ? "open text" : a == null ? "—" : `${a}%`}</td>
+                    <td className="px-4 py-2.5 tabular-nums">{r.stat.B.n}</td>
+                    <td className="px-4 py-2.5 tabular-nums">{r.text ? "open text" : b == null ? "—" : `${b}%`}</td>
+                    <td className={`px-4 py-2.5 tabular-nums ${diff == null ? "" : diff > 0 ? "font-semibold text-ink" : diff < 0 ? "text-red" : ""}`}>
+                      {diff == null || r.text ? "—" : `${diff > 0 ? "+" : ""}${diff}`}
+                    </td>
+                    <td className="px-4 py-2.5 tabular-nums">{r.time}</td>
+                  </tr>
+                  {open === r.id && (
+                    <tr className="border-b border-line bg-porcelain">
+                      <td colSpan={9} className="px-4 pb-5 pt-1">
+                        <AnswerBreakdown row={r} />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
+            {!shown.length && (
+              <tr>
+                <td colSpan={9} className="px-4 py-6 text-muted">No answers yet.</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** What people picked for one item, A and B side by side; written answers listed in full. */
+function AnswerBreakdown({ row }: { row: ItemRow }) {
+  const it = TEST_ITEMS.get(row.id);
+  const correctLabel =
+    it && it.type !== "text" ? answerLabel(row.id, it.type === "multi" ? it.correct : it.correct, false) : null;
+
+  if (row.text) {
+    return (
+      <div>
+        {row.prompt && <p className="mb-3 max-w-[80ch] text-[14px] text-muted">{row.prompt}</p>}
+        <div className="grid gap-4 md:grid-cols-2">
+          {(["A", "B"] as const).map((c) => {
+            const es = row.first.filter((e) => e.condition === c);
+            return (
+              <div key={c}>
+                <p className="mb-2 text-[13px] font-semibold">Version {c} · {es.length} answers</p>
+                <ul className="grid max-h-80 gap-1.5 overflow-y-auto text-[14px]">
+                  {es.map((e) => (
+                    <li key={e.id} className="rounded-xl bg-tray px-3 py-2">
+                      {answerLabel(row.id, e.response, e.event_type === "skip")}
+                    </li>
+                  ))}
+                  {!es.length && <li className="text-muted">None yet</li>}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // count each distinct answer per version
+  const counts = new Map<string, { A: number; B: number; correct: boolean | null }>();
+  for (const e of row.first) {
+    const c = e.condition === "A" || e.condition === "B" ? e.condition : null;
+    if (!c) continue;
+    const label = answerLabel(row.id, e.response, e.event_type === "skip");
+    const cur = counts.get(label) ?? { A: 0, B: 0, correct: e.event_type === "skip" ? false : e.correct };
+    cur[c]++;
+    counts.set(label, cur);
+  }
+  // test items: list every option, even ones nobody picked
+  if (it && it.type === "choice") for (const o of it.options) if (!counts.has(o.text)) counts.set(o.text, { A: 0, B: 0, correct: o.id === it.correct });
+  const list = [...counts.entries()].sort((x, y) => y[1].A + y[1].B - (x[1].A + x[1].B));
+  const nA = row.stat.A.n || 1;
+  const nB = row.stat.B.n || 1;
+
+  return (
+    <div>
+      {row.prompt && <p className="mb-1 max-w-[80ch] text-[14px] text-muted">{row.prompt}</p>}
+      {correctLabel && (
+        <p className="mb-3 text-[13px]">
+          Correct answer: <strong>{correctLabel}</strong>
+        </p>
+      )}
+      <table className="w-full max-w-3xl text-left text-[14px]">
+        <thead className="text-muted">
           <tr>
-            {["Item", "Phase", "Knowledge component", "People", "First-try correct", "Median time"].map((h) => (
-              <th key={h} className="px-4 py-3 font-medium">{h}</th>
-            ))}
+            <th className="py-1.5 pr-4 font-medium">Answer</th>
+            <th className="py-1.5 pr-4 font-medium">Version A</th>
+            <th className="py-1.5 font-medium">Version B</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
-            <tr key={r.id} className="border-b border-line last:border-0">
-              <td className="px-4 py-2.5 font-mono text-[13px]">{r.id}</td>
-              <td className="px-4 py-2.5">{r.phase}</td>
-              <td className="px-4 py-2.5">{r.kc}</td>
-              <td className="px-4 py-2.5 tabular-nums">{r.n}</td>
-              <td className="px-4 py-2.5 tabular-nums">{r.correct}</td>
-              <td className="px-4 py-2.5 tabular-nums">{r.time}</td>
+          {list.slice(0, 12).map(([label, v]) => (
+            <tr key={label} className="border-t border-line">
+              <td className="py-1.5 pr-4">
+                {v.correct ? <span className="mr-1.5 font-semibold text-ink">✓</span> : <span className="mr-1.5 text-muted">·</span>}
+                {label}
+              </td>
+              {(["A", "B"] as const).map((c) => {
+                const n = v[c];
+                const share = pct(n, c === "A" ? nA : nB);
+                return (
+                  <td key={c} className="py-1.5 pr-4 align-middle">
+                    <div className="flex items-center gap-2">
+                      <div className="h-2.5 w-28 overflow-hidden rounded-full bg-line">
+                        <div className="h-full rounded-full" style={{ width: `${share}%`, background: c === "A" ? PRE : POST }} />
+                      </div>
+                      <span className="whitespace-nowrap tabular-nums">
+                        {n} ({share}%)
+                      </span>
+                    </div>
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>
       </table>
+      {list.length > 12 && <p className="mt-2 text-[13px] text-muted">{list.length - 12} less common answers not shown; all are in events.csv.</p>}
+    </div>
+  );
+}
+
+/* ───────────── Answer sheets: every pre/post question for every participant ───────────── */
+
+type Cell = { status: "correct" | "wrong" | "unsure" | "skipped" | "text" | "missing"; answer: string; changed: boolean; first: string; firstCorrect: boolean | null };
+
+/**
+ * One participant's answer sheet for a test. Uses the copy saved with the participant
+ * when the test was finished; falls back to the per-question events (first answer to
+ * each question) if that copy is missing, e.g. someone who stopped halfway.
+ */
+function sheetFor(p: Participant, which: "pre" | "post", events: Event[]): Map<string, Cell> {
+  const out = new Map<string, Cell>();
+  const saved = which === "pre" ? p.pre_answers : p.post_answers;
+  const entries: SheetEntry[] = saved?.length
+    ? saved
+    : events
+        .filter((e) => e.participant_id === p.id && e.phase === which && (e.event_type === "answer" || e.event_type === "skip") && e.item_id)
+        .sort((a, b) => a.id - b.id)
+        // fallback from events: the LAST answer to each question is the scored one
+        .filter((e, i, arr) => arr.findLastIndex((x) => x.item_id === e.item_id) === i)
+        .map((e) => ({ id: e.item_id!, answer: e.response, correct: e.correct, skipped: e.event_type === "skip" }));
+  for (const a of entries) {
+    const skipped = Boolean(a.skipped);
+    const unsure = a.answer === "unsure" || (Array.isArray(a.answer) && a.answer.includes("unsure"));
+    const status: Cell["status"] = skipped ? "skipped" : a.correct === null ? "text" : a.correct ? "correct" : unsure ? "unsure" : "wrong";
+    const changed = Boolean(a.changed);
+    out.set(a.id, {
+      status,
+      answer: answerLabel(a.id, a.answer, skipped),
+      changed,
+      first: changed ? answerLabel(a.id, a.first_answer, false) : "",
+      firstCorrect: changed ? (a.first_correct ?? null) : null,
+    });
+  }
+  return out;
+}
+
+const MARK: Record<Cell["status"], string> = { correct: "✓", wrong: "✗", unsure: "?", skipped: "–", text: "✎", missing: "" };
+// "Not sure" scores 0 like a wrong answer; the export adds an <item>_unsure column to tell them apart.
+const CSV_VALUE: Record<Cell["status"], string> = { correct: "1", wrong: "0", unsure: "0", skipped: "skip", text: "text", missing: "" };
+
+function Sheets({ data }: { data: { participants: Participant[]; events: Event[] } }) {
+  const people = useMemo(
+    () =>
+      [...data.participants]
+        .sort((a, b) => a.condition.localeCompare(b.condition) || a.created_at.localeCompare(b.created_at))
+        .map((p) => ({ p, pre: sheetFor(p, "pre", data.events), post: sheetFor(p, "post", data.events) })),
+    [data],
+  );
+  const cell = (m: Map<string, Cell>, id: string): Cell => m.get(id) ?? { status: "missing", answer: "", changed: false, first: "", firstCorrect: null };
+
+  function exportCSV() {
+    const rows = people.map(({ p, pre, post }) => {
+      const r: Record<string, unknown> = {
+        participant_id: p.id,
+        version: p.condition,
+        background: p.background,
+        education: p.education,
+        finished: p.post_completed_at ? "yes" : "no",
+        pre_correct: p.pre_correct,
+        pre_total: p.pre_total,
+        post_correct: p.post_correct,
+        post_total: p.post_total,
+      };
+      for (const [form, m] of [[FORM_A, pre], [FORM_B, post]] as const)
+        for (const it of form) {
+          const c = cell(m, it.id);
+          r[it.id] = CSV_VALUE[c.status];
+          r[`${it.id}_answer`] = c.answer;
+          r[`${it.id}_changed`] = c.status === "missing" ? "" : c.changed ? "1" : "0";
+          r[`${it.id}_unsure`] = c.status === "missing" || c.status === "text" ? "" : c.status === "unsure" ? "1" : "0";
+          r[`${it.id}_first_answer`] = c.changed ? c.first : "";
+        }
+      return r;
+    });
+    download("answer_sheets.csv", toCSV(rows));
+  }
+
+  // per-question % correct, by version (skips count as not correct; open text excluded)
+  const rate = (which: "pre" | "post", id: string, c: "A" | "B") => {
+    const cs = people.filter((x) => x.p.condition === c).map((x) => cell(which === "pre" ? x.pre : x.post, id)).filter((x) => x.status !== "missing" && x.status !== "text");
+    return cs.length ? `${pct(cs.filter((x) => x.status === "correct").length, cs.length)}%` : "—";
+  };
+
+  const head = (form: TestItem[]) =>
+    form.map((it) => (
+      <th key={it.id} title={it.prompt} className="px-1.5 py-2 text-center font-mono text-[12px] font-medium">
+        {it.id}
+      </th>
+    ));
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <p className="max-w-[75ch] text-[15px] text-muted">
+          Every pre-check (form A) and post-check (form B) question for every participant. <strong className="text-ink">✓</strong> correct ·{" "}
+          <strong className="text-ink">✗</strong> wrong · <strong className="text-ink">–</strong> skipped · <strong className="text-ink">✎</strong> written answer
+          (scored by the team) · blank = not reached · <strong className="text-ink">↺</strong> answer changed after going back (the final answer is scored).
+          Hover a mark to see the answer. The CSV has 1 / 0 for each question, the answer text, and whether and from what it was changed.
+        </p>
+        <button onClick={exportCSV} className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white">
+          Download answer_sheets.csv
+        </button>
+      </div>
+      <RevisionSummary people={people} />
+      <div className="mt-5 overflow-x-auto rounded-2xl bg-tray">
+        <table className="w-full text-left text-[13px]">
+          <thead className="border-b border-line text-muted">
+            <tr>
+              <th className="px-3 py-2 font-medium" colSpan={2} />
+              <th className="border-l border-line px-2 py-2 text-center font-semibold text-ink" colSpan={FORM_A.length + 1}>
+                Pre-check
+              </th>
+              <th className="border-l border-line px-2 py-2 text-center font-semibold text-ink" colSpan={FORM_B.length + 1}>
+                Post-check
+              </th>
+            </tr>
+            <tr>
+              <th className="px-3 py-2 font-medium">Participant</th>
+              <th className="px-3 py-2 font-medium">Ver.</th>
+              {head(FORM_A)}
+              <th className="px-2 py-2 font-medium">Score</th>
+              {head(FORM_B)}
+              <th className="px-2 py-2 font-medium">Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {people.map(({ p, pre, post }) => (
+              <tr key={p.id} className="border-b border-line last:border-0">
+                <td className="px-3 py-1.5 font-mono text-[12px]" title={p.id}>
+                  {p.id.slice(0, 8)}
+                </td>
+                <td className="px-3 py-1.5 font-semibold">{p.condition}</td>
+                {[[FORM_A, pre, p.pre_correct, p.pre_total], [FORM_B, post, p.post_correct, p.post_total]].map(([form, m, c, t], k) => (
+                  <Fragment key={k}>
+                    {(form as TestItem[]).map((it, j) => {
+                      const x = cell(m as Map<string, Cell>, it.id);
+                      return (
+                        <td
+                          key={it.id}
+                          title={x.changed ? `${x.answer} (changed from: ${x.first})` : x.answer || "not reached"}
+                          className={`px-1.5 py-1.5 text-center ${j === 0 ? "border-l border-line" : ""} ${x.status === "correct" ? "font-semibold text-ink" : x.status === "wrong" ? "text-red" : "text-muted"}`}
+                        >
+                          {MARK[x.status]}
+                          {x.changed && <sup className="ml-0.5 text-[10px] text-muted">↺</sup>}
+                        </td>
+                      );
+                    })}
+                    <td className="px-2 py-1.5 tabular-nums">{t ? `${c}/${t}` : "—"}</td>
+                  </Fragment>
+                ))}
+              </tr>
+            ))}
+            {(["A", "B"] as const).map((c) => (
+              <tr key={c} className="border-t-2 border-line bg-porcelain text-[12px]">
+                <td className="px-3 py-1.5 font-medium text-muted">% correct</td>
+                <td className="px-3 py-1.5 font-semibold">{c}</td>
+                {FORM_A.map((it, j) => (
+                  <td key={it.id} className={`px-1 py-1.5 text-center tabular-nums ${j === 0 ? "border-l border-line" : ""}`}>
+                    {it.type === "text" ? "✎" : rate("pre", it.id, c)}
+                  </td>
+                ))}
+                <td />
+                {FORM_B.map((it, j) => (
+                  <td key={it.id} className={`px-1 py-1.5 text-center tabular-nums ${j === 0 ? "border-l border-line" : ""}`}>
+                    {it.type === "text" ? "✎" : rate("post", it.id, c)}
+                  </td>
+                ))}
+                <td />
+              </tr>
+            ))}
+            {!people.length && (
+              <tr>
+                <td colSpan={FORM_A.length + FORM_B.length + 4} className="px-4 py-6 text-muted">
+                  No participants yet.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** How often answers were changed with "Previous question", by version and test. */
+function RevisionSummary({ people }: { people: { p: Participant; pre: Map<string, Cell>; post: Map<string, Cell> }[] }) {
+  const stat = (c: "A" | "B", which: "pre" | "post") => {
+    const cells = people.filter((x) => x.p.condition === c).flatMap((x) => [...(which === "pre" ? x.pre : x.post).values()]);
+    const changed = cells.filter((x) => x.changed);
+    return {
+      changed: changed.length,
+      total: cells.length,
+      toRight: changed.filter((x) => x.firstCorrect === false && x.status === "correct").length,
+      toWrong: changed.filter((x) => x.firstCorrect === true && x.status === "wrong").length,
+    };
+  };
+  return (
+    <div className="mt-5 grid gap-2 rounded-2xl border border-line p-4 text-[14px] sm:grid-cols-2">
+      {(["pre", "post"] as const).map((w) => (
+        <div key={w}>
+          <p className="font-semibold">{w === "pre" ? "Pre-check" : "Post-check"}: answers changed after going back</p>
+          {(["A", "B"] as const).map((c) => {
+            const x = stat(c, w);
+            return (
+              <p key={c} className="text-muted">
+                {c}: {x.changed} of {x.total} ({pct(x.changed, x.total)}%) · wrong→right {x.toRight} · right→wrong {x.toWrong}
+              </p>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }
@@ -419,7 +859,7 @@ function People({
         <table className="w-full text-left text-[13px]">
           <thead className="border-b border-line text-muted">
             <tr>
-              {["Started", "Condition", "Background", "Pre", "Post", "Learn time"].map((h) => (
+              {["Started", "Condition", "Background", "Level", "Pre", "Post", "Learn time"].map((h) => (
                 <th key={h} className="px-3 py-3 font-medium">{h}</th>
               ))}
             </tr>
@@ -434,6 +874,7 @@ function People({
                 <td className="px-3 py-2.5 whitespace-nowrap">{new Date(p.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</td>
                 <td className="px-3 py-2.5">{p.condition}</td>
                 <td className="px-3 py-2.5">{p.background ?? "—"}</td>
+                <td className="px-3 py-2.5">{p.education ?? "—"}</td>
                 <td className="px-3 py-2.5 tabular-nums">{p.pre_total ? `${p.pre_correct}/${p.pre_total}` : "—"}</td>
                 <td className="px-3 py-2.5 tabular-nums">{p.post_total ? `${p.post_correct}/${p.post_total}` : "—"}</td>
                 <td className="px-3 py-2.5 tabular-nums">{minutes(p.pre_completed_at, p.learn_completed_at)}</td>
@@ -465,6 +906,48 @@ function People({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Group balance as the assignment sees it: finishers, people still working (started
+ * within the last ACTIVE_WINDOW_MIN minutes), and dropouts, whose places are refilled.
+ */
+function Balance({ participants }: { participants: Participant[] }) {
+  const since = Date.now() - ACTIVE_WINDOW_MIN * 60_000;
+  const stat = (c: "A" | "B") => {
+    const ps = participants.filter((p) => p.condition === c);
+    const finished = ps.filter((p) => p.post_completed_at).length;
+    const active = ps.filter((p) => !p.post_completed_at && new Date(p.created_at).getTime() >= since).length;
+    return { finished, active, dropped: ps.length - finished - active };
+  };
+  const a = stat("A");
+  const b = stat("B");
+  const gap = Math.abs(a.finished - b.finished);
+  const T = TARGET_PER_GROUP;
+  const done = a.finished >= T && b.finished >= T;
+  const full = a.finished + a.active >= T && b.finished + b.active >= T;
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-2 rounded-2xl border border-line p-5 text-[15px]">
+      <p className="font-semibold">
+        Finished: A {a.finished}/{T} · B {b.finished}/{T}
+      </p>
+      <p className="text-muted">
+        Still working: A {a.active} · B {b.active}
+      </p>
+      <p className="text-muted">
+        Dropped out (place refilled): A {a.dropped} · B {b.dropped}
+      </p>
+      <p className={done ? "font-semibold text-ink" : "text-muted"}>
+        {done
+          ? "Target reached. /start now tells new people the study is full."
+          : full
+            ? "All places taken. If someone still working drops out, their place reopens after " + ACTIVE_WINDOW_MIN + " min."
+            : gap === 0
+              ? "Balanced so far. Keep sharing the link."
+              : `Off by ${gap}; the next learners go to the smaller group.`}
+      </p>
     </div>
   );
 }

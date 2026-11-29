@@ -7,6 +7,8 @@ const UPDATABLE = [
   "pre_total",
   "post_correct",
   "post_total",
+  "pre_answers",
+  "post_answers",
   "pre_completed_at",
   "learn_completed_at",
   "post_completed_at",
@@ -22,6 +24,7 @@ export async function POST(req: Request) {
     condition: b.condition,
     test_order: b.order,
     background: b.background ?? null,
+    education: b.education ?? null,
     consent: Boolean(b.consent),
     user_agent: req.headers.get("user-agent")?.slice(0, 300) ?? null,
   });

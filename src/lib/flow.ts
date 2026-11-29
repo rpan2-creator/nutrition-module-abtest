@@ -3,16 +3,22 @@
 import { Phase, Session, updateSession } from "./session";
 import { flushNow, track } from "./track";
 
+/** Saves scores and answer sheets to the participant row; tries up to 3 times. */
 export async function patchParticipant(id: string, patch: Record<string, unknown>) {
-  try {
-    await fetch("/api/participant", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, ...patch }),
-    });
-  } catch {
-    /* recorded locally; the dashboard will show it as incomplete */
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = await fetch("/api/participant", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, ...patch }),
+      });
+      if (r.ok) return;
+    } catch {
+      /* network error: try again */
+    }
+    await new Promise((res) => setTimeout(res, 800 * (attempt + 1)));
   }
+  /* still recorded per question in the events table */
 }
 
 /** Marks the current phase complete and moves the learner to the next one. */

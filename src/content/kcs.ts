@@ -1,5 +1,15 @@
 /** Knowledge components. Every test item and module activity is tagged with one. */
 export const KCS = {
+  // v3 knowledge components (from the CTA and expert interviews)
+  food_nuance: "Same kind of food, different nutrition",
+  real_source: "Is it a real source? Judge one portion",
+  portion_adjust: "Adjust amounts before removing foods",
+  hidden_energy: "Energy you can't see (oil, sauce, drinks)",
+  current_vs_target: "What someone does now vs. what should change",
+  needs_timing: "Needs depend on the day and what comes next",
+  context_tradeoff: "Change a meal for the situation; watch tradeoffs",
+  whole_day: "Judge the whole day, not one food",
+  // earlier keys, kept so older logs still read
   macro_roles: "Macronutrient roles",
   multi_roles: "Foods with several roles",
   product_diff: "Similar foods, different nutrition",

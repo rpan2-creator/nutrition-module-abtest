@@ -9,6 +9,10 @@ import { track } from "@/lib/track";
 import { isPreview } from "@/lib/session";
 import { CHAPTERS, LESSONS } from "@/components/module/lessons";
 import { LearnSlides } from "@/components/module/kit";
+import { Coach } from "@/components/Coach";
+import { coachSay } from "@/lib/coach";
+
+import { INTRO } from "@/content/coach";
 
 const POS_KEY = "nm-learn-pos";
 const PROGRESS_KEY = "nm-learn-progress";
@@ -69,7 +73,19 @@ export default function LearnPage() {
     } catch {}
   }, [session, lesson, index]);
 
-  const markLearned = useCallback(() => setLearned((d) => (d[lesson.id] ? d : { ...d, [lesson.id]: true })), [lesson.id]);
+  useEffect(() => {
+    if (!session) return;
+    const t = setTimeout(() => coachSay({ text: INTRO[lesson.id] ?? "Let's keep going.", mood: "neutral" }), 700);
+    return () => clearTimeout(t);
+  }, [session, lesson.id]);
+
+  const learnedRef = useRef(learned);
+  learnedRef.current = learned;
+  const markLearned = useCallback(() => {
+    if (learnedRef.current[lesson.id]) return;
+    setTimeout(() => coachSay({ text: "You've seen all the slides. Press “Try it yourself” when you're ready.", mood: "happy" }), 0);
+    setLearned((d) => (d[lesson.id] ? d : { ...d, [lesson.id]: true }));
+  }, [lesson.id]);
   const markTried = useCallback(() => setTried((d) => (d[lesson.id] ? d : { ...d, [lesson.id]: true })), [lesson.id]);
 
   if (!session) return <FlowHeader phase="learn" />;
@@ -77,6 +93,7 @@ export default function LearnPage() {
   function startTry() {
     track({ phase: "learn", screen: lesson.id, event_type: "click", meta: { action: "start_try", learn_ms: Math.round(performance.now() - enteredAt.current) } });
     setStep("try");
+    coachSay({ text: "Your turn. Make your best guess first — you'll see why after.", mood: "encourage" });
     setTimeout(() => tryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   }
 
@@ -181,7 +198,7 @@ export default function LearnPage() {
                             }`}
                           >
                             <span
-                              className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border text-[9px] ${tried[l.id] ? "border-ink bg-ink text-porcelain" : "border-line"}`}
+                              className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border text-[9px] ${tried[l.id] ? "tick border-ok bg-ok text-porcelain" : "border-line"}`}
                               aria-hidden
                             >
                               {tried[l.id] ? "✓" : ""}
@@ -260,15 +277,19 @@ export default function LearnPage() {
           )}
           <div className="flex items-center gap-4">
             {!canNext && (
-              <span className="hidden text-[14px] text-muted sm:inline">{learned[lesson.id] ? "Finish the activity to continue" : "Read through the slides first"}</span>
+              <span className="text-[14px] text-muted">{learned[lesson.id] ? "Finish the activity to continue" : "Read through the slides first"}</span>
             )}
-            <Button onClick={next} disabled={finishing || !canNext}>
-              {index + 1 < LESSONS.length ? "Next lesson" : finishing ? "Saving…" : "Go to the post-check"}
-            </Button>
+            {/* Only offered once the learner is on the activity, so it isn't mixed up with the slides' Next button. */}
+            {(step === "try" || canNext) && (
+              <Button onClick={next} disabled={finishing || !canNext}>
+                {index + 1 < LESSONS.length ? "Next lesson" : finishing ? "Saving…" : "Go to the post-check"}
+              </Button>
+            )}
           </div>
         </div>
       </main>
       </div>
+      <Coach />
     </>
   );
 }

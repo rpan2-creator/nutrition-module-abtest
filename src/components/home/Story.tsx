@@ -143,19 +143,19 @@ export function FourRoles() {
 
 /* ── The route through the module ── */
 const ROUTE = [
-  { t: "Pre-check", m: "10 min", b: "What you already know. Skip anything you're unsure of.", img: "/food/crackers.webp" },
-  { t: "What's in your food?", m: "7 min", b: "Four food buckets — and foods that sit in more than one — plus energy per gram.", img: "/food/pasta.webp" },
-  { t: "What your body uses", m: "5 min", b: "Three parts of daily energy use, and why your needs change day to day.", img: "/food/banana.webp" },
-  { t: "How much matters", m: "5 min", b: "Fist, palm, cupped hand, thumb — and the energy you can't see.", img: "/food/hand-palm.webp" },
-  { t: "Put it together", m: "13 min", b: "When to eat, fix a lunch before practice, pair a snack, try a new situation.", img: "/food/salmon.webp" },
-  { t: "Post-check", m: "10 min", b: "See how far you moved.", img: "/food/apple.webp" },
+  { t: "Pre-check", m: "6 min", b: "Eight questions on what you already know. Pick “I’m not sure” when you are.", img: "/food/crackers.webp" },
+  { t: "What's really in it", m: "5 min", b: "Same shelf, very different food. Judge one portion, not the name.", img: "/food/yogurt.webp" },
+  { t: "How much is there", m: "6 min", b: "Size a plate with your hand, spot the energy you can’t see, and adjust before you remove.", img: "/food/hand-palm.webp" },
+  { t: "What today calls for", m: "6 min", b: "How long since you ate, and what’s coming next.", img: "/food/banana.webp" },
+  { t: "Fix it for the situation", m: "8 min", b: "Four questions on real situations, and a look at the whole day.", img: "/food/salmon.webp" },
+  { t: "Post-check", m: "6 min", b: "Eight new questions. See how far you moved.", img: "/food/apple.webp" },
 ];
 
 export function Route() {
   return (
     <section className="bg-night text-[#fdfbee]">
       <div className="mx-auto max-w-7xl px-6 py-28 sm:px-10">
-        <h2 className="font-display max-w-[14ch] text-[clamp(36px,5vw,72px)] font-extrabold leading-[0.92] tracking-[-0.02em]">How the 50 minutes go</h2>
+        <h2 className="font-display max-w-[14ch] text-[clamp(36px,5vw,72px)] font-extrabold leading-[0.92] tracking-[-0.02em]">How the 40 minutes go</h2>
         <ol className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ROUTE.map((r, i) => (
             <motion.li

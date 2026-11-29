@@ -7,12 +7,15 @@ create table if not exists public.ab_participants (
   condition text not null check (condition in ('A', 'B')),
   test_order text not null check (test_order in ('AB', 'BA')),
   background text,
+  education text,
   consent boolean not null default false,
   user_agent text,
   pre_correct int,
   pre_total int,
   post_correct int,
   post_total int,
+  pre_answers jsonb,
+  post_answers jsonb,
   pre_completed_at timestamptz,
   learn_completed_at timestamptz,
   post_completed_at timestamptz
@@ -42,3 +45,19 @@ create index if not exists ab_events_item_idx on public.ab_events (item_id);
 -- Only the server (service role key) reads and writes. No public access.
 alter table public.ab_participants enable row level security;
 alter table public.ab_events enable row level security;
+
+-- Added for the education-level question. Safe to run again on an existing table.
+alter table public.ab_participants add column if not exists education text;
+
+-- Full pre/post answer sheets: one entry per question with the answer, whether
+-- it was correct, and whether it was skipped. Safe to run again.
+alter table public.ab_participants add column if not exists pre_answers jsonb;
+alter table public.ab_participants add column if not exists post_answers jsonb;
+
+-- The site's server reads and writes through the Data API with the service-role key.
+-- Grant that role (and only that role) access, so the tables work even when the
+-- project does not grant API access to new tables automatically. Safe to run again.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.ab_participants to service_role;
+grant select, insert, update, delete on public.ab_events to service_role;
+grant usage, select on all sequences in schema public to service_role;

@@ -1,5 +1,8 @@
 "use client";
 
+import { coachSay } from "@/lib/coach";
+import { GATE_NUDGE_MS, SLIDE_LINES } from "@/content/coach";
+
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MACRO, Macro } from "@/content/kcs";
@@ -37,7 +40,7 @@ export function Term({ word, children }: { word: string; children: React.ReactNo
 
 export function Note({ children, tone = "info" }: { children: React.ReactNode; tone?: "info" | "warn" }) {
   return (
-    <div className={`rounded-2xl p-4 text-[15px] leading-relaxed ${tone === "warn" ? "bg-[#fde9e1]" : "bg-cream-2"}`}>{children}</div>
+    <div className={`rounded-2xl p-4 text-[15px] leading-relaxed ${tone === "warn" ? "bg-wrong-tint" : "bg-cream-2"}`}>{children}</div>
   );
 }
 
@@ -48,6 +51,8 @@ export interface Slide {
   visual?: React.ReactNode | ((done: () => void) => React.ReactNode);
   /** Put the visual full-width under the text (for interactive visuals like the card wheel). */
   wide?: boolean;
+  /** Top-align the text and visual columns (for visuals that grow, like cards that open). */
+  top?: boolean;
   /** When set, Next stays locked until the visual calls `done`; the text tells the learner what to do. */
   gate?: string;
 }
@@ -65,6 +70,39 @@ export function LearnSlides({ id, slides, onDone, open = false }: { id: string; 
   useEffect(() => {
     if (i === slides.length - 1) onDone();
   }, [i, slides.length, onDone]);
+
+  // Bo points to what matters on this slide (slide 0 has the lesson intro)
+  useEffect(() => {
+    const line = SLIDE_LINES[`${id}:${i}`];
+    if (!line) return;
+    // slide 0 waits for the lesson's opening line first
+    const t = setTimeout(() => coachSay({ text: line.text, target: line.target, mood: "neutral" }), i === 0 ? 4200 : 500);
+    return () => clearTimeout(t);
+  }, [id, i]);
+
+  // on a locked slide, a nudge after a few seconds if the learner hasn't started
+  const gate = slides[i].gate;
+  const isCleared = !!cleared[i];
+  useEffect(() => {
+    if (!gate || isCleared || open) return;
+    const t = setTimeout(() => coachSay({ text: `${gate}.`, mood: "encourage" }), GATE_NUDGE_MS);
+    return () => clearTimeout(t);
+  }, [gate, isCleared, open, i]);
+
+  // once the gate opens, say so and make Next pulse
+  const wasLocked = useRef(false);
+  const [nudge, setNudge] = useState(false);
+  useEffect(() => {
+    if (!gate || open) return;
+    if (!isCleared) wasLocked.current = true;
+    else if (wasLocked.current) {
+      wasLocked.current = false;
+      coachSay({ text: "Nice. Press Next when you're ready.", mood: "happy" });
+      setNudge(true);
+      const t = setTimeout(() => setNudge(false), 1600);
+      return () => clearTimeout(t);
+    }
+  }, [gate, isCleared, open]);
 
   function go(n: number) {
     track({ phase: "learn", screen: id, event_type: "click", item_id: `${id}-slide-${i + 1}`, duration_ms: performance.now() - enteredAt.current, meta: { action: n > i ? "next" : "back", to: n + 1 } });
@@ -87,7 +125,7 @@ export function LearnSlides({ id, slides, onDone, open = false }: { id: string; 
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -40 }}
             transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
-            className={`grid gap-8 p-6 sm:p-10 ${s.wide ? "" : "lg:grid-cols-[1.05fr_1fr] lg:items-center"}`}
+            className={`grid gap-8 p-6 sm:p-10 ${s.wide ? "" : `lg:grid-cols-[1.05fr_1fr] ${s.top ? "lg:items-start" : "lg:items-center"}`}`}
           >
             <div className={s.wide ? "max-w-3xl" : ""}>
               <p className="text-[13px] font-medium text-muted">
@@ -96,7 +134,7 @@ export function LearnSlides({ id, slides, onDone, open = false }: { id: string; 
               <h3 className="font-display mt-2 text-[clamp(26px,3.2vw,38px)] font-bold leading-[1.02]">{s.title}</h3>
               <div className="mt-4 grid gap-4 text-[16.5px] leading-relaxed">{s.body}</div>
             </div>
-            {visual && <div className={s.wide ? "min-w-0" : "flex items-center justify-center"}>{visual}</div>}
+            {visual && <div className={s.wide ? "min-w-0" : `flex justify-center ${s.top ? "items-start" : "items-center"}`}>{visual}</div>}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -104,21 +142,26 @@ export function LearnSlides({ id, slides, onDone, open = false }: { id: string; 
         <button
           onClick={() => go(i - 1)}
           disabled={i === 0}
-          className="rounded-full border border-line bg-tray px-4 py-2 text-[14px] font-medium disabled:opacity-40"
+          className="rounded-full border border-line bg-tray px-4 py-2 text-[14px] font-medium transition-colors hover:border-ink disabled:opacity-40 disabled:hover:border-line"
         >
           Previous
         </button>
         <div className="flex gap-1.5" aria-hidden>
           {slides.map((_, k) => (
-            <span key={k} className={`h-1.5 rounded-full transition-all ${k === i ? "w-6 bg-ink" : seen.current.has(k) ? "w-1.5 bg-muted" : "w-1.5 bg-line"}`} />
+            <span key={k} className={`h-1.5 rounded-full transition-all duration-300 ${k === i ? "w-7 bg-red" : seen.current.has(k) ? "w-1.5 bg-ink/50" : "w-1.5 bg-line"}`} />
           ))}
         </div>
         <div className="flex items-center gap-3">
-          {locked && <span className="hidden text-[13px] text-muted sm:inline">{s.gate}</span>}
+          {locked && (
+            <span className="hidden items-center gap-1.5 text-[13px] text-muted sm:inline-flex">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red" aria-hidden />
+              {s.gate}
+            </span>
+          )}
           <button
             onClick={() => go(i + 1)}
             disabled={i === slides.length - 1 || locked}
-            className={`rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white disabled:cursor-not-allowed ${i === slides.length - 1 ? "invisible" : "disabled:bg-line disabled:text-muted"}`}
+            className={`rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition-[background-color,transform] hover:bg-red active:scale-95 disabled:cursor-not-allowed disabled:hover:bg-line ${nudge ? "nudge" : ""} ${i === slides.length - 1 ? "invisible" : "disabled:bg-line disabled:text-muted"}`}
           >
             Next
           </button>
@@ -155,11 +198,18 @@ export function MacroBars({ carb, protein, fat, fiber, max = 45, highlight }: { 
 export function Sequence({ first, second, onDone }: { first: (done: () => void) => React.ReactNode; second: (done: () => void) => React.ReactNode; onDone: () => void }) {
   const [a, setA] = useState(false);
   const markA = useRef(() => setA(true)).current;
+  const secondRef = useRef<HTMLDivElement>(null);
+  // The "Why it works" box sits right under the feedback; bring it into view when it appears.
+  useEffect(() => {
+    if (!a) return;
+    const t = setTimeout(() => secondRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 250);
+    return () => clearTimeout(t);
+  }, [a]);
   return (
-    <div className="grid gap-10">
+    <div className="grid gap-5">
       {first(markA)}
       {a && (
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+        <motion.div ref={secondRef} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="scroll-mb-24">
           {second(onDone)}
         </motion.div>
       )}

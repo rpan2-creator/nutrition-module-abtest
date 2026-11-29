@@ -139,14 +139,17 @@ const HANDS = [
 ];
 
 export function HandCards({ onDone }: { onDone?: () => void }) {
+  /** Cards opened at least once (drives the gate and the one-time log). */
   const [open, setOpen] = useState<string[]>([]);
+  /** Cards showing their back right now; tapping again turns a card back over. */
+  const [flipped, setFlipped] = useState<string[]>([]);
   useEffect(() => {
     if (open.length === HANDS.length) onDone?.();
   }, [open, onDone]);
   return (
     <div className="grid w-full grid-cols-2 gap-3">
       {HANDS.map((h, i) => {
-        const isOpen = open.includes(h.key);
+        const isOpen = flipped.includes(h.key);
         return (
           <motion.button
             key={h.key}
@@ -154,7 +157,8 @@ export function HandCards({ onDone }: { onDone?: () => void }) {
             animate={{ opacity: 1, y: 0, rotate: 0 }}
             transition={{ delay: i * 0.1, type: "spring", stiffness: 140, damping: 15 }}
             onClick={() => {
-              if (isOpen) return;
+              setFlipped((f) => (f.includes(h.key) ? f.filter((k) => k !== h.key) : [...f, h.key]));
+              if (open.includes(h.key)) return; // already counted and logged the first time
               setOpen((o) => [...o, h.key]);
               track({ phase: "learn", screen: "hands", event_type: "click", item_id: `hand-${h.key}`, kc: "portion_estimation" });
             }}
@@ -175,6 +179,7 @@ export function HandCards({ onDone }: { onDone?: () => void }) {
                   <img src={h.food} alt="" className="illus h-14 w-14" />
                 </div>
                 <p className="mt-auto text-[13px] leading-snug">{h.uses}</p>
+                <p className="mt-1.5 text-[11.5px] text-muted">Tap to turn back</p>
               </div>
             </motion.div>
           </motion.button>
@@ -184,65 +189,139 @@ export function HandCards({ onDone }: { onDone?: () => void }) {
   );
 }
 
-/** Count portions with hand units, then convert. */
+/**
+ * Count portions with hand units, then convert. The hand guide is behind a button, so the
+ * learner first tries to recall it. A wrong first pick gets a hint and a second try;
+ * the feedback shows the worked calculation only (no calories or grams).
+ */
 export function PortionCounter({ onDone }: { onDone: () => void }) {
   const tasks = [
-    { id: "rice", food: FOODS.rice, unit: "fists", per: "1 fist ≈ 1 cup", count: 2, options: ["½ cup", "1 cup", "2 cups", "4 cups"], correct: "2 cups", why: "Two fists ≈ 2 cups — about 410 kcal and 90 g carbohydrate of rice." },
-    { id: "salmon", food: FOODS.salmon, unit: "palms", per: "1 palm ≈ 3 oz", count: 2, options: ["2 oz", "3 oz", "6 oz", "12 oz"], correct: "6 oz", why: "Two palms ≈ 6 oz — about 44 g protein." },
-    { id: "pb", food: FOODS.pb, unit: "thumbs", per: "1 thumb ≈ 2 tbsp", count: 2, options: ["1 tsp", "2 tbsp", "4 tbsp", "1 cup"], correct: "4 tbsp", why: "Two thumbs ≈ 4 tbsp — about 380 kcal, mostly from fat." },
+    { id: "rice", food: FOODS.rice, hand: "/food/hand-fist.webp", ask: "A scoop of cooked white rice is about 2 fists.", unit: "fists", per: "1 fist ≈ 1 cup", each: "1 cup", count: 2, options: ["½ cup", "1 cup", "2 cups", "4 cups"], correct: "2 cups" },
+    { id: "salmon", food: FOODS.salmon, hand: "/food/hand-palm.webp", ask: "A piece of cooked salmon is about 2 palms.", unit: "palms", per: "1 palm ≈ 3 oz", each: "3 oz", count: 2, options: ["2 oz", "3 oz", "6 oz", "12 oz"], correct: "6 oz" },
+    { id: "pb", food: FOODS.pb, hand: "/food/hand-thumb.webp", ask: "A scoop of peanut butter is about 2 thumbs.", unit: "thumbs", per: "1 thumb ≈ 2 tbsp", each: "2 tbsp", count: 2, options: ["1 tsp", "2 tbsp", "4 tbsp", "1 cup"], correct: "4 tbsp" },
   ];
   const [k, setK] = useState(0);
   const [pick, setPick] = useState<string | null>(null);
+  const [tries, setTries] = useState(0);
+  const [guide, setGuide] = useState(false);
   const shownAt = useRef(performance.now());
   const t = tasks[k];
   useEffect(() => {
     if (k >= tasks.length) onDone();
   }, [k, tasks.length, onDone]);
   if (!t) return <p className="rounded-2xl bg-tray p-5">Nice — you can now size a plate without a scale.</p>;
+  const right = pick === t.correct;
+  const final = !!pick && (right || tries >= 2);
 
   return (
-    <div className="grid gap-8 rounded-[28px] bg-tray p-6 sm:p-8 lg:grid-cols-[280px_1fr] lg:items-center">
-      <div className="relative mx-auto flex h-56 w-64 items-end justify-center">
-        <img src={t.food.img} alt="" className="illus absolute top-0 h-40 w-40" />
+    <div className="grid gap-8 rounded-[28px] bg-tray p-6 sm:p-8 lg:grid-cols-[240px_1fr] lg:items-start">
+      <div className="relative mx-auto flex h-52 w-60 items-end justify-center">
+        <img src={t.food.img} alt="" className="illus absolute top-0 h-36 w-36" />
         <div className="relative flex gap-1">
           {Array.from({ length: t.count }).map((_, i) => (
-            <motion.img key={i} src={t.id === "rice" ? "/food/hand-fist.webp" : t.id === "salmon" ? "/food/hand-palm.webp" : "/food/hand-thumb.webp"} alt="" className="illus h-20 w-20" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 + i * 0.2 }} />
+            <motion.img key={`${t.id}-${i}`} src={t.hand} alt="" className="illus h-20 w-20" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 + i * 0.2 }} />
           ))}
         </div>
       </div>
       <div>
-        <p className="text-[13px] font-medium text-muted">
-          {k + 1} of {tasks.length} · {t.per}
-        </p>
-        <p className="font-display mt-1 text-[24px] font-bold leading-tight">
-          Your {t.food.name.toLowerCase()} is about {t.count} {t.unit}. Roughly how much is that?
-        </p>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          {t.options.map((o) => (
-            <button
-              key={o}
-              disabled={!!pick}
-              onClick={() => {
-                setPick(o);
-                track({ phase: "learn", screen: "portions-try", event_type: "answer", item_id: `portion-${t.id}`, kc: "portion_estimation", response: o, correct: o === t.correct, duration_ms: performance.now() - shownAt.current });
-              }}
-              className={`rounded-2xl border px-4 py-3 text-[16px] font-medium ${pick ? (o === t.correct ? "border-ok bg-cream-2" : o === pick ? "border-wrong bg-[#fde9e1]" : "border-line opacity-60") : "border-line hover:border-ink"}`}
-            >
-              {o}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[13px] font-medium text-muted">
+            {k + 1} of {tasks.length}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setGuide((g) => !g);
+              track({ phase: "learn", screen: "portions-try", event_type: "click", item_id: `portion-${t.id}-guide`, meta: { open: !guide } });
+            }}
+            aria-expanded={guide}
+            className="flex items-center gap-1.5 rounded-full border border-line bg-porcelain px-3 py-1 text-[13px] font-semibold transition-colors hover:border-ink"
+          >
+            <img src={t.hand} alt="" className="illus h-5 w-5" />
+            {guide ? t.per : "Show the hand guide"}
+          </button>
         </div>
-        {pick && (
-          <div className="mt-4">
-            <p className="text-[15px] leading-relaxed">
-              <strong>{pick === t.correct ? "Right. " : "Not quite. "}</strong>
-              {t.why}
-            </p>
-            <button onClick={() => { setK(k + 1); setPick(null); shownAt.current = performance.now(); }} className="mt-3 rounded-full bg-ink px-5 py-2 text-[14px] font-semibold text-white">
+        <p className="font-display mt-2 text-[24px] font-bold leading-tight">
+          {t.ask} Roughly how much is that?
+        </p>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {t.options.map((o) => {
+            const isCorrect = o === t.correct;
+            const mine = o === pick;
+            return (
+              <button
+                key={o}
+                disabled={!!pick}
+                aria-pressed={mine}
+                onClick={() => {
+                  const n = tries + 1;
+                  setPick(o);
+                  setTries(n);
+                  track({ phase: "learn", screen: "portions-try", event_type: "answer", item_id: `portion-${t.id}`, kc: "portion_estimation", response: o, correct: o === t.correct, attempt: n, duration_ms: performance.now() - shownAt.current, meta: { guide_open: guide } });
+                }}
+                className={`flex min-h-[64px] flex-col items-center justify-center whitespace-nowrap rounded-2xl border-2 px-2 py-2 text-[16px] font-semibold transition-[border-color,transform] duration-150 active:scale-[0.97] ${
+                  final ? (isCorrect ? "border-ok bg-ok-tint pop" : mine ? "border-wrong bg-wrong-tint text-red" : "border-line opacity-50") : mine ? "border-wrong bg-wrong-tint text-red" : pick ? "border-line opacity-50" : "border-line hover:border-ink"
+                }`}
+              >
+                {o}
+                {final && isCorrect && <span className="text-[12px] font-medium">✓ Correct</span>}
+                {pick && mine && !isCorrect && <span className="text-[12px] font-medium">✗ Your pick</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        {pick && !final && (
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="rise mt-5 rounded-2xl bg-wrong-tint p-4 text-[15px]" role="status">
+            <p className="font-semibold">Not quite — try once more.</p>
+            <p className="mt-1">How much is one {t.unit.replace(/s$/, "")}? Open the hand guide if you need it.</p>
+            <button
+              onClick={() => {
+                setPick(null);
+                shownAt.current = performance.now();
+              }}
+              className="btn-primary mt-3"
+            >
+              Try again
+            </button>
+          </motion.div>
+        )}
+
+        {final && (
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-5 grid gap-3 border-t border-line pt-4" role="status">
+            <p className="text-[15px] font-semibold">{right ? "Right." : "Here's the answer."}</p>
+            <div className="flex flex-wrap items-center gap-2 text-[16px]">
+              <span className="w-24 text-[13px] text-muted">The math</span>
+              <span className="flex">
+                {Array.from({ length: t.count }).map((_, i) => (
+                  <img key={i} src={t.hand} alt="" className="illus h-8 w-8" />
+                ))}
+              </span>
+              <span>
+                {t.count} {t.unit} × {t.each} = <strong>{t.correct}</strong>
+              </span>
+            </div>
+          </motion.div>
+        )}
+
+        <div className="mt-5 flex min-h-[40px] items-center justify-end">
+          {final ? (
+            <button
+              onClick={() => {
+                setK(k + 1);
+                setPick(null);
+                setTries(0);
+                setGuide(false);
+                shownAt.current = performance.now();
+              }}
+              className="btn-primary"
+            >
               {k + 1 < tasks.length ? "Next" : "Finish"}
             </button>
-          </div>
-        )}
+          ) : (
+            !pick && <span className="text-[13px] text-muted">Pick the amount you think is closest.</span>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -254,7 +333,7 @@ const PLATE_A = [
   { name: "Chicken, 1 palm", kcal: 140, color: "var(--protein)" },
   { name: "Broccoli, 1 fist", kcal: 55, color: "var(--fiber)" },
 ];
-const PLATE_B = [...PLATE_A, { name: "Oil, 2 tbsp", kcal: 240, color: "var(--fat)" }];
+const PLATE_B = [...PLATE_A, { name: "Olive oil, 2 tbsp", kcal: 240, color: "var(--fat)" }];
 const sum = (r: { kcal: number }[]) => r.reduce((a, b) => a + b.kcal, 0);
 
 function MiniPlate({ oil, label }: { oil: boolean; label: string }) {
@@ -268,7 +347,7 @@ function MiniPlate({ oil, label }: { oil: boolean; label: string }) {
         <img src="/food/broccoli.webp" alt="" className="illus absolute left-1/2 top-14 h-16 w-16 -translate-x-1/2" />
         {oil && <img src="/food/olive-oil.webp" alt="" className="illus absolute -right-2 bottom-2 h-16 w-16 rotate-[25deg]" />}
       </div>
-      <p className="mt-1 text-[13px] text-muted">{oil ? "Stir-fried in about 2 tbsp oil" : "Steamed, no added oil"}</p>
+      <p className="mt-1 text-[13px] text-muted">{oil ? "Stir-fried in about 2 tbsp olive oil" : "Steamed, no added oil"}</p>
     </div>
   );
 }
@@ -301,7 +380,7 @@ export function OilPlates({ condition, onDone }: { condition: Condition; onDone:
               </button>
             ))}
           </div>
-          <button disabled={!guess} onClick={() => { track({ phase: "learn", screen: "oil-try", event_type: "answer", item_id: "oil-predict", kc: "energy_density", response: guess, correct: guess === "lot", duration_ms: performance.now() - shownAt.current }); setShown(true); onDone(); }} className="mt-4 rounded-full bg-ink px-6 py-3 text-[15px] font-semibold text-white disabled:bg-line disabled:text-muted">
+          <button disabled={!guess} onClick={() => { track({ phase: "learn", screen: "oil-try", event_type: "answer", item_id: "oil-predict", kc: "energy_density", response: guess, correct: guess === "lot", attempt: 1, duration_ms: performance.now() - shownAt.current }); setShown(true); onDone(); }} className="btn-primary mt-4">
             Reveal the energy
           </button>
         </div>
@@ -335,8 +414,7 @@ export function OilPlates({ condition, onDone }: { condition: Condition; onDone:
             </div>
             <p className="mt-4 text-[15px] leading-relaxed">
               {condition === "predict" && guess ? (guess === "lot" ? "You spotted it. " : "Most people underestimate this. ") : ""}
-              Two tablespoons of oil add about 240 kcal — more than the chicken — while barely changing how the plate looks. Fat isn&rsquo;t
-              &ldquo;bad&rdquo;; it just carries a lot of energy in a small amount.
+              Plate B ≈ {sum(PLATE_B)} kcal, about {sum(PLATE_B) - sum(PLATE_A)} kcal more than Plate A.
             </p>
           </motion.div>
         )}
@@ -453,7 +531,7 @@ export function PlateBuilder({ onDone }: { onDone: () => void }) {
                   setChosen(next);
                   track({ phase: "learn", screen: "plate-try", event_type: "click", item_id: `plate-${a.id}`, kc: "plate_adjust", response: next });
                 }}
-                className={`flex items-center gap-3 rounded-2xl border bg-tray p-3 text-left text-[15px] transition-colors disabled:opacity-45 ${on ? "border-ink ring-2 ring-ink" : "border-line hover:border-muted"}`}
+                className={`flex items-center gap-3 rounded-2xl border bg-tray p-3 text-left text-[15px] transition-[border-color,transform] duration-150 active:scale-[0.98] ${on ? "border-ink ring-2 ring-ink" : "border-line hover:border-muted disabled:opacity-45"}`}
               >
                 <img src={a.food.img} alt="" className="illus h-12 w-12" />
                 <span className="font-medium">{a.label}</span>
@@ -466,15 +544,15 @@ export function PlateBuilder({ onDone }: { onDone: () => void }) {
             disabled={chosen.length === 0}
             onClick={() => {
               setChecked(true);
-              track({ phase: "learn", screen: "plate-try", event_type: "answer", item_id: "plate-fix", kc: "plate_adjust", response: chosen, correct: good, duration_ms: performance.now() - shownAt.current });
+              track({ phase: "learn", screen: "plate-try", event_type: "answer", item_id: "plate-fix", kc: "plate_adjust", response: chosen, correct: good, attempt: 1, duration_ms: performance.now() - shownAt.current });
               onDone();
             }}
-            className="mt-5 rounded-full bg-ink px-6 py-3 text-[15px] font-semibold text-white disabled:bg-line disabled:text-muted"
+            className="btn-primary mt-5"
           >
             Check my plate
           </button>
         ) : (
-          <div className={`mt-5 rounded-2xl p-4 text-[15px] leading-relaxed ${good ? "bg-cream-2" : "bg-[#fde9e1]"}`}>
+          <div className={`mt-5 rounded-2xl p-4 text-[15px] leading-relaxed ${good ? "bg-cream-2" : "bg-wrong-tint"}`}>
             <p className="font-semibold">{good ? "A balanced fix." : "Here's what your changes did"}</p>
             <ul className="mt-2 grid gap-1.5">
               {plateNotes(chosen).map((n) => (
@@ -514,22 +592,34 @@ export function PlateBuilder({ onDone }: { onDone: () => void }) {
             ))}
           </AnimatePresence>
         </div>
-        <div className="mt-4 flex flex-wrap gap-1.5" aria-live="polite">
-          {(["carb", "protein", "fat", "fiber"] as Macro[]).map((r) => (
-            <motion.span key={r} animate={{ opacity: roles.has(r) ? 1 : 0.25 }} className="rounded-full px-2.5 py-1 text-[12px] font-semibold text-white" style={{ background: MACRO[r].color }}>
-              {MACRO[r].label}
-            </motion.span>
-          ))}
-        </div>
+        {/* The roles and protein/fiber only show after "Check my plate", so the panel doesn't give away what's missing. */}
+        {checked ? (
+          <div className="mt-4 flex flex-wrap gap-1.5" aria-live="polite">
+            {(["carb", "protein", "fat", "fiber"] as Macro[]).map((r, i) => (
+              <motion.span
+                key={r}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: roles.has(r) ? 1 : 0.25, scale: 1 }}
+                transition={{ delay: i * 0.08 }}
+                className="rounded-full px-2.5 py-1 text-[12px] font-semibold text-white"
+                style={{ background: MACRO[r].color }}
+              >
+                {MACRO[r].label}
+              </motion.span>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-4 text-[13px] text-[#fdfbee]/60">Check your plate to see which roles it covers.</p>
+        )}
         <div className="mt-4 grid grid-cols-2 gap-2 text-[13px]">
           <div className="rounded-xl bg-white/10 p-2.5">
             <p className="text-[#fdfbee]/60">Energy</p>
-            <p className="font-display text-[22px] font-bold">{Math.round(total.kcal)} kcal</p>
+            <p className="font-display text-[22px] font-bold tabular-nums">{Math.round(total.kcal)} kcal</p>
           </div>
           <div className="rounded-xl bg-white/10 p-2.5">
             <p className="text-[#fdfbee]/60">Protein / Fiber</p>
-            <p className="font-display text-[22px] font-bold">
-              {Math.round(total.protein)} g / {Math.round(total.fiber)} g
+            <p className="font-display text-[22px] font-bold tabular-nums">
+              {checked ? `${Math.round(total.protein)} g / ${Math.round(total.fiber)} g` : "—"}
             </p>
           </div>
         </div>
@@ -540,27 +630,30 @@ export function PlateBuilder({ onDone }: { onDone: () => void }) {
 }
 
 const SNACKS = [
-  { id: "crackers", base: FOODS.crackers, need: "protein" as Macro, options: [FOODS.cheese, FOODS.granola, FOODS.soda], correct: "cheese", why: "Crackers are the carbohydrate; a cheese stick adds protein." },
+  { id: "toast", base: { ...FOODS.bread, name: "Whole-wheat toast" }, need: "protein" as Macro, options: [FOODS.egg, FOODS.granola, FOODS.soda], correct: "egg", why: "Toast is the carbohydrate; an egg adds protein." },
   { id: "jerky", base: FOODS.jerky, need: "carb" as Macro, options: [FOODS.egg, FOODS.apple, FOODS.cheese], correct: "apple", why: "Jerky is mostly protein; an apple adds carbohydrate and fiber." },
-  { id: "berries", base: FOODS.raspberries, need: "protein" as Macro, options: [FOODS.regular, FOODS.greek, FOODS.almondmilk], correct: "greek", why: "Greek yogurt adds about twice the protein of regular, for the same cup." },
+  { id: "berries", base: FOODS.raspberries, need: "protein" as Macro, ask: "Which addition brings in the most protein?", options: [FOODS.regular, FOODS.greek, FOODS.almondmilk], correct: "greek", why: "Greek yogurt adds about twice the protein of regular, for the same cup." },
 ];
 
 export function SnackMatch({ onDone }: { onDone: () => void }) {
   const [k, setK] = useState(0);
   const [pick, setPick] = useState<string | null>(null);
+  const [tries, setTries] = useState(0);
   const shownAt = useRef(performance.now());
   useEffect(() => {
     if (k >= SNACKS.length) onDone();
   }, [k, onDone]);
   const s = SNACKS[k];
   if (!s) return <p className="rounded-2xl bg-tray p-5">Three balanced snacks.</p>;
+  const right = pick === s.correct;
+  const final = !!pick && (right || tries >= 2);
   return (
     <div className="rounded-[28px] bg-tray p-6 sm:p-8">
       <p className="text-[13px] font-medium text-muted">
         Snack {k + 1} of {SNACKS.length}
       </p>
       <p className="font-display mt-1 text-[24px] font-bold leading-tight">
-        You have {s.base.name.toLowerCase()}. Which addition brings in {MACRO[s.need].label.toLowerCase()}?
+        You have {s.base.name.toLowerCase()}. {"ask" in s && s.ask ? s.ask : `Which addition brings in ${MACRO[s.need].label.toLowerCase()}?`}
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <div className="flex flex-col items-center rounded-[22px] bg-cream-2 p-3">
@@ -569,35 +662,130 @@ export function SnackMatch({ onDone }: { onDone: () => void }) {
         </div>
         <span className="font-display text-[34px] font-bold text-muted">+</span>
         {s.options.map((o) => {
-          const right = o.id === s.correct;
+          const isRight = o.id === s.correct;
+          const mine = pick === o.id;
           return (
             <motion.button
               key={o.id}
-              whileHover={{ y: -4 }}
+              whileHover={pick ? undefined : { y: -4 }}
+              whileTap={pick ? undefined : { scale: 0.96 }}
               disabled={!!pick}
               onClick={() => {
+                const n = tries + 1;
                 setPick(o.id);
-                track({ phase: "learn", screen: "snack-try", event_type: "answer", item_id: `snack-${s.id}`, kc: "snack_pairing", response: o.id, correct: right, duration_ms: performance.now() - shownAt.current });
+                setTries(n);
+                track({ phase: "learn", screen: "snack-try", event_type: "answer", item_id: `snack-${s.id}`, kc: "snack_pairing", response: o.id, correct: isRight, attempt: n, duration_ms: performance.now() - shownAt.current });
               }}
-              className={`flex w-36 flex-col items-center rounded-[22px] border p-3 ${pick ? (right ? "border-ok bg-cream-2" : pick === o.id ? "border-wrong bg-[#fde9e1]" : "border-line opacity-50") : "border-line hover:border-ink"}`}
+              className={`flex w-36 flex-col items-center rounded-[22px] border p-3 transition-colors ${
+                final ? (isRight ? "border-ok bg-ok-tint pop" : mine ? "border-wrong bg-wrong-tint" : "border-line opacity-50") : mine ? "border-wrong bg-wrong-tint" : pick ? "border-line opacity-50" : "border-line hover:border-ink"
+              }`}
             >
               <img src={o.img} alt="" className="illus h-20 w-20" />
               <p className="mt-1 text-center text-[13px] font-semibold leading-tight">{o.name}</p>
-              {pick && <p className="mt-1 text-[12px] text-muted">{o.protein} g protein · {o.carb} g carb</p>}
+              {final && <p className="mt-1 text-[12px] text-muted">{o.protein} g protein · {o.carb} g carb</p>}
             </motion.button>
           );
         })}
       </div>
-      {pick && (
-        <div className="mt-5">
+      {pick && !final && (
+        <div className="rise mt-5 rounded-2xl bg-wrong-tint p-4 text-[15px]" role="status">
+          <p className="font-semibold">Not quite — try once more.</p>
+          <p className="mt-1">
+            {s.base.name} already brings {s.base.roles.map((r) => MACRO[r].label.toLowerCase()).join(" and ") || "very little"}. Which choice adds {MACRO[s.need].label.toLowerCase()}?
+          </p>
+          <button
+            onClick={() => {
+              setPick(null);
+              shownAt.current = performance.now();
+            }}
+            className="btn-primary mt-3"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+      {final && (
+        <div className="mt-5" role="status">
           <p className="text-[15px] leading-relaxed">
-            <strong>{pick === s.correct ? "Balanced. " : "Not quite. "}</strong>
+            <strong>{right ? "Balanced. " : "Here's the answer. "}</strong>
             {s.why}
           </p>
-          <button onClick={() => { setK(k + 1); setPick(null); shownAt.current = performance.now(); }} className="mt-3 rounded-full bg-ink px-5 py-2 text-[14px] font-semibold text-white">
+          <button
+            onClick={() => {
+              setK(k + 1);
+              setPick(null);
+              setTries(0);
+              shownAt.current = performance.now();
+            }}
+            className="btn-primary mt-3"
+          >
             {k + 1 < SNACKS.length ? "Next snack" : "Finish"}
           </button>
         </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Faded worked example for energy from grams: the slide showed a full example; here the
+ * carbohydrate and protein lines are done and the learner finishes the fat line, then
+ * the total. The next practice question is solved alone.
+ */
+export function FadedCalc({ onDone }: { onDone: () => void }) {
+  const [fat, setFat] = useState<number | null>(null);
+  const [total, setTotal] = useState<number | null>(null);
+  const shownAt = useRef(performance.now());
+  const FAT_RIGHT = 54;
+  const TOTAL_RIGHT = 114;
+  const fatOk = fat === FAT_RIGHT;
+  const totalOk = total === TOTAL_RIGHT;
+  useEffect(() => {
+    if (totalOk) onDone();
+  }, [totalOk, onDone]);
+  const choice = (vals: number[], cur: number | null, right: number, set: (v: number) => void, step: string, locked: boolean) => (
+    <div className="mt-2 flex flex-wrap gap-2">
+      {vals.map((v) => {
+        const on = cur === v;
+        return (
+          <button
+            key={v}
+            disabled={locked}
+            onClick={() => {
+              set(v);
+              track({ phase: "learn", screen: "1.2-faded", event_type: "answer", item_id: `faded-${step}`, kc: "energy_calc", response: v, correct: v === right, duration_ms: performance.now() - shownAt.current });
+            }}
+            className={`min-w-[84px] rounded-xl border-2 px-3 py-2 text-[15px] font-semibold tabular-nums transition-[border-color,transform] duration-150 active:scale-[0.97] ${
+              on ? (v === right ? "border-ok bg-ok-tint pop" : "border-wrong bg-wrong-tint text-red") : "border-line bg-porcelain hover:border-ink"
+            } disabled:cursor-default`}
+          >
+            {v} kcal
+          </button>
+        );
+      })}
+    </div>
+  );
+  return (
+    <div className="rounded-[28px] bg-tray p-6 sm:p-8">
+      <p className="text-[13px] font-semibold text-red">Finish the example</p>
+      <p className="mt-1 text-[19px] font-semibold leading-snug">A handful of trail mix has 10 g carbohydrate, 5 g protein, and 6 g fat.</p>
+      <div className="mt-4 grid gap-1.5 rounded-2xl bg-cream-2 p-4 font-medium tabular-nums">
+        <p>Carbohydrate: 10 g × 4 = 40 kcal</p>
+        <p>Protein: 5 g × 4 = 20 kcal</p>
+        <p>
+          Fat: 6 g × {fatOk ? "9" : <strong>?</strong>} = {fatOk ? <strong>54 kcal</strong> : "?"}
+        </p>
+      </div>
+      <p className="mt-4 text-[15px] font-semibold">How much energy does the fat give?</p>
+      {choice([24, 54, 90], fat, FAT_RIGHT, setFat, "fat", fatOk)}
+      {fat !== null && !fatOk && <p className="mt-2 text-[14px] text-red">Fat gives about 9 kcal per gram. Try again.</p>}
+      {fatOk && (
+        <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+          <p className="mt-5 text-[15px] font-semibold">Now the total: 40 + 20 + 54 =</p>
+          {choice([94, 114, 140], total, TOTAL_RIGHT, setTotal, "total", totalOk)}
+          {total !== null && !totalOk && <p className="mt-2 text-[14px] text-red">Add the three lines together. Try again.</p>}
+          {totalOk && <p className="mt-3 text-[15px]">114 kcal, and almost half of it is from the fat. Next, try one on your own.</p>}
+        </motion.div>
       )}
     </div>
   );

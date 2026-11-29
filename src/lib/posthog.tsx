@@ -14,22 +14,34 @@ export function posthogEnabled() {
   return Boolean(KEY) && started;
 }
 
-/** Starts PostHog (with session recording) when a project key is configured. */
+/** True when a PostHog key is set, so the consent text mentions screen recording. */
+export const posthogConfigured = Boolean(KEY);
+
+/**
+ * Starts PostHog (with session recording). Called on /start once the learner
+ * agrees, and on later visits by someone who already agreed. Nobody is recorded
+ * before giving consent.
+ */
+export function startAnalytics() {
+  if (!KEY || started || typeof window === "undefined") return;
+  posthog.init(KEY, {
+    api_host: HOST,
+    capture_pageview: false,
+    person_profiles: "identified_only",
+    session_recording: { maskAllInputs: false },
+  });
+  started = true;
+  const s = getSession();
+  if (s) posthog.identify(s.id, { condition: s.condition, order: s.order });
+}
+
 export function Analytics() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!KEY || started) return;
-    posthog.init(KEY, {
-      api_host: HOST,
-      capture_pageview: false,
-      person_profiles: "identified_only",
-      session_recording: { maskAllInputs: false },
-    });
-    started = true;
-    const s = getSession();
-    if (s) posthog.identify(s.id, { condition: s.condition, order: s.order });
-  }, []);
+    // Only learners who already consented (they have a session) are recorded.
+    if (getSession()) startAnalytics();
+  }, [pathname]);
 
   useEffect(() => {
     if (started) posthog.capture("$pageview", { path: pathname });

@@ -37,6 +37,22 @@ export async function POST(req: Request) {
   });
   if (!events.length) return NextResponse.json({ ok: true, inserted: 0 });
 
+  // Make sure each participant exists before their events are saved. Normally /start
+  // creates the row; if that request was lost, add a minimal one (never overwrites).
+  const people = new Map<string, string>();
+  for (const e of events) {
+    const id = e.participant_id;
+    if (typeof id === "string" && !people.has(id)) people.set(id, e.condition === "B" ? "B" : "A");
+  }
+  if (people.size) {
+    await db
+      .from(T_PARTICIPANTS)
+      .upsert(
+        [...people].map(([id, condition]) => ({ id, condition, test_order: "AB" })),
+        { onConflict: "id", ignoreDuplicates: true },
+      );
+  }
+
   const { error } = await db.from(T_EVENTS).insert(events);
   if (error) return NextResponse.json({ ok: false, reason: error.message }, { status: 500 });
   return NextResponse.json({ ok: true, inserted: events.length });
