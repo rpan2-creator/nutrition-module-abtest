@@ -55,24 +55,24 @@ export function FlipCard({
           </p>
         </div>
         {/* back */}
-        <div className="absolute inset-0 flex flex-col rounded-[26px] bg-night p-4 text-[#fdfbee] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+        <div className="absolute inset-0 flex flex-col rounded-[26px] bg-night p-4 text-[#f8f1e4] [backface-visibility:hidden] [transform:rotateY(180deg)]">
           <div className="flex items-center gap-2">
             <img src={food.img} alt="" className="illus h-12 w-12 object-contain" />
             <div>
               <p className="text-[13px] font-semibold leading-tight">{food.name}</p>
-              <p className="text-[12px] text-[#fdfbee]/60">{food.portion}</p>
+              <p className="text-[12px] text-[#f8f1e4]/60">{food.portion}</p>
             </div>
           </div>
           {highlight && (
             <p className="font-display mt-3 text-[44px] font-extrabold leading-none" style={{ color: highlight === "carb" ? "#ffb84d" : highlight === "protein" ? "#ff8a8a" : highlight === "fat" ? "#e8c76a" : "#b5d98a" }}>
               {food[highlight === "carb" ? "carb" : highlight]} g
-              <span className="ml-1 text-[14px] font-semibold text-[#fdfbee]/70">{MACRO[highlight].label.toLowerCase()}</span>
+              <span className="ml-1 text-[14px] font-semibold text-[#f8f1e4]/70">{MACRO[highlight].label.toLowerCase()}</span>
             </p>
           )}
           <div className="mt-3 rounded-xl bg-white/95 p-2.5 text-ink">
             <MacroBars carb={food.carb} protein={food.protein} fat={food.fat} fiber={food.fiber} highlight={highlight} max={max} />
           </div>
-          <p className="mt-auto pt-2 text-[12px] text-[#fdfbee]/70">≈ {food.kcal} kcal · typical values</p>
+          <p className="mt-auto pt-2 text-[12px] text-[#f8f1e4]/70">≈ {food.kcal} kcal · typical values</p>
         </div>
       </motion.div>
     </button>

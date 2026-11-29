@@ -5,21 +5,26 @@ import type { Condition } from "@/lib/session";
 import { AutoDone, Chain, Note, Term } from "./kit";
 import type { Slide } from "./kit";
 import { HandCards } from "./activities";
-import { FourBuckets, Sources, SRC, ThreeParts } from "./v2";
+import { FourBuckets, MultiRoleList, SameBucketPairs, Sources, SRC, ThreeParts } from "./v2";
 import { HiddenPlates } from "./v3";
 import { AbsorptionLab, FuelCurve, MacroExplorer, MicroCards, StorageSort, StorageTakeaways } from "./teach";
-import { CalorieCompare, ClaimCards, FatSort, SRC2, Takeaways } from "./teach2";
-import { BodyJourney, GapDays } from "../v5/learn5";
-import { AlexProteinTask, EnergyLabelTask, ExamBreakfastTask, MayaDaysTask, PackTask, VitCWeekTask } from "../v5/tasks1";
-import { JamieDayTask, LeeTask, MayaIronTask, PartnersTask, PortionTask, RileyTask } from "../v5/tasks2";
+import { CalorieCompare, ClaimCards, DaySimulator, FatSort, SRC2, Takeaways } from "./teach2";
+import { BodyJourney } from "../v5/learn5";
+import { AlexProteinTask, ExamBreakfastTask, PackTask } from "../v5/tasks1";
+import { LeeTask, MayaIronTask, RileyTask } from "../v5/tasks2";
+import { PlanDayTask } from "../v5/tasks3";
+import { LabelPractice, MayaPractice, PartnersPractice, PortionsPractice, SupplementsLesson, VitCPractice, WaterLesson } from "../v5/practice5";
 
 /*
   v5 module: five big ideas. Each idea = Learn (illustrated, hands-on scenes
   that teach) → Try (two or three tasks built with real food: drag, build,
   plan, then watch what happens).
-  A/B: every task runs through TaskFrame. Version B writes one sentence
-  explaining its choice before ANY feedback, at every task (12 in all), then
-  ticks which key points it made. Feedback, content and Bo are identical.
+  Learn slides carry most of the teaching, with practice that both versions
+  do the same way (check → fix → check again).
+  A/B: the seven Try tasks run through TaskFrame. Both versions must fix a
+  wrong answer until it works; Version B also writes one sentence explaining
+  its first choice before ANY feedback, then ticks which key points it made.
+  Feedback, content and Bo are identical.
   Food values: approximate USDA FoodData Central figures for usual servings.
 */
 
@@ -84,6 +89,23 @@ export const LESSONS: Lesson[] = [
         ),
       },
       {
+        title: "Many foods play more than one role",
+        body: (
+          <>
+            <p>
+              Some foods sit in several buckets at once. Black beans are carbohydrate, protein <em>and</em> fiber. Milk brings carbohydrate and protein. Salmon brings
+              protein and fat. Peanut butter is shelved with protein foods, but most of its energy is fat.
+            </p>
+            <Note>The question isn&rsquo;t &ldquo;is this a protein?&rdquo; but &ldquo;which roles does it play, and how much?&rdquo;</Note>
+          </>
+        ),
+        visual: (
+          <div data-coach="roles" className="w-full">
+            <MultiRoleList />
+          </div>
+        ),
+      },
+      {
         title: "Same grams, different energy",
         top: true,
         gate: "Open all four to continue",
@@ -103,6 +125,24 @@ export const LESSONS: Lesson[] = [
           <div data-coach="macros" className="grid w-full gap-5">
             <MacroExplorer onDone={done} />
             <Pair label="Energy per portion" a={{ img: "/food/olive-oil.webp", t: "Olive oil, 1 tbsp", v: "120 kcal" }} b={{ img: "/food/spinach.webp", t: "Spinach, 2 cups", v: "14 kcal" }} />
+          </div>
+        ),
+      },
+      {
+        title: "Read the energy off a label",
+        top: true,
+        gate: "Get all three rows right",
+        body: (
+          <>
+            <p>Labels list grams of each macronutrient. Multiply by its kcal per gram and add them up — that&rsquo;s the energy.</p>
+            <Note>
+              Watch which number dominates. A few grams of fat can be most of the energy, because each gram brings more than twice as much as carbohydrate or protein.
+            </Note>
+          </>
+        ),
+        visual: (done) => (
+          <div data-coach="label" className="w-full">
+            <LabelPractice onDone={done} />
           </div>
         ),
       },
@@ -143,13 +183,12 @@ export const LESSONS: Lesson[] = [
         ),
       },
     ],
-    tryTitle: "Sort it, count it, build a breakfast",
+    tryTitle: "Sort the pantry, then build an exam breakfast",
     Try: ({ condition, onDone }) => (
       <Chain
         onDone={onDone}
         steps={[
           (d) => <PackTask condition={condition} onDone={d} />,
-          (d) => <EnergyLabelTask condition={condition} onDone={d} />,
           (d) => <ExamBreakfastTask condition={condition} onDone={d} />,
         ]}
       />
@@ -184,6 +223,21 @@ export const LESSONS: Lesson[] = [
         ),
       },
       {
+        title: "Needs change from day to day",
+        wide: true,
+        gate: "Build Maya's Tuesday correctly",
+        body: (
+          <p>
+            The three parts don&rsquo;t all change. Basal metabolism stays about the same every day; what changes most is <strong>purposeful exercise</strong>. Try it.
+          </p>
+        ),
+        visual: (done) => (
+          <div data-coach="maya" className="w-full">
+            <MayaPractice onDone={done} />
+          </div>
+        ),
+      },
+      {
         title: "Keep it, or use it and lose it?",
         top: true,
         gate: "Sort all eight cards, then check",
@@ -203,6 +257,21 @@ export const LESSONS: Lesson[] = [
         ),
       },
       {
+        title: "Once a week isn't enough",
+        wide: true,
+        gate: "Cover Sam's whole week",
+        body: (
+          <p>
+            Vitamin C is water-soluble: your body uses what it needs and flushes most of the rest within a day or so. Plan Sam&rsquo;s week, then watch the level.
+          </p>
+        ),
+        visual: (done) => (
+          <div data-coach="vitc" className="w-full">
+            <VitCPractice onDone={done} />
+          </div>
+        ),
+      },
+      {
         title: "So what does that mean for your plate?",
         body: (
           <>
@@ -217,16 +286,9 @@ export const LESSONS: Lesson[] = [
         ),
       },
     ],
-    tryTitle: "Spend it, store it, spread it",
+    tryTitle: "Spread Alex's protein",
     Try: ({ condition, onDone }) => (
-      <Chain
-        onDone={onDone}
-        steps={[
-          (d) => <MayaDaysTask condition={condition} onDone={d} />,
-          (d) => <VitCWeekTask condition={condition} onDone={d} />,
-          (d) => <AlexProteinTask condition={condition} onDone={d} />,
-        ]}
-      />
+      <Chain onDone={onDone} steps={[(d) => <AlexProteinTask condition={condition} onDone={d} />]} />
     ),
   },
 
@@ -306,16 +368,21 @@ export const LESSONS: Lesson[] = [
           </div>
         ),
       },
+      {
+        title: "Your turn: find the partner",
+        wide: true,
+        gate: "Pair all three plates",
+        body: <p>Each plate has a nutrient your body won&rsquo;t make the most of on its own. Give it the partner that helps.</p>,
+        visual: (done) => (
+          <div data-coach="pairs-practice" className="w-full">
+            <PartnersPractice onDone={done} />
+          </div>
+        ),
+      },
     ],
-    tryTitle: "Find the partner, fix Maya's lunch",
+    tryTitle: "Fix Maya's lunch",
     Try: ({ condition, onDone }) => (
-      <Chain
-        onDone={onDone}
-        steps={[
-          (d) => <PartnersTask condition={condition} onDone={d} />,
-          (d) => <MayaIronTask condition={condition} onDone={d} />,
-        ]}
-      />
+      <Chain onDone={onDone} steps={[(d) => <MayaIronTask condition={condition} onDone={d} />]} />
     ),
   },
 
@@ -343,6 +410,20 @@ export const LESSONS: Lesson[] = [
         visual: (done) => (
           <div data-coach="calories" className="w-full">
             <CalorieCompare onDone={done} />
+          </div>
+        ),
+      },
+      {
+        title: "Same shelf, very different food",
+        body: (
+          <>
+            <p>Foods that sit side by side in the store can be very different inside. For each pair, guess which has more, then check the number.</p>
+            <Note>The name and the shelf don&rsquo;t tell you everything; one portion&rsquo;s numbers do.</Note>
+          </>
+        ),
+        visual: (
+          <div data-coach="pairs" className="w-full">
+            <SameBucketPairs />
           </div>
         ),
       },
@@ -380,6 +461,17 @@ export const LESSONS: Lesson[] = [
         ),
       },
       {
+        title: "Size three servings",
+        wide: true,
+        gate: "Size all three right",
+        body: <p>Now use the hand guide. Count the hand units, then turn them into an amount.</p>,
+        visual: (done) => (
+          <div data-coach="portions" className="w-full">
+            <PortionsPractice onDone={done} />
+          </div>
+        ),
+      },
+      {
         title: "Two plates that look the same",
         body: (
           <>
@@ -394,15 +486,9 @@ export const LESSONS: Lesson[] = [
         ),
       },
     ],
-    tryTitle: "Size it, then lighten Riley's lunch",
+    tryTitle: "Lighten Riley's lunch",
     Try: ({ condition, onDone }) => (
-      <Chain
-        onDone={onDone}
-        steps={[
-          (d) => <PortionTask condition={condition} onDone={d} />,
-          (d) => <RileyTask condition={condition} onDone={d} />,
-        ]}
-      />
+      <Chain onDone={onDone} steps={[(d) => <RileyTask condition={condition} onDone={d} />]} />
     ),
   },
 
@@ -415,24 +501,66 @@ export const LESSONS: Lesson[] = [
     minutes: 7,
     slides: [
       {
-        title: "Same food, different day",
-        top: true,
-        gate: "Compare both days",
+        title: "Timing: what's coming next?",
+        wide: true,
+        gate: "Clear the warnings, or make six changes",
         body: (
           <>
             <Note>
               Big idea 5: <em>what helps depends on your day</em> — when you last ate, and what&rsquo;s coming next.
             </Note>
             <p>
-              Many people do well eating about every 4 hours. Long gaps leave you low in class and very hungry later, which makes a huge late meal more likely. Compare two
-              versions of Jamie&rsquo;s Tuesday.
+              Many people do well eating about every 4 hours. Jamie has class 9–12 and 1–4, soccer 5–7, and bed at 11 — and right now skips breakfast and eats a huge late
+              dinner. Drag, add and resize meals and watch the energy line.
             </p>
             <Sources items={[SRC.timing, SRC.breakfast]} />
           </>
         ),
         visual: (done) => (
-          <div data-coach="days" className="w-full">
-            <GapDays onDone={done} />
+          <div data-coach="sim" className="w-full">
+            <DaySimulator onDone={done} />
+          </div>
+        ),
+      },
+      {
+        title: "Water: how much, when, and how to tell",
+        top: true,
+        gate: "Try the color check and open three foods",
+        body: (
+          <>
+            <p>
+              Water needs differ a lot from person to person and day to day — heat, sweat and activity all raise them. A general reference for adults is about{" "}
+              <strong>2.7 liters a day for women and 3.7 for men</strong>, counting the water in food and all drinks.
+            </p>
+            <Term word="On a practice day">
+              Drink some water in the couple of hours before, sip during, and drink after to replace what you sweated. Spread it through the day instead of chugging it at
+              night.
+            </Term>
+            <Sources items={[SRC2.water, SRC2.waterNASEM]} />
+          </>
+        ),
+        visual: (done) => (
+          <div data-coach="water" className="w-full">
+            <WaterLesson onDone={done} />
+          </div>
+        ),
+      },
+      {
+        title: "Supplements: food first",
+        top: true,
+        gate: "Flip at least four cards",
+        body: (
+          <>
+            <p>
+              Supplements can fill a <em>specific</em> gap — but they don&rsquo;t replace meals, vegetables or sleep. Most students who eat a varied diet don&rsquo;t need any.
+            </p>
+            <Note tone="warn">This module doesn&rsquo;t recommend any supplement or dose. If you think you need one, ask a doctor or a Registered Dietitian.</Note>
+            <Sources items={[SRC2.vitamins, SRC2.exercise, SRC2.vitd]} />
+          </>
+        ),
+        visual: (done) => (
+          <div data-coach="supps" className="w-full">
+            <SupplementsLesson onDone={done} />
           </div>
         ),
       },
@@ -454,12 +582,12 @@ export const LESSONS: Lesson[] = [
         ),
       },
     ],
-    tryTitle: "Plan Jamie's day, then help Lee",
+    tryTitle: "Plan Jamie's whole day, then help Lee",
     Try: ({ condition, onDone }) => (
       <Chain
         onDone={onDone}
         steps={[
-          (d) => <JamieDayTask condition={condition} onDone={d} />,
+          (d) => <PlanDayTask condition={condition} onDone={d} />,
           (d) => <LeeTask condition={condition} onDone={d} />,
         ]}
       />

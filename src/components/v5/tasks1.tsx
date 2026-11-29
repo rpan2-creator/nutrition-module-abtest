@@ -51,7 +51,7 @@ export function PackTask({ condition, onDone }: P) {
 
 /* ═══════════════ T2 · Read a label: work out the energy ═══════════════ */
 
-const LABEL_ROWS = [
+export const LABEL_ROWS = [
   { id: "carb", label: "Total carbohydrate", g: 20, need: 4, color: "var(--carb)" },
   { id: "protein", label: "Protein", g: 10, need: 4, color: "var(--protein)" },
   { id: "fat", label: "Total fat", g: 17, need: 9, color: "var(--fat)" },
@@ -95,7 +95,7 @@ export function EnergyLabelTask({ condition, onDone }: P) {
   );
 }
 
-function EnergyLabel({ api }: { api: TaskApi<Record<string, number>> }) {
+export function EnergyLabel({ api }: { api: TaskApi<Record<string, number>> }) {
   const [tags, setTags] = useState<Record<string, number>>({});
   const d = useDrag(api.locked);
   const set = (row: string, v: number) => {
@@ -145,7 +145,7 @@ function EnergyLabel({ api }: { api: TaskApi<Record<string, number>> }) {
         })}
         <div className="mt-3 flex items-baseline justify-between">
           <span className="text-[15px] font-bold">Energy</span>
-          <motion.span key={total} initial={{ scale: 1.3, color: "#d50000" }} animate={{ scale: 1, color: "#110000" }} className="font-display text-[34px] font-black tabular-nums">
+          <motion.span key={total} initial={{ scale: 1.3, color: "#c8402a" }} animate={{ scale: 1, color: "#24160f" }} className="font-display text-[34px] font-black tabular-nums">
             {total} kcal
           </motion.span>
         </div>
@@ -280,14 +280,14 @@ function BreakfastBuilder({ api }: { api: TaskApi<string[]> }) {
           </div>
         </div>
         {/* Jamie's morning — played after the answer is locked */}
-        <div className="rounded-[24px] bg-night p-4 text-[#fdfbee]">
-          <div className="flex items-center justify-between text-[12.5px] text-[#fdfbee]/60">
+        <div className="rounded-[24px] bg-night p-4 text-[#f8f1e4]">
+          <div className="flex items-center justify-between text-[12.5px] text-[#f8f1e4]/60">
             <span>Jamie&rsquo;s energy, 8 am → noon</span>
             <span>exam 9–12</span>
           </div>
           <svg viewBox="0 0 300 125" className="mt-2 w-full">
             <rect x={75} y={0} width={225} height={122} fill="rgba(253,251,238,.06)" />
-            <line x1="0" x2="300" y1={120 - 0.32 * 105} y2={120 - 0.32 * 105} stroke="#f0c9b8" strokeDasharray="4 5" strokeWidth="1" />
+            <line x1="0" x2="300" y1={120 - 0.32 * 105} y2={120 - 0.32 * 105} stroke="#e9c9a8" strokeDasharray="4 5" strokeWidth="1" />
             {api.revealed ? (
               <motion.path d={path} fill="none" stroke={ok ? "#9fd39a" : "#ff8a7a"} strokeWidth="3.2" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2.2, ease: "easeInOut" }} />
             ) : (
@@ -363,7 +363,7 @@ export function MayaDaysTask({ condition, onDone }: P) {
   );
 }
 
-function MayaBlocks({ api }: { api: TaskApi<Record<string, number>> }) {
+export function MayaBlocks({ api }: { api: TaskApi<Record<string, number>> }) {
   const [t, setT] = useState<Record<string, number>>({ basal: 6, daily: 2, exercise: 1 });
   const [touched, setTouched] = useState(false);
   const change = (id: string, d: number) => {
@@ -580,7 +580,7 @@ export function VitCWeekTask({ condition, onDone }: P) {
   );
 }
 
-function vitLevels(a: Record<string, string>) {
+export function vitLevels(a: Record<string, string>) {
   let v = 0.15;
   return DAYS.map((d) => {
     const s = a[d];
@@ -589,7 +589,7 @@ function vitLevels(a: Record<string, string>) {
   });
 }
 
-function VitWeek({ api }: { api: TaskApi<Record<string, string>> }) {
+export function VitWeek({ api }: { api: TaskApi<Record<string, string>> }) {
   const [plan, setPlan] = useState<Record<string, string>>({ Sun: "pill" });
   const d = useDrag(api.locked);
   useEffect(() => {

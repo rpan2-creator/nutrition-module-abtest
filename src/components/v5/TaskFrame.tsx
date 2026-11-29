@@ -80,6 +80,9 @@ export function TaskFrame<T>({
   const [text, setText] = useState("");
   const [had, setHad] = useState<Record<string, boolean>>({});
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [attempt, setAttempt] = useState(1);
+  const [wrote, setWrote] = useState(false);
+  const [gaveUp, setGaveUp] = useState(false);
   const shownAt = useRef(performance.now());
   const stageAt = useRef(performance.now());
   const writeRef = useRef<HTMLTextAreaElement>(null);
@@ -106,9 +109,9 @@ export function TaskFrame<T>({
 
   function lock() {
     const now = performance.now();
-    track({ phase: "learn", screen: id, event_type: "click", item_id: id, kc, response: answer, duration_ms: now - shownAt.current, meta: { step: "task", action: "answer_locked", version: condition, edits: edits.current } });
+    track({ phase: "learn", screen: id, event_type: "click", item_id: id, kc, response: answer, attempt, duration_ms: now - shownAt.current, meta: { step: "task", action: "answer_locked", version: condition, edits: edits.current } });
     stageAt.current = now;
-    if (writes) {
+    if (writes && !wrote) {
       setPhase("explain");
       setTimeout(() => {
         writeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -119,19 +122,36 @@ export function TaskFrame<T>({
 
   function submitExplanation() {
     track({ phase: "learn", screen: id, event_type: "answer", item_id: `${id}-explain`, kc, response: text.trim(), correct: null, duration_ms: performance.now() - stageAt.current, meta: { step: "explain", version: "B", chars: text.trim().length } });
+    setWrote(true);
     reveal();
   }
 
   function reveal() {
     const v = grade(answer as T);
     setVerdict(v);
-    track({ phase: "learn", screen: id, event_type: "answer", item_id: id, kc, response: answer, correct: v.correct, duration_ms: performance.now() - shownAt.current, meta: { step: "task", version: condition, final: true } });
+    track({ phase: "learn", screen: id, event_type: "answer", item_id: id, kc, response: answer, correct: v.correct, attempt, duration_ms: performance.now() - shownAt.current, meta: { step: "task", version: condition, final: true } });
     stageAt.current = performance.now();
     setPhase("reveal");
     setTimeout(() => {
       fbRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      coachSay({ text: v.correct ? "Yes! Here's why that works." : "Not quite — here's what's going on.", mood: v.correct ? "happy" : "encourage", target: `[data-coach="why-${id}"]` });
+      coachSay(
+        v.correct
+          ? { text: attempt > 1 ? "There it is! Here's why that works." : "Yes! Here's why that works.", mood: "happy", target: `[data-coach="why-${id}"]` }
+          : { text: attempt >= 2 ? "Close. Read the red lines — they point at what to change." : "Not yet. Look at what went wrong, then try again.", mood: "encourage", target: `[data-coach="fb-${id}"]` },
+      );
     }, 600);
+  }
+
+  function retry() {
+    track({ phase: "learn", screen: id, event_type: "click", item_id: `${id}-retry`, kc, attempt, meta: { step: "retry", version: condition } });
+    setAttempt((a) => a + 1);
+    setPhase("answer");
+    setTimeout(() => document.querySelector(`[data-coach="task-${id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+  }
+
+  function giveUp() {
+    track({ phase: "learn", screen: id, event_type: "click", item_id: `${id}-show-answer`, kc, attempt, meta: { step: "show_answer", version: condition } });
+    setGaveUp(true);
   }
 
   function finish() {
@@ -143,7 +163,8 @@ export function TaskFrame<T>({
       kc,
       response: writes ? had : undefined,
       duration_ms: performance.now() - stageAt.current,
-      meta: writes ? { step: "self_check", version: "B", points: points.length, ticked: points.filter((p) => had[p.id]).length } : { step: "read_feedback", version: "A" },
+      attempt,
+      meta: writes ? { step: "self_check", version: "B", points: points.length, ticked: points.filter((p) => had[p.id]).length, gave_up: gaveUp } : { step: "read_feedback", version: "A", gave_up: gaveUp },
     });
     setPhase("done");
     onDone();
@@ -182,6 +203,7 @@ export function TaskFrame<T>({
 
         {phase === "answer" && (
           <div className="mt-6 flex flex-wrap items-center gap-3">
+            {attempt > 1 && <span className="rounded-full bg-wrong-tint px-3 py-1.5 text-[13px] font-semibold text-red-2">Try {attempt}: change your answer</span>}
             <button onClick={lock} disabled={!ready} className="btn-primary">
               {lockLabel ?? "Lock in my answer"}
             </button>
@@ -235,7 +257,8 @@ export function TaskFrame<T>({
               >
                 {verdict.correct ? "✓" : "!"}
               </motion.span>
-              <p className="text-[16.5px] font-semibold">{verdict.headline ?? (verdict.correct ? "That works." : "Not quite yet.")}</p>
+              <p className="flex-1 text-[16.5px] font-semibold">{verdict.headline ?? (verdict.correct ? "That works." : "Not quite yet.")}</p>
+              {attempt > 1 && <span className="rounded-full bg-tray px-2.5 py-1 text-[12px] font-semibold text-muted">Try {attempt}</span>}
             </div>
             {verdict.lines.length > 0 && (
               <ul className="mt-3 grid gap-1.5">
@@ -254,6 +277,22 @@ export function TaskFrame<T>({
               </ul>
             )}
 
+            {!verdict.correct && !gaveUp && phase === "reveal" && (
+              <motion.div data-coach={`fb-${id}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="mt-5 flex flex-wrap items-center gap-3 rounded-[22px] border-2 border-dashed border-red/30 p-4">
+                <p className="min-w-[200px] flex-1 text-[15px] leading-snug">
+                  <strong>Try again.</strong> Change what the red lines point to, then lock it in again{attempt >= 2 ? " — you're close" : ""}.
+                </p>
+                <button onClick={retry} className="btn-primary">
+                  Try again
+                </button>
+                {attempt >= 3 && (
+                  <button onClick={giveUp} className="rounded-full border border-line px-4 py-2.5 text-[14px] font-semibold text-muted hover:border-ink hover:text-ink">
+                    Show me why
+                  </button>
+                )}
+              </motion.div>
+            )}
+            {(verdict.correct || gaveUp) && (
             <div data-coach={`why-${id}`} className="mt-4 rounded-[22px] bg-cream-2 p-5 sm:p-6">
               <p className="text-[15px] font-semibold text-red-2">Why it works</p>
               <div className="mt-2 text-[16.5px] leading-relaxed">{why}</div>
@@ -287,7 +326,8 @@ export function TaskFrame<T>({
                 )}
               </ul>
             </div>
-            {phase !== "done" && (
+            )}
+            {phase !== "done" && (verdict.correct || gaveUp) && (
               <button onClick={finish} className="btn-primary mt-5">
                 {writes ? "Done comparing" : "Continue"}
               </button>
@@ -316,4 +356,102 @@ function CharMeter({ n, min }: { n: number; min: number }) {
 /** A small food picture used across tasks. */
 export function Pic({ src, className = "h-14 w-14", alt = "" }: { src: string; className?: string; alt?: string }) {
   return <img src={src} alt={alt} draggable={false} className={`illus pointer-events-none select-none object-contain ${className}`} />;
+}
+
+/**
+ * Practice inside the Learn slides (identical for A and B, no writing):
+ * try it → check → feedback; if it isn't right yet, fix it and check again.
+ * Calls onDone the first time it's right (opens the slide's Next).
+ */
+export function PracticeFrame<T>({
+  id,
+  kc,
+  prompt,
+  children,
+  grade,
+  why,
+  onDone,
+  checkLabel = "Check",
+}: {
+  id: string;
+  kc: KC;
+  prompt?: string;
+  children: (api: TaskApi<T>) => React.ReactNode;
+  grade: (a: T) => Verdict;
+  why?: React.ReactNode;
+  onDone?: () => void;
+  checkLabel?: string;
+}) {
+  const [answer, setAnswer] = useState<T | null>(null);
+  const [ready, setReady] = useState(false);
+  const [phase, setPhase] = useState<Phase>("answer");
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [attempt, setAttempt] = useState(1);
+  const told = useRef(false);
+  const api: TaskApi<T> = {
+    phase,
+    answer,
+    revealed: phase !== "answer",
+    locked: phase !== "answer",
+    set: (a, r) => {
+      if (phase !== "answer") return;
+      setAnswer(a);
+      setReady(r);
+    },
+  };
+  function check() {
+    const v = grade(answer as T);
+    setVerdict(v);
+    setPhase(v.correct ? "done" : "reveal");
+    track({ phase: "learn", screen: id, event_type: "answer", item_id: id, kc, response: answer, correct: v.correct, attempt, meta: { step: "practice", final: true } });
+    if (v.correct && !told.current) {
+      told.current = true;
+      onDone?.();
+      coachSay({ text: attempt > 1 ? "Got it that time!" : "Nice — that's it.", mood: "happy" });
+    } else if (!v.correct) coachSay({ text: "Not yet. Fix what's marked and check again.", mood: "encourage" });
+  }
+  return (
+    <div className="w-full">
+      {prompt && <p className="mb-3 text-[15.5px] font-semibold leading-snug">{prompt}</p>}
+      {children(api)}
+      {phase === "answer" && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button onClick={check} disabled={!ready} className="btn-primary !px-5 !py-2.5 !text-[14.5px]">
+            {checkLabel}
+          </button>
+          {attempt > 1 && <span className="text-[13px] font-semibold text-red-2">Try {attempt}</span>}
+        </div>
+      )}
+      <AnimatePresence>
+        {phase !== "answer" && verdict && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`mt-4 rounded-[20px] p-4 ${verdict.correct ? "bg-ok-tint" : "bg-wrong-tint"}`}>
+            <p className="flex items-center gap-2 text-[15.5px] font-semibold">
+              <span className={`grid h-7 w-7 place-items-center rounded-full text-white ${verdict.correct ? "bg-ok" : "bg-wrong"}`}>{verdict.correct ? "✓" : "!"}</span>
+              {verdict.headline ?? (verdict.correct ? "That's it." : "Not yet.")}
+            </p>
+            <ul className="mt-2 grid gap-1">
+              {verdict.lines.map((l, i) => (
+                <li key={i} className="flex items-start gap-2 text-[14px] leading-snug">
+                  <span className={`mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full ${l.tone === "ok" ? "bg-ok" : l.tone === "wrong" ? "bg-wrong" : "bg-ink/40"}`} />
+                  {l.text}
+                </li>
+              ))}
+            </ul>
+            {verdict.correct && why && <div className="mt-3 rounded-xl bg-tray/80 p-3 text-[14.5px] leading-relaxed">{why}</div>}
+            {!verdict.correct && (
+              <button
+                onClick={() => {
+                  setAttempt((a) => a + 1);
+                  setPhase("answer");
+                }}
+                className="btn-primary mt-3 !px-5 !py-2.5 !text-[14.5px]"
+              >
+                Fix it and check again
+              </button>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
 }

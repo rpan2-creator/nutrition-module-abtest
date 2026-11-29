@@ -34,6 +34,8 @@ export const SRC2 = {
   exercise: { t: "Dietary Supplements for Exercise and Athletic Performance", who: "NIH Office of Dietary Supplements", href: "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance/" },
   dv: { t: "How to Understand and Use the Nutrition Facts Label (%DV: 5% low, 20% high)", who: "U.S. Food and Drug Administration", href: "https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label" },
   satfat: { t: "Dietary Fats", who: "MedlinePlus", href: "https://medlineplus.gov/dietaryfats.html" },
+  water: { t: "Water: How much should you drink every day?", who: "Mayo Clinic", href: "https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256" },
+  waterNASEM: { t: "We all need water for a healthy life – but how much?", who: "American Heart Association", href: "https://www.heart.org/en/news/2018/07/11/we-all-need-water-for-a-healthy-life-but-how-much" },
 };
 
 /* ═══════════════════ 4.1 Same calories, different food ═══════════════════ */
@@ -787,7 +789,7 @@ export function NutrientGuide({ unlockedPart, onClose }: { unlockedPart: number;
         className="relative flex h-full w-full max-w-[520px] flex-col overflow-hidden bg-porcelain shadow-2xl"
       >
         {/* header: a little still life */}
-        <div className="relative overflow-hidden bg-night px-6 pb-5 pt-6 text-[#fdfbee]">
+        <div className="relative overflow-hidden bg-night px-6 pb-5 pt-6 text-[#f8f1e4]">
           <div className="pointer-events-none absolute -right-6 -top-4 flex -space-x-6 opacity-90" aria-hidden>
             {FD("orange", "salmon", "broccoli").map((f, i) => (
               <motion.img key={f} src={f} alt="" className="illus h-24 w-24 object-contain" initial={{ y: -40, opacity: 0, rotate: -20 }} animate={{ y: 0, opacity: 1, rotate: i * 8 - 8 }} transition={{ delay: 0.15 + i * 0.1, type: "spring", stiffness: 200, damping: 14 }} />
@@ -796,7 +798,7 @@ export function NutrientGuide({ unlockedPart, onClose }: { unlockedPart: number;
           <div className="relative flex items-start justify-between gap-2">
             <div>
               <p className="font-display text-[32px] font-extrabold leading-none">Nutrient guide</p>
-              <p className="mt-2 text-[13px] text-[#fdfbee]/70">Optional. {unlocked} of {NUTRIENTS.length} unlocked — more open as you go.</p>
+              <p className="mt-2 text-[13px] text-[#f8f1e4]/70">Optional. {unlocked} of {NUTRIENTS.length} unlocked — more open as you go.</p>
             </div>
           </div>
           <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-white/15">
@@ -804,7 +806,7 @@ export function NutrientGuide({ unlockedPart, onClose }: { unlockedPart: number;
           </div>
           <div className="relative mt-4 flex gap-2">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search, e.g. iron" className="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[14px] text-white placeholder:text-white/50 outline-none focus:border-white/60" />
-            <button onClick={onClose} className="shrink-0 rounded-full bg-[#fdfbee] px-4 py-2 text-[13px] font-semibold text-ink">
+            <button onClick={onClose} className="shrink-0 rounded-full bg-[#f8f1e4] px-4 py-2 text-[13px] font-semibold text-ink">
               Close
             </button>
           </div>

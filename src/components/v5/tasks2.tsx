@@ -10,7 +10,7 @@ type P = { condition: Condition; onDone: () => void };
 
 /* ═══════════════ T7 · Find the partner ═══════════════ */
 
-const PLATES = [
+export const PLATES = [
   { id: "soup", title: "Lentil soup", sub: "plant iron", imgs: [F("lentil-soup")], need: "pepper", line: "Lentils bring plant iron; vitamin C from bell pepper helps your body absorb it." },
   { id: "salad", title: "Carrot + spinach salad, no dressing", sub: "vitamin A", imgs: [F("carrot"), F("spinach")], need: "oil", line: "Vitamin A is fat-soluble: a little olive oil helps you absorb it." },
   { id: "cereal", title: "Cereal for a dairy-free breakfast", sub: "needs calcium", imgs: [F("cereal")], need: "soy", line: "Fortified soy milk brings calcium (and usually vitamin D, which helps absorb it)." },
@@ -58,7 +58,7 @@ export function PartnersTask({ condition, onDone }: P) {
   );
 }
 
-function PartnerBoard({ api }: { api: TaskApi<Record<string, string>> }) {
+export function PartnerBoard({ api }: { api: TaskApi<Record<string, string>> }) {
   const [a, setA] = useState<Record<string, string>>({});
   const d = useDrag(api.locked);
   const put = (plate: string, id: string) => {
@@ -237,7 +237,7 @@ function MayaLunch({ api }: { api: TaskApi<MayaPlan> }) {
 
 /* ═══════════════ T9 · Size it with your hand (from v2 Part 3) ═══════════════ */
 
-const PORTIONS = [
+export const PORTIONS = [
   { id: "rice", food: F("rice"), hand: F("hand-fist"), n: 2, unit: "fists", each: "1 fist ≈ 1 cup", options: ["½ cup", "1 cup", "2 cups", "4 cups"], correct: "2 cups" },
   { id: "salmon", food: F("salmon"), hand: F("hand-palm"), n: 2, unit: "palms", each: "1 palm ≈ 3 oz", options: ["2 oz", "3 oz", "6 oz", "12 oz"], correct: "6 oz" },
   { id: "pb", food: F("peanut-butter"), hand: F("hand-thumb"), n: 2, unit: "thumbs", each: "1 thumb ≈ 1 tbsp", options: ["1 tsp", "2 tbsp", "4 tbsp", "1 cup"], correct: "2 tbsp" },
@@ -274,7 +274,7 @@ export function PortionTask({ condition, onDone }: P) {
   );
 }
 
-function Portions({ api }: { api: TaskApi<Record<string, string>> }) {
+export function Portions({ api }: { api: TaskApi<Record<string, string>> }) {
   const [a, setA] = useState<Record<string, string>>({});
   const [guide, setGuide] = useState(false);
   return (

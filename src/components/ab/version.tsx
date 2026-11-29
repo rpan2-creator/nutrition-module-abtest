@@ -9,17 +9,17 @@ export const VERSIONS: Record<Condition, { name: string; tag: string; short: str
     name: "Version A",
     tag: "Answer, then read why",
     short: "At every task, you lock in your answer and then read why it works.",
-    long: "Same lessons, practice and feedback. At every one of the 12 tasks you lock in your answer, then read the feedback and the “Why it works” explanation.",
-    bg: "#110000",
-    fg: "#fdfbee",
+    long: "Same lessons, practice and feedback. At each of the 7 tasks you lock in your answer and see feedback; if it isn't right yet, you fix it and try again, then read “Why it works”.",
+    bg: "#24160f",
+    fg: "#f8f1e4",
   },
   B: {
     name: "Version B",
     tag: "Explain first, then compare",
     short: "At every task, you write why you chose your answer before seeing any feedback.",
-    long: "Same lessons, practice and feedback. At every one of the 12 tasks you lock in your answer, write one sentence on why before any feedback appears, then see the same feedback as Version A and tick which key points your sentence made.",
-    bg: "#d50000",
-    fg: "#fdfbee",
+    long: "Same lessons, practice and feedback. At each of the 7 tasks you lock in your answer and write one sentence on why before any feedback appears. Then you see the same feedback as Version A, fix the answer if it isn't right yet, and tick which key points your sentence made.",
+    bg: "#c8402a",
+    fg: "#f8f1e4",
   },
 };
 

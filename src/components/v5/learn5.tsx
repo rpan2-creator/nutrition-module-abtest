@@ -60,7 +60,7 @@ export function BodyJourney({ onDone }: { onDone?: () => void }) {
           <motion.polyline
             points={PATH.map(([x, y]) => `${x},${y}`).join(" ")}
             fill="none"
-            stroke="#d50000"
+            stroke="#c8402a"
             strokeWidth="1.2"
             strokeDasharray="1.5 2"
             vectorEffect="non-scaling-stroke"

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bowl } from "@/components/Coach";
+import { Bowl } from "@/components/BoArt";
 
 import { motion } from "framer-motion";
 

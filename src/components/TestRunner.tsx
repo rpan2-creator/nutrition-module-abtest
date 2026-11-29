@@ -1,5 +1,7 @@
 "use client";
 
+import { IDEA_SCENES } from "@/components/home/BigIdeas";
+import { motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FlowHeader, Button, useFlowGuard } from "@/components/Shell";
@@ -40,6 +42,8 @@ function progressKey(which: "pre" | "post") {
  * question can't be used to rethink answers several questions back. The final
  * answer is scored; the first answer and whether it changed are kept too.
  */
+const KC_IDEA: Record<string, number> = { digestion_speed: 0, multi_roles: 0, causal_justification: 0, storage: 1, protein_spread: 1, energy_use: 1, absorption: 2, micronutrient_source: 2, calorie_density: 3, portion_estimation: 3, needs_timing: 4, hydration: 4 };
+
 export default function TestRunner({ which }: { which: "pre" | "post" }) {
   const router = useRouter();
   const session = useFlowGuard(which);
@@ -184,14 +188,27 @@ export default function TestRunner({ which }: { which: "pre" | "post" }) {
   return (
     <>
       <FlowHeader phase={which} right={`Question ${index + 1} of ${total}`} />
-      <main className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
+      <main className="mx-auto max-w-3xl px-5 py-10 sm:py-14">
         <div className="h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
           <div className="h-full rounded-full bg-red transition-[width] duration-300" style={{ width: `${((index + 1) / total) * 100}%` }} />
         </div>
         <p className="mt-6 text-[14px] text-muted">
           {which === "pre" ? "Pre-check" : "Post-check"} · Answer each question, or pick &ldquo;I&rsquo;m not sure&rdquo;. No feedback until the end.
         </p>
-        <h1 className="mt-3 text-[clamp(22px,3vw,28px)] font-semibold leading-snug">{item.prompt}</h1>
+        {(() => {
+          const sc = IDEA_SCENES[KC_IDEA[item.kc] ?? 0];
+          return (
+            <motion.div key={item.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative mt-4 overflow-hidden rounded-[26px] px-5 py-5 sm:px-6" style={{ background: sc.bg, color: sc.fg }}>
+              <p aria-hidden className="font-giant pointer-events-none absolute -bottom-3 -right-2 select-none text-[clamp(72px,14vw,130px)] opacity-[.13]">
+                {sc.word}
+              </p>
+              <p className="relative text-[12.5px] font-semibold" style={{ color: sc.accent }}>
+                Big idea {sc.n} · {sc.title}
+              </p>
+              <h1 className="font-display relative mt-1.5 text-[clamp(22px,3vw,29px)] font-bold leading-snug">{item.prompt}</h1>
+            </motion.div>
+          );
+        })()}
         {(item.images ?? (item.image ? [item.image] : [])).length > 0 && (
           <div className="mt-6 flex flex-wrap items-end gap-6">
             {(item.images ?? [item.image!]).map((src) => (

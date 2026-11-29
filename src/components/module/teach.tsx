@@ -19,33 +19,33 @@ export function FoodIcon({ id, className = "h-12 w-12" }: { id: string; classNam
     case "tea":
       return (
         <svg {...common}>
-          <path d="M14 26h30v12c0 9-7 16-15 16s-15-7-15-16z" fill="#fffdf4" stroke="#2a0606" strokeWidth="2.4" />
+          <path d="M14 26h30v12c0 9-7 16-15 16s-15-7-15-16z" fill="#fffdf4" stroke="#2e1b12" strokeWidth="2.4" />
           <path d="M17 30h24v8c0 7-5.5 12-12 12s-12-5-12-12z" fill="#8a4a1c" />
-          <path d="M44 30h4a6 6 0 010 12h-4" fill="none" stroke="#2a0606" strokeWidth="2.4" />
+          <path d="M44 30h4a6 6 0 010 12h-4" fill="none" stroke="#2e1b12" strokeWidth="2.4" />
           <path d="M24 12c-2 4 2 6 0 10M32 10c-2 4 2 6 0 10" stroke="#c9b48e" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-          <ellipse cx="29" cy="57" rx="17" ry="2.6" fill="#2a0606" opacity=".12" />
+          <ellipse cx="29" cy="57" rx="17" ry="2.6" fill="#2e1b12" opacity=".12" />
         </svg>
       );
     case "coffee":
       return (
         <svg {...common}>
-          <path d="M16 22h28l-3 30a4 4 0 01-4 3H23a4 4 0 01-4-3z" fill="#fffdf4" stroke="#2a0606" strokeWidth="2.4" />
-          <path d="M14 18h32v6H14z" fill="#d6c6a3" stroke="#2a0606" strokeWidth="2.4" strokeLinejoin="round" />
+          <path d="M16 22h28l-3 30a4 4 0 01-4 3H23a4 4 0 01-4-3z" fill="#fffdf4" stroke="#2e1b12" strokeWidth="2.4" />
+          <path d="M14 18h32v6H14z" fill="#d6c6a3" stroke="#2e1b12" strokeWidth="2.4" strokeLinejoin="round" />
           <path d="M20 34h20l-1 9H21z" fill="#8a4a1c" />
         </svg>
       );
     case "orange":
       return (
         <svg {...common}>
-          <circle cx="32" cy="34" r="20" fill="#f29a2e" stroke="#2a0606" strokeWidth="2.4" />
-          <path d="M32 14c2-6 8-8 12-6-3 5-8 6-12 6z" fill="#4f7a2b" stroke="#2a0606" strokeWidth="2" />
+          <circle cx="32" cy="34" r="20" fill="#f29a2e" stroke="#2e1b12" strokeWidth="2.4" />
+          <path d="M32 14c2-6 8-8 12-6-3 5-8 6-12 6z" fill="#4f7a2b" stroke="#2e1b12" strokeWidth="2" />
           <circle cx="25" cy="28" r="3" fill="#fff" opacity=".45" />
         </svg>
       );
     case "pepper":
       return (
         <svg {...common}>
-          <path d="M18 24c0-6 6-8 14-6 8-2 14 0 14 6 0 14-4 30-14 30S18 38 18 24z" fill="#e0402e" stroke="#2a0606" strokeWidth="2.4" />
+          <path d="M18 24c0-6 6-8 14-6 8-2 14 0 14 6 0 14-4 30-14 30S18 38 18 24z" fill="#e0402e" stroke="#2e1b12" strokeWidth="2.4" />
           <path d="M32 18c0-6 3-9 7-10" stroke="#4f7a2b" strokeWidth="4" strokeLinecap="round" fill="none" />
           <path d="M24 26c0 10 1 18 4 22" stroke="#fff" strokeWidth="2.5" opacity=".4" fill="none" strokeLinecap="round" />
         </svg>
@@ -53,7 +53,7 @@ export function FoodIcon({ id, className = "h-12 w-12" }: { id: string; classNam
     case "soymilk":
       return (
         <svg {...common}>
-          <path d="M20 16l6-8h12l6 8v38a3 3 0 01-3 3H23a3 3 0 01-3-3z" fill="#fffdf4" stroke="#2a0606" strokeWidth="2.4" strokeLinejoin="round" />
+          <path d="M20 16l6-8h12l6 8v38a3 3 0 01-3 3H23a3 3 0 01-3-3z" fill="#fffdf4" stroke="#2e1b12" strokeWidth="2.4" strokeLinejoin="round" />
           <rect x="20" y="28" width="24" height="14" fill="#4f7a2b" />
           <text x="32" y="38.5" textAnchor="middle" fontSize="8" fontWeight="700" fill="#fff" fontFamily="system-ui">+Ca</text>
         </svg>
@@ -61,16 +61,16 @@ export function FoodIcon({ id, className = "h-12 w-12" }: { id: string; classNam
     case "candy":
       return (
         <svg {...common}>
-          <rect x="8" y="22" width="48" height="20" rx="4" fill="#6b2f1a" stroke="#2a0606" strokeWidth="2.4" />
-          <path d="M8 26l-4-4M8 38l-4 4M56 26l4-4M56 38l4 4" stroke="#2a0606" strokeWidth="2.4" strokeLinecap="round" />
-          <rect x="16" y="27" width="32" height="10" rx="2" fill="#d50000" />
+          <rect x="8" y="22" width="48" height="20" rx="4" fill="#6b2f1a" stroke="#2e1b12" strokeWidth="2.4" />
+          <path d="M8 26l-4-4M8 38l-4 4M56 26l4-4M56 38l4 4" stroke="#2e1b12" strokeWidth="2.4" strokeLinecap="round" />
+          <rect x="16" y="27" width="32" height="10" rx="2" fill="#c8402a" />
           <text x="32" y="34.5" textAnchor="middle" fontSize="7" fontWeight="800" fill="#fff" fontFamily="system-ui">CHOCO</text>
         </svg>
       );
     case "chips":
       return (
         <svg {...common}>
-          <path d="M16 10h32l-3 6 3 6v28l-3 6 3 4H16l3-4-3-6V22l3-6z" fill="#f2c230" stroke="#2a0606" strokeWidth="2.4" strokeLinejoin="round" />
+          <path d="M16 10h32l-3 6 3 6v28l-3 6 3 4H16l3-4-3-6V22l3-6z" fill="#f2c230" stroke="#2e1b12" strokeWidth="2.4" strokeLinejoin="round" />
           <ellipse cx="32" cy="36" rx="9" ry="6" fill="#d98a1a" />
           <text x="32" y="22" textAnchor="middle" fontSize="7" fontWeight="800" fill="#6b2f1a" fontFamily="system-ui">CHIPS</text>
         </svg>
@@ -78,53 +78,53 @@ export function FoodIcon({ id, className = "h-12 w-12" }: { id: string; classNam
     case "butter":
       return (
         <svg {...common}>
-          <path d="M10 36l12-14h32L42 36z" fill="#fbe38a" stroke="#2a0606" strokeWidth="2.4" strokeLinejoin="round" />
-          <path d="M10 36h32v12H10zM42 36l12-14v12L42 48z" fill="#f6d35f" stroke="#2a0606" strokeWidth="2.4" strokeLinejoin="round" />
+          <path d="M10 36l12-14h32L42 36z" fill="#fbe38a" stroke="#2e1b12" strokeWidth="2.4" strokeLinejoin="round" />
+          <path d="M10 36h32v12H10zM42 36l12-14v12L42 48z" fill="#f6d35f" stroke="#2e1b12" strokeWidth="2.4" strokeLinejoin="round" />
         </svg>
       );
     case "bacon":
       return (
         <svg {...common}>
-          <path d="M8 22c8-6 14 6 24 0s16 6 24 0v10c-8 6-14-6-24 0S16 26 8 32z" fill="#c4473a" stroke="#2a0606" strokeWidth="2.4" strokeLinejoin="round" />
+          <path d="M8 22c8-6 14 6 24 0s16 6 24 0v10c-8 6-14-6-24 0S16 26 8 32z" fill="#c4473a" stroke="#2e1b12" strokeWidth="2.4" strokeLinejoin="round" />
           <path d="M10 27c8-5 13 5 22 0s14 5 22 0" stroke="#f3d0b8" strokeWidth="2.6" fill="none" />
-          <path d="M8 38c8-6 14 6 24 0s16 6 24 0v8c-8 6-14-6-24 0S16 40 8 46z" fill="#c4473a" stroke="#2a0606" strokeWidth="2.4" strokeLinejoin="round" />
+          <path d="M8 38c8-6 14 6 24 0s16 6 24 0v8c-8 6-14-6-24 0S16 40 8 46z" fill="#c4473a" stroke="#2e1b12" strokeWidth="2.4" strokeLinejoin="round" />
         </svg>
       );
     case "walnut":
       return (
         <svg {...common}>
-          <ellipse cx="32" cy="34" rx="18" ry="16" fill="#b9874f" stroke="#2a0606" strokeWidth="2.4" />
+          <ellipse cx="32" cy="34" rx="18" ry="16" fill="#b9874f" stroke="#2e1b12" strokeWidth="2.4" />
           <path d="M32 18v32M22 26c4 4 4 12 0 16M42 26c-4 4-4 12 0 16" stroke="#7a4f24" strokeWidth="2.2" fill="none" strokeLinecap="round" />
         </svg>
       );
     case "smoothie":
       return (
         <svg {...common}>
-          <path d="M18 18h28l-4 36a3 3 0 01-3 3H25a3 3 0 01-3-3z" fill="#f0a3c0" stroke="#2a0606" strokeWidth="2.4" strokeLinejoin="round" />
-          <path d="M36 18l6-12" stroke="#d50000" strokeWidth="3.2" strokeLinecap="round" />
-          <path d="M18 18h28" stroke="#2a0606" strokeWidth="2.4" />
+          <path d="M18 18h28l-4 36a3 3 0 01-3 3H25a3 3 0 01-3-3z" fill="#f0a3c0" stroke="#2e1b12" strokeWidth="2.4" strokeLinejoin="round" />
+          <path d="M36 18l6-12" stroke="#c8402a" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M18 18h28" stroke="#2e1b12" strokeWidth="2.4" />
         </svg>
       );
     case "bagel":
       return (
         <svg {...common}>
-          <ellipse cx="32" cy="36" rx="22" ry="16" fill="#d9a35b" stroke="#2a0606" strokeWidth="2.4" />
-          <ellipse cx="32" cy="34" rx="7" ry="4.5" fill="#fdfbee" stroke="#2a0606" strokeWidth="2" />
+          <ellipse cx="32" cy="36" rx="22" ry="16" fill="#d9a35b" stroke="#2e1b12" strokeWidth="2.4" />
+          <ellipse cx="32" cy="34" rx="7" ry="4.5" fill="#f8f1e4" stroke="#2e1b12" strokeWidth="2" />
           <path d="M18 30c4-6 24-6 28 0" stroke="#fff" strokeWidth="2" opacity=".4" fill="none" />
         </svg>
       );
     case "juice":
       return (
         <svg {...common}>
-          <path d="M20 14h24l-3 40a3 3 0 01-3 3H26a3 3 0 01-3-3z" fill="#fffdf4" stroke="#2a0606" strokeWidth="2.4" strokeLinejoin="round" />
+          <path d="M20 14h24l-3 40a3 3 0 01-3 3H26a3 3 0 01-3-3z" fill="#fffdf4" stroke="#2e1b12" strokeWidth="2.4" strokeLinejoin="round" />
           <path d="M22 24h20l-2.4 29a2 2 0 01-2 2H26.4a2 2 0 01-2-2z" fill="#f29a2e" />
         </svg>
       );
     case "lentils":
       return (
         <svg {...common}>
-          <path d="M8 30h48c0 14-10 22-24 22S8 44 8 30z" fill="#fffdf4" stroke="#2a0606" strokeWidth="2.4" />
-          <ellipse cx="32" cy="30" rx="24" ry="6" fill="#b5652a" stroke="#2a0606" strokeWidth="2.4" />
+          <path d="M8 30h48c0 14-10 22-24 22S8 44 8 30z" fill="#fffdf4" stroke="#2e1b12" strokeWidth="2.4" />
+          <ellipse cx="32" cy="30" rx="24" ry="6" fill="#b5652a" stroke="#2e1b12" strokeWidth="2.4" />
           {[18, 26, 34, 42, 22, 30, 38].map((x, i) => (
             <ellipse key={i} cx={x} cy={i < 4 ? 28 : 32} rx="2.4" ry="1.6" fill="#7a3d14" />
           ))}

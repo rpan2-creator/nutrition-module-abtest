@@ -12,6 +12,8 @@ export interface CoachLine {
   target?: string;
   text: string;
   mood?: Mood;
+  /** Bo waves while saying it (greetings). */
+  wave?: boolean;
 }
 
 const EVT = "nm-coach";

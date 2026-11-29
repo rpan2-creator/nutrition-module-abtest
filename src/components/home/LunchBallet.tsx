@@ -35,7 +35,7 @@ const PIECES: Piece[] = [
   { id: "lemon", name: "Lemon", roles: [], size: 0.6, plate: [0.36, 0.0] },
 ];
 
-const MAROON = "#5a1610";
+const MAROON = "#3b1f14";
 
 function useViewport() {
   const [v, setV] = useState({ w: 1280, h: 800 });
@@ -124,9 +124,9 @@ function Ingredient({ piece, i, n, p, time, vp, reduce }: { piece: Piece; i: num
           style={{ opacity: labelOpacity }}
           className={`pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center gap-2 whitespace-nowrap ${side > 0 ? "left-[96%]" : "right-[96%] flex-row-reverse"}`}
         >
-          <span className="h-px w-6 bg-[#5a1610]/50 sm:w-12" />
+          <span className="h-px w-6 bg-[#3b1f14]/50 sm:w-12" />
           <span className={`flex flex-col gap-1 ${side > 0 ? "items-start" : "items-end"}`}>
-            <span className="font-serif text-[13px] italic text-[#5a1610] sm:text-[17px]">{piece.name}</span>
+            <span className="font-serif text-[13px] italic text-[#3b1f14] sm:text-[17px]">{piece.name}</span>
             <span className="flex gap-1">
               {piece.roles.map((r) => (
                 <span key={r} className="rounded-full px-2 py-0.5 text-[10px] font-semibold text-white sm:text-[10.5px]" style={{ background: MACRO[r].color }}>
@@ -181,15 +181,15 @@ export default function LunchBallet() {
       <div className="sticky top-0 h-svh overflow-hidden" style={{ background: MAROON }}>
         {/* site bar, ROSSO-style */}
         <div className="absolute inset-x-0 top-0 z-50 mx-auto flex max-w-7xl items-center justify-between px-6 py-5 text-[13px] sm:px-10">
-          <span className="font-serif text-[16px] font-semibold tracking-[0.02em] text-[#f6ead9] mix-blend-difference sm:text-[20px]">What&rsquo;s in your bowl?</span>
+          <span className="font-serif text-[16px] font-semibold tracking-[0.02em] text-[#f4e7d3] mix-blend-difference sm:text-[20px]">What&rsquo;s in your bowl?</span>
           {preview && (
             <nav aria-label="Study versions (team preview)" className="flex items-center gap-2">
               {(["A", "B"] as const).map((v) => (
                 <Link
                   key={v}
                   href={`/start?preview=1&v=${v}`}
-                  className="whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-[#fdfbee] ring-1 ring-[#fdfbee]/30 hover:ring-[#fdfbee]"
-                  style={{ background: v === "A" ? "#110000" : "#d50000" }}
+                  className="whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-[#f8f1e4] ring-1 ring-[#f8f1e4]/30 hover:ring-[#f8f1e4]"
+                  style={{ background: v === "A" ? "#24160f" : "#c8402a" }}
                 >
                   Version {v}
                 </Link>
@@ -200,19 +200,19 @@ export default function LunchBallet() {
 
         {/* 1 · hero */}
         <motion.div style={{ opacity: heroOpacity, y: heroY, pointerEvents: heroEvents }} className="absolute inset-0 z-30 mx-auto flex max-w-7xl flex-col justify-center px-6 sm:px-10">
-          <p className="font-serif text-[15px] italic text-[#f0c9b8]">A 50-minute nutrition module for college students</p>
-          <h1 className="font-serif mt-5 max-w-[11ch] text-[clamp(46px,7.6vw,120px)] font-medium uppercase leading-[0.9] tracking-[-0.01em] text-[#f6ead9]">
+          <p className="font-serif text-[15px] italic text-[#e9c9a8]">A 50-minute nutrition module for college students</p>
+          <h1 className="font-giant mt-5 max-w-[9ch] text-[clamp(60px,9.4vw,152px)] text-[#f4e7d3]">
             What&rsquo;s really on your plate?
           </h1>
-          <p className="mt-6 max-w-[38ch] text-[16px] leading-relaxed text-[#f6ead9]/80 sm:text-[17px]">
+          <p className="mt-6 max-w-[38ch] text-[16px] leading-relaxed text-[#f4e7d3]/80 sm:text-[17px]">
             Follow food through your body, find the pairings that help it absorb, and build meals that fit your real day.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/start" className="rounded-full bg-[#f6ead9] px-7 py-3.5 text-[15px] font-semibold text-[#5a1610] transition-transform hover:scale-[1.03]">
+            <Link href="/start" className="rounded-full bg-[#f4e7d3] px-7 py-3.5 text-[15px] font-semibold text-[#3b1f14] transition-transform hover:scale-[1.03]">
               Start learning
             </Link>
             {preview && (
-              <a href="#versions" className="rounded-full border border-[#f6ead9]/60 px-7 py-3.5 text-[15px] font-semibold text-[#f6ead9] transition-colors hover:bg-[#f6ead9]/10">
+              <a href="#versions" className="rounded-full border border-[#f4e7d3]/60 px-7 py-3.5 text-[15px] font-semibold text-[#f4e7d3] transition-colors hover:bg-[#f4e7d3]/10">
                 See the two versions
               </a>
             )}
@@ -235,20 +235,20 @@ export default function LunchBallet() {
         />
 
         {/* 2 · the cream panel */}
-        <motion.div className="absolute inset-0 z-10 bg-[#f6f0e2]" style={{ y: panelY }}>
+        <motion.div className="absolute inset-0 z-10 bg-[#f1e6d2]" style={{ y: panelY }}>
           <div className="grain absolute inset-0 opacity-60" />
         </motion.div>
         <motion.div style={{ opacity: midOpacity, y: midY }} className="pointer-events-none absolute inset-0 z-30 mx-auto flex max-w-7xl flex-col justify-center px-6 sm:px-10">
-          <h2 className="font-serif max-w-[12ch] text-[clamp(40px,6vw,96px)] font-medium uppercase leading-[0.92] text-[#5a1610]">A little bit of everything.</h2>
-          <p className="mt-5 max-w-[36ch] text-[17px] leading-relaxed text-[#3a1a14]/75">
+          <h2 className="font-giant max-w-[11ch] text-[clamp(52px,7.5vw,120px)] text-[#3b1f14]">A little bit of everything.</h2>
+          <p className="mt-5 max-w-[36ch] text-[17px] leading-relaxed text-[#3b2418]/75">
             A good lunch isn&rsquo;t one perfect food. It&rsquo;s a cast — each ingredient brings something different.
           </p>
         </motion.div>
 
         {/* 3 · the ballet */}
         <motion.div style={{ opacity: balletTitle }} className="pointer-events-none absolute inset-x-0 top-[9vh] z-40 flex flex-col items-center text-center">
-          <p className="font-serif text-[clamp(22px,2.6vw,34px)] uppercase tracking-[0.04em] text-[#5a1610]">The lunch ballet</p>
-          <p className="mt-1 text-[13px] text-[#3a1a14]/60">Every ingredient has a job.</p>
+          <p className="font-serif text-[clamp(22px,2.6vw,34px)] uppercase tracking-[0.04em] text-[#3b1f14]">The lunch ballet</p>
+          <p className="mt-1 text-[13px] text-[#3b2418]/60">Every ingredient has a job.</p>
         </motion.div>
 
         <motion.img
@@ -273,19 +273,19 @@ export default function LunchBallet() {
           style={{ opacity: outroOpacity, y: outroY, pointerEvents: outroEvents }}
           className="absolute inset-x-0 top-0 z-[70] mx-auto flex max-w-3xl flex-col items-center px-6 pt-[8vh] text-center"
         >
-          <p className="font-serif text-[15px] italic text-[#5a1610]/80">Carbohydrate, protein, fat, and fiber — together</p>
-          <h2 className="font-serif mt-3 text-[clamp(32px,4.6vw,68px)] font-medium uppercase leading-[0.95] text-[#5a1610]">Your lunch, balanced.</h2>
+          <p className="font-serif text-[15px] italic text-[#3b1f14]/80">Carbohydrate, protein, fat, and fiber — together</p>
+          <h2 className="font-serif mt-3 text-[clamp(32px,4.6vw,68px)] font-medium uppercase leading-[0.95] text-[#3b1f14]">Your lunch, balanced.</h2>
         </motion.div>
         <motion.div style={{ opacity: outroOpacity, pointerEvents: outroEvents }} className="absolute inset-x-0 bottom-[3.5vh] z-[70] flex justify-center gap-3">
-          <Link href="/start" className="rounded-full border border-[#5a1610] bg-[#f6f0e2] px-8 py-3.5 font-serif text-[15px] uppercase tracking-[0.06em] text-[#5a1610] transition-colors hover:bg-[#5a1610] hover:text-[#f6ead9]">
+          <Link href="/start" className="rounded-full border border-[#3b1f14] bg-[#f1e6d2] px-8 py-3.5 font-serif text-[15px] uppercase tracking-[0.06em] text-[#3b1f14] transition-colors hover:bg-[#3b1f14] hover:text-[#f4e7d3]">
             Start learning
           </Link>
         </motion.div>
 
-        <motion.div style={{ opacity: hintOpacity }} className="absolute bottom-6 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-2 text-[12px] text-[#f6ead9]/60">
+        <motion.div style={{ opacity: hintOpacity }} className="absolute bottom-6 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-2 text-[12px] text-[#f4e7d3]/60">
           <span>Scroll</span>
-          <span className="h-9 w-[22px] rounded-full border border-[#f6ead9]/40 p-1">
-            <motion.span className="block h-2 w-full rounded-full bg-[#f6ead9]/70" animate={{ y: [0, 12, 0] }} transition={{ repeat: Infinity, duration: 1.6 }} />
+          <span className="h-9 w-[22px] rounded-full border border-[#f4e7d3]/40 p-1">
+            <motion.span className="block h-2 w-full rounded-full bg-[#f4e7d3]/70" animate={{ y: [0, 12, 0] }} transition={{ repeat: Infinity, duration: 1.6 }} />
           </span>
         </motion.div>
       </div>

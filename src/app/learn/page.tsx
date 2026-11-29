@@ -14,6 +14,7 @@ import { coachSay } from "@/lib/coach";
 
 import { INTRO } from "@/content/coach";
 import { NutrientGuide, NUTRIENTS } from "@/components/module/teach2";
+import { ChapterOpener } from "@/components/v5/ChapterOpener";
 
 const POS_KEY = "nm-learn-pos";
 const PROGRESS_KEY = "nm-learn-progress";
@@ -77,7 +78,7 @@ export default function LearnPage() {
 
   useEffect(() => {
     if (!session) return;
-    const t = setTimeout(() => coachSay({ text: INTRO[lesson.id] ?? "Let's keep going.", mood: "neutral" }), 700);
+    const t = setTimeout(() => coachSay({ text: INTRO[lesson.id] ?? "Let's keep going.", mood: "happy", wave: true }), 700);
     return () => clearTimeout(t);
   }, [session, lesson.id]);
 
@@ -139,8 +140,6 @@ export default function LearnPage() {
   const canTry = preview || !!learned[lesson.id];
   const canNext = preview || !!tried[lesson.id];
 
-  const inChapter = LESSONS.filter((l) => l.chapter === lesson.chapter);
-  const pos = inChapter.indexOf(lesson);
   const Try = lesson.Try;
   const reached = Math.max(lesson.chapter, ...LESSONS.filter((l) => tried[l.id]).map((l) => l.chapter + 1), 0);
   const guideOpen = NUTRIENTS.filter((n) => n.part <= reached).length;
@@ -236,12 +235,16 @@ export default function LearnPage() {
 
       <main className="min-w-0 pb-24 pt-6 lg:pt-8">
         <motion.section key={lesson.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="bg-porcelain" aria-labelledby="lesson-title">
-          <p className="text-[14px] font-semibold text-red">
-            {lesson.chapter < 5 ? `Big idea ${lesson.chapter + 1}${inChapter.length > 1 ? ` · Lesson ${pos + 1} of ${inChapter.length}` : ""}` : "Take it with you"} · about {lesson.minutes} min
-          </p>
-          <h1 id="lesson-title" className="font-display mt-1 max-w-[18ch] text-[clamp(36px,5.4vw,68px)] font-extrabold leading-[0.92] tracking-[-0.02em]">
-            {lesson.title}
-          </h1>
+          {lesson.chapter < 5 ? (
+            <ChapterOpener idx={lesson.chapter} title={lesson.title} minutes={lesson.minutes} />
+          ) : (
+            <>
+              <p className="text-[14px] font-semibold text-red">Take it with you · about {lesson.minutes} min</p>
+              <h1 id="lesson-title" className="font-giant mt-2 max-w-[14ch] text-[clamp(48px,6.4vw,92px)]">
+                {lesson.title}
+              </h1>
+            </>
+          )}
 
           {/* Learn → Try stepper */}
           <ol className="mt-6 flex items-center gap-2 text-[14px]" aria-label="Lesson steps">

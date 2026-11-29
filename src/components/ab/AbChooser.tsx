@@ -30,15 +30,15 @@ export function AbChooser() {
             <p className="font-display text-[44px] font-extrabold leading-none">Version A</p>
             <p className="mt-1 text-[18px] font-semibold">{VERSIONS.A.tag}</p>
             <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed opacity-80">{VERSIONS.A.long}</p>
-            <div className="mt-6 rounded-2xl bg-[#fdfbee] p-5 text-ink" aria-label="What version A looks like">
+            <div className="mt-6 rounded-2xl bg-[#f8f1e4] p-5 text-ink" aria-label="What version A looks like">
               <p className="text-[12px] font-semibold text-red">Key point</p>
               <p className="mt-1 text-[15px] leading-relaxed">
                 Plate B was cooked in about 2 tbsp of olive oil (one thumb). Olive oil is fat, at 9 kcal per gram, so that&rsquo;s about 240 extra kcal you can&rsquo;t see.
               </p>
-              <span className="mt-3 inline-block rounded-full bg-ink px-4 py-1.5 text-[13px] font-semibold text-[#fdfbee]">Continue</span>
+              <span className="mt-3 inline-block rounded-full bg-ink px-4 py-1.5 text-[13px] font-semibold text-[#f8f1e4]">Continue</span>
             </div>
             <div className="mt-auto pt-7">
-              <Link href="/start?preview=1&v=A" className="inline-flex rounded-full bg-[#fdfbee] px-6 py-3 text-[15px] font-semibold text-ink transition-transform hover:scale-[1.03]">
+              <Link href="/start?preview=1&v=A" className="inline-flex rounded-full bg-[#f8f1e4] px-6 py-3 text-[15px] font-semibold text-ink transition-transform hover:scale-[1.03]">
                 Start Version A
               </Link>
             </div>
@@ -49,7 +49,7 @@ export function AbChooser() {
             <p className="font-display text-[44px] font-extrabold leading-none">Version B</p>
             <p className="mt-1 text-[18px] font-semibold">{VERSIONS.B.tag}</p>
             <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed opacity-85">{VERSIONS.B.long}</p>
-            <div className="mt-6 grid gap-2.5 rounded-2xl bg-[#fdfbee] p-5 text-ink" aria-label="What version B looks like">
+            <div className="mt-6 grid gap-2.5 rounded-2xl bg-[#f8f1e4] p-5 text-ink" aria-label="What version B looks like">
               <p className="text-[12px] font-semibold text-red">1 · Write one sentence</p>
               <p className="rounded-xl border border-line bg-white px-3 py-2 text-[14px] text-muted">
                 Plate B has oil, and oil is fat, so it adds a lot of energy…
@@ -66,7 +66,7 @@ export function AbChooser() {
               </ul>
             </div>
             <div className="mt-auto pt-7">
-              <Link href="/start?preview=1&v=B" className="inline-flex rounded-full bg-[#fdfbee] px-6 py-3 text-[15px] font-semibold text-red transition-transform hover:scale-[1.03]">
+              <Link href="/start?preview=1&v=B" className="inline-flex rounded-full bg-[#f8f1e4] px-6 py-3 text-[15px] font-semibold text-red transition-transform hover:scale-[1.03]">
                 Start Version B
               </Link>
             </div>
@@ -77,7 +77,7 @@ export function AbChooser() {
           <p className="max-w-[60ch] text-[15px] leading-relaxed">
             <strong>Taking part in the study?</strong> Let the site assign your version. It places each new learner in whichever version has fewer people so far.
           </p>
-          <Link href="/start" className="inline-flex shrink-0 rounded-full bg-ink px-6 py-3 text-[15px] font-semibold text-[#fdfbee] hover:bg-red">
+          <Link href="/start" className="inline-flex shrink-0 rounded-full bg-ink px-6 py-3 text-[15px] font-semibold text-[#f8f1e4] hover:bg-red">
             Start with a random version
           </Link>
         </div>

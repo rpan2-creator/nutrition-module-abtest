@@ -5,7 +5,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { onCoach, TRACK_EVT, type CoachLine, type Mood } from "@/lib/coach";
 import { track } from "@/lib/track";
 import type { TrackEvent } from "@/lib/track";
-import { isMuted, onMuteChange, setMuted, speak, stopSpeaking, voiceSupported } from "@/lib/voice";
+import { getVoiceName, isMuted, listVoices, onMuteChange, setMuted, setVoiceName, sfx, speak, stopSpeaking, voiceSupported } from "@/lib/voice";
+import { Bowl, type BoReact } from "./BoArt";
 
 /*
   Bo, the course guide: a personified bowl.
@@ -20,8 +21,8 @@ import { isMuted, onMuteChange, setMuted, speak, stopSpeaking, voiceSupported } 
   an answer away, and is not shown on the pre-check or post-check.
 */
 
-const SIZE = 78;
-const SIZE_SM = 52;
+const SIZE = 96;
+const SIZE_SM = 64;
 const RIGHT = ["That's it.", "Yes — nicely done.", "Spot on.", "Exactly."];
 const WRONG_FIRST = "Not quite. Read the hint and try once more.";
 const WRONG_FINAL = "Tricky one. Read why, then keep going.";
@@ -46,12 +47,15 @@ export function Coach() {
   const [pos, setPos] = useState<Pos | null>(null);
   const [aim, setAim] = useState(0);
   const [pointing, setPointing] = useState(false);
-  const [react, setReact] = useState<"hop" | "tilt" | null>(null);
+  const [react, setReact] = useState<BoReact>(null);
   const [mood, setMood] = useState<Mood>("neutral");
   const [speaking, setSpeaking] = useState(false);
   const [muted, setMutedState] = useState(true);
   const [canSpeak, setCanSpeak] = useState(false);
   const [burst, setBurst] = useState(0);
+  const [voiceMenu, setVoiceMenu] = useState(false);
+  const [voices, setVoices] = useState<{ name: string; lang: string }[]>([]);
+  const [voiceName, setVName] = useState<string | null>(null);
   useEffect(() => {
     setCanSpeak(voiceSupported());
     setMutedState(isMuted());
@@ -108,6 +112,11 @@ export function Coach() {
       const voiced = speak(l.text, { onStart: () => setSpeaking(true), onEnd: () => setSpeaking(false) });
       if (!voiced) setSpeaking(false);
       if (l.mood === "happy" || l.mood === "wow") setBurst((b) => b + 1);
+      if (!voiced) sfx("pop");
+      if (l.wave) {
+        setReact("wave");
+        later(() => setReact(null), 1300);
+      }
 
       const el = l.target ? (document.querySelector(l.target) as HTMLElement | null) : null;
       if (el) {
@@ -131,7 +140,7 @@ export function Coach() {
           top = Math.min(Math.max(96, r.top - s * 0.15), window.innerHeight - s - 8);
         }
         setPos({ left, top });
-        const cx = left + s * 0.86;
+        const cx = left + s * 0.83;
         const cy = top + s * 0.58;
         const tx = Math.max(r.left + 14, cx + 18);
         const ty = Math.max(r.top + 10, cy + 6);
@@ -160,10 +169,12 @@ export function Coach() {
       if (t.correct) {
         misses.current[key] = 0;
         setReact("hop");
+        sfx("happy");
         if (!quiet) say({ text: pick(RIGHT), mood: "happy" });
       } else {
         const n = (misses.current[key] = (misses.current[key] ?? 0) + 1);
         setReact("tilt");
+        sfx("miss");
         if (!quiet) say({ text: n >= 2 ? WRONG_FINAL : WRONG_FIRST, mood: "encourage" });
       }
       setTimeout(() => setReact(null), 900);
@@ -219,7 +230,7 @@ export function Coach() {
             exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
             transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 150, damping: 20 }}
             style={{ translateY: bubbleAbove ? "-100%" : "0%", transformOrigin: bubbleAbove ? "20% 100%" : "20% 0%" }}
-            className="pointer-events-auto fixed z-50 w-[min(290px,calc(100vw-80px))] rounded-[18px] border border-line bg-tray px-4 pb-3 pt-2.5 shadow-[0_14px_36px_-16px_rgba(42,6,6,0.45)]"
+            className="pointer-events-none fixed z-50 w-[min(290px,calc(100vw-80px))] rounded-[18px] border border-line bg-tray px-4 pb-3 pt-2.5 shadow-[0_14px_36px_-16px_rgba(42,6,6,0.45)]"
           >
             <div className="flex items-center justify-between">
               <p className="text-[12.5px] font-semibold text-red-2">Bo</p>
@@ -231,7 +242,7 @@ export function Coach() {
                   track({ phase: "learn", screen: "coach", event_type: "click", meta: { action: "coach_close_bubble" } });
                 }}
                 aria-label="Close Bo's message"
-                className="-mr-1.5 grid h-6 w-6 place-items-center rounded-full text-muted transition-colors hover:bg-cream-2 hover:text-ink"
+                className="pointer-events-auto -mr-1.5 grid h-6 w-6 place-items-center rounded-full text-muted transition-colors hover:bg-cream-2 hover:text-ink"
               >
                 <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" aria-hidden>
                   <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -295,6 +306,55 @@ export function Coach() {
             </svg>
           </button>
         )}
+        {canSpeak && !hidden && !muted && (
+          <button
+            type="button"
+            onClick={() => {
+              const list = listVoices().slice(0, 7).map((v) => ({ name: v.name, lang: v.lang }));
+              setVoices(list);
+              setVName(getVoiceName() ?? list[0]?.name ?? null);
+              setVoiceMenu((m) => !m);
+            }}
+            className="pointer-events-auto absolute -bottom-1 right-6 grid h-7 w-7 place-items-center rounded-full border border-line bg-tray text-[12px] text-muted shadow-sm hover:text-ink"
+            aria-label="Choose Bo's voice"
+            title="Choose Bo's voice"
+          >
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
+              <path d="M8 1.5a2.5 2.5 0 012.5 2.5v4a2.5 2.5 0 01-5 0V4A2.5 2.5 0 018 1.5zM3.5 8a4.5 4.5 0 009 0M8 12.5V15" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </button>
+        )}
+        <AnimatePresence>
+          {voiceMenu && (
+            <motion.div
+              initial={{ opacity: 0, y: 8, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8 }}
+              className="pointer-events-auto absolute bottom-[calc(100%+8px)] left-0 z-50 w-[250px] rounded-2xl border border-line bg-tray p-2 shadow-xl"
+            >
+              <p className="px-2 pb-1 pt-1 text-[12px] font-semibold text-muted">Bo&rsquo;s voice (on this device)</p>
+              {voices.length === 0 && <p className="px-2 py-2 text-[13px] text-muted">No English voices found.</p>}
+              {voices.map((v) => (
+                <button
+                  key={v.name}
+                  onClick={() => {
+                    setVoiceName(v.name);
+                    setVName(v.name);
+                    track({ phase: "learn", screen: "coach", event_type: "click", meta: { action: "voice_pick", voice: v.name } });
+                    speak("Hi! This is how I sound.");
+                  }}
+                  className={`flex w-full items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-left text-[13px] ${voiceName === v.name ? "bg-cream-2 font-semibold" : "hover:bg-cream-2"}`}
+                >
+                  <span className="truncate">{v.name.replace(/Microsoft |Google | Online \(Natural\).*$/g, "")}</span>
+                  <span className="shrink-0 text-[11px] text-muted">{v.lang}</span>
+                </button>
+              ))}
+              <button onClick={() => setVoiceMenu(false)} className="mt-1 w-full rounded-xl px-2 py-1.5 text-[12.5px] font-semibold text-muted hover:bg-cream-2">
+                Done
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
         {canSpeak && !hidden && (
           <button
             type="button"
@@ -324,203 +384,4 @@ export function Coach() {
   );
 }
 
-/* ───────────────────────── the bowl ───────────────────────── */
-
-const INK = "#2a0606";
-
-export function Bowl({
-  mood = "neutral",
-  talking = false,
-  aim = 0,
-  react = null,
-  pointing = false,
-  speaking = false,
-  burst = 0,
-}: {
-  mood?: Mood;
-  talking?: boolean;
-  aim?: number;
-  react?: "hop" | "tilt" | null;
-  pointing?: boolean;
-  speaking?: boolean;
-  burst?: number;
-}) {
-  const reduce = useReducedMotion();
-  const [blink, setBlink] = useState(false);
-  const [mouthOpen, setMouthOpen] = useState(false);
-  const [look, setLook] = useState({ x: 0, y: 0 });
-  const ref = useRef<SVGSVGElement>(null);
-
-  useEffect(() => {
-    if (reduce) return;
-    let t: ReturnType<typeof setTimeout>;
-    const loop = () => {
-      t = setTimeout(() => {
-        setBlink(true);
-        setTimeout(() => setBlink(false), 120);
-        loop();
-      }, 2400 + Math.random() * 3000);
-    };
-    loop();
-    return () => clearTimeout(t);
-  }, [reduce]);
-
-  useEffect(() => {
-    if (!talking || reduce) {
-      setMouthOpen(false);
-      return;
-    }
-    const id = setInterval(() => setMouthOpen((m) => !m), 110);
-    return () => clearInterval(id);
-  }, [talking, reduce]);
-
-  useEffect(() => {
-    if (reduce) return;
-    const h = (e: PointerEvent) => {
-      const r = ref.current?.getBoundingClientRect();
-      if (!r) return;
-      const dx = e.clientX - (r.left + r.width / 2);
-      const dy = e.clientY - (r.top + r.height * 0.7);
-      const d = Math.max(1, Math.hypot(dx, dy));
-      const k = Math.min(1, d / 120);
-      setLook({ x: (dx / d) * 2.2 * k, y: (dy / d) * 1.7 * k });
-    };
-    window.addEventListener("pointermove", h, { passive: true });
-    return () => window.removeEventListener("pointermove", h);
-  }, [reduce]);
-
-  const rad = (aim * Math.PI) / 180;
-  const eyes = pointing ? { x: Math.cos(rad) * 2.2, y: Math.sin(rad) * 1.7 } : mood === "think" ? { x: 1.4, y: -1.7 } : look;
-  const happy = mood === "happy";
-  const spoonAngle = pointing ? aim : mood === "think" ? -62 : 58;
-
-  return (
-    <motion.svg
-      ref={ref}
-      viewBox="0 0 100 100"
-      className="h-full w-full overflow-visible"
-      aria-hidden
-      animate={react === "hop" && !reduce ? { y: [0, -14, 0, -5, 0] } : react === "tilt" && !reduce ? { rotate: [0, -9, 6, -3, 0] } : { y: 0, rotate: 0 }}
-      transition={{ duration: 0.7, ease: "easeOut" }}
-      style={{ transformOrigin: "50% 90%" }}
-    >
-      <ellipse cx="50" cy="94" rx="28" ry="3.6" fill="rgba(42,6,6,.15)" />
-
-      {/* voice waves, on the side away from the spoon */}
-      <AnimatePresence>
-        {speaking && !reduce && (
-          <motion.g key="waves" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            {[0, 1, 2].map((k) => (
-              <motion.path
-                key={k}
-                d={`M${2 - k * 6} ${62 - k * 4}q-${5 + k * 2} ${10 + k * 4} 0 ${20 + k * 8}`}
-                fill="none"
-                stroke="var(--red)"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                animate={{ opacity: [0, 0.9, 0] }}
-                transition={{ duration: 1.1, repeat: Infinity, delay: k * 0.18 }}
-              />
-            ))}
-          </motion.g>
-        )}
-      </AnimatePresence>
-
-      {/* a little burst of sparkles when Bo is pleased */}
-      <AnimatePresence>
-        {burst > 0 && !reduce && (
-          <motion.g key={`burst-${burst}`} initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 1.1, delay: 0.5 }}>
-            {[
-              [-6, 14, "var(--carb)"],
-              [50, -12, "var(--red)"],
-              [104, 16, "var(--fiber)"],
-              [22, -2, "var(--protein)"],
-              [80, -4, "var(--fat)"],
-            ].map(([x, y, c], k) => (
-              <motion.path
-                key={k}
-                d="M0-5L1.4-1.4 5 0 1.4 1.4 0 5-1.4 1.4-5 0-1.4-1.4z"
-                fill={c as string}
-                initial={{ x: 50, y: 45, scale: 0, rotate: 0 }}
-                animate={{ x: x as number, y: y as number, scale: [0, 1.4, 1], rotate: 90 }}
-                transition={{ duration: 0.6, ease: "easeOut", delay: k * 0.04 }}
-              />
-            ))}
-          </motion.g>
-        )}
-      </AnimatePresence>
-
-      <motion.g
-        animate={reduce ? undefined : { scaleY: [1, 1.02, 1], scaleX: [1, 0.99, 1] }}
-        transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
-        style={{ transformOrigin: "50px 88px", transformBox: "view-box" }}
-      >
-        {/* what's in the bowl: the four role colours */}
-        <circle cx="33" cy="41" r="8" fill="var(--carb)" />
-        <circle cx="46" cy="37.5" r="9" fill="var(--protein)" />
-        <path d="M56 43c2-10 11-14 18-11-1 8-8 12-18 11z" fill="var(--fiber)" />
-        <circle cx="66" cy="44" r="5" fill="var(--fat)" />
-        <ellipse cx="50" cy="46" rx="41" ry="7.5" fill="#efe6cc" stroke={INK} strokeWidth="2.2" />
-        <path d="M9 46c0 25 18 42 41 42s41-17 41-42c-6 5-22 7.5-41 7.5S15 51 9 46z" fill="#fffdf4" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
-        <path d="M13.5 57c9 5.5 21.5 8.5 36.5 8.5s27.5-3 36.5-8.5" fill="none" stroke="var(--red)" strokeWidth="3" strokeLinecap="round" />
-        <path d="M38 87.6h24" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M18 62c1.5 6 4.5 11 9 15" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
-
-        {/* face */}
-        <g>
-          {happy ? (
-            <g stroke={INK} strokeWidth="2.4" fill="none" strokeLinecap="round">
-              <path d="M34.5 73q4.5-5 9 0" />
-              <path d="M56.5 73q4.5-5 9 0" />
-            </g>
-          ) : (
-            <g>
-              <ellipse cx="39" cy="72" rx="4.4" ry={blink ? 0.5 : mood === "wow" ? 5.4 : 4.8} fill="#fff" stroke={INK} strokeWidth="1.6" />
-              <ellipse cx="61" cy="72" rx="4.4" ry={blink ? 0.5 : mood === "wow" ? 5.4 : 4.8} fill="#fff" stroke={INK} strokeWidth="1.6" />
-              {!blink && (
-                <g transform={`translate(${eyes.x} ${eyes.y})`} style={{ transition: "transform .16s ease-out" }}>
-                  <circle cx="39" cy="72.4" r="2.4" fill={INK} />
-                  <circle cx="61" cy="72.4" r="2.4" fill={INK} />
-                  <circle cx="39.9" cy="71.5" r=".8" fill="#fff" />
-                  <circle cx="61.9" cy="71.5" r=".8" fill="#fff" />
-                </g>
-              )}
-              <path
-                d={mood === "encourage" ? "M34 64.5q5-2.6 9 .6M57 65q4-3.2 9-.6" : mood === "think" ? "M34.5 65q4.5-1 9 0M56.5 63q4.5-2.2 9 1" : "M34.5 64.5q4.5-2 9 0M56.5 64.5q4.5-2 9 0"}
-                stroke={INK}
-                strokeWidth="1.8"
-                fill="none"
-                strokeLinecap="round"
-              />
-            </g>
-          )}
-          <circle cx="31" cy="79" r="3.2" fill="#e0727a" opacity={happy ? 0.55 : 0.3} />
-          <circle cx="69" cy="79" r="3.2" fill="#e0727a" opacity={happy ? 0.55 : 0.3} />
-          {mouthOpen ? (
-            <ellipse cx="50" cy="80.5" rx="3.4" ry="2.6" fill="#5a1717" />
-          ) : happy ? (
-            <path d="M44.5 78.5q5.5 6 11 0z" fill="#5a1717" />
-          ) : mood === "think" ? (
-            <path d="M46 80.5q4-1.4 8 .6" stroke="#5a1717" strokeWidth="2" fill="none" strokeLinecap="round" />
-          ) : mood === "wow" ? (
-            <ellipse cx="50" cy="81" rx="2.4" ry="2.8" fill="#5a1717" />
-          ) : (
-            <path d="M45.5 79q4.5 4 9 0" stroke="#5a1717" strokeWidth="2" fill="none" strokeLinecap="round" />
-          )}
-        </g>
-      </motion.g>
-
-      {/* the spoon is Bo's hand; it pivots on the bowl's right side */}
-      <motion.g
-        initial={false}
-        animate={{ rotate: spoonAngle }}
-        transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 170, damping: 12 }}
-        style={{ transformOrigin: "86px 58px", transformBox: "view-box" }}
-      >
-        <path d="M86 58h20" stroke={INK} strokeWidth="5.6" strokeLinecap="round" />
-        <path d="M86 58h20" stroke="#dccca6" strokeWidth="2.8" strokeLinecap="round" />
-        <ellipse cx="112.5" cy="58" rx="7.5" ry="5" fill="#dccca6" stroke={INK} strokeWidth="2" />
-      </motion.g>
-    </motion.svg>
-  );
-}
+export { Bowl };

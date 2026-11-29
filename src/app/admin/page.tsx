@@ -7,7 +7,7 @@ import { ACTIVE_WINDOW_MIN, TARGET_PER_GROUP } from "@/lib/tables";
 
 /* Pre/post colors validated for CVD separation and contrast (dataviz validator). */
 const PRE = "#8d7d7d";
-const POST = "#b50000";
+const POST = "#a93421";
 
 interface Participant {
   id: string;

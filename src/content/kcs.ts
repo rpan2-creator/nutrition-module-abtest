@@ -9,6 +9,7 @@ export const KCS = {
   calorie_density: "Same calories, different nutrients",
   fat_types: "Unsaturated vs saturated fat",
   claim_check: "Checking nutrition claims",
+  hydration: "Water through the day",
   // v3 knowledge components (from the CTA and expert interviews)
   food_nuance: "Same kind of food, different nutrition",
   real_source: "Is it a real source? Judge one portion",

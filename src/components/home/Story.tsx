@@ -21,7 +21,7 @@ export function Statement() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 80%", "end 45%"] });
   const words = "Most of us know which foods are “healthy.” Far fewer can say what a meal actually gives them, how much of it is there, or how to change it.".split(" ");
   return (
-    <section className="bg-night text-[#fdfbee]">
+    <section className="bg-night text-[#f8f1e4]">
       <div ref={ref} className="mx-auto max-w-5xl px-6 py-[22vh] sm:px-10">
         <p className="font-display text-[clamp(30px,4.6vw,64px)] font-bold leading-[1.06] tracking-[-0.015em]">
           {words.map((w, i) => (
@@ -143,18 +143,18 @@ export function FourRoles() {
 
 /* ── The route through the module ── */
 const ROUTE = [
-  { t: "Pre-check", m: "7 min", b: "Nine questions on what you already know. Pick “I’m not sure” when you are.", img: "/food/crackers.webp" },
+  { t: "Pre-check", m: "7 min", b: "Ten questions on what you already know. Pick “I’m not sure” when you are.", img: "/food/crackers.webp" },
   { t: "How food becomes you", m: "8 min", b: "Follow a bite through your body, and see why some meals last longer.", img: "/food/oatmeal.webp" },
   { t: "What your body uses and keeps", m: "7 min", b: "How your body spends energy, what it stores, and why protein needs spreading out.", img: "/food/egg.webp" },
   { t: "Absorption partners", m: "6 min", b: "Iron, calcium, vitamin D: what helps your body take them in, and what blocks it.", img: "/food/lemon.webp" },
   { t: "Calories vs nutrients", m: "7 min", b: "Same calories, very different food. Fat types, hand portions, and hidden oil.", img: "/food/olive-oil.webp" },
-  { t: "Real life", m: "7 min", b: "Plan Jamie's whole day and watch it play out, then judge what you hear on campus.", img: "/food/banana.webp" },
-  { t: "Post-check", m: "7 min", b: "Nine new questions. See how far you moved.", img: "/food/apple.webp" },
+  { t: "Real life", m: "7 min", b: "Timing, water and supplements — then plan Jamie's whole day and watch it play out.", img: "/food/banana.webp" },
+  { t: "Post-check", m: "7 min", b: "Ten new questions. See how far you moved.", img: "/food/apple.webp" },
 ];
 
 export function Route() {
   return (
-    <section className="bg-night text-[#fdfbee]">
+    <section className="bg-night text-[#f8f1e4]">
       <div className="mx-auto max-w-7xl px-6 py-28 sm:px-10">
         <h2 className="font-display max-w-[14ch] text-[clamp(36px,5vw,72px)] font-extrabold leading-[0.92] tracking-[-0.02em]">How the 50 minutes go</h2>
         <ol className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -170,19 +170,19 @@ export function Route() {
               <img src={r.img} alt="" className="illus absolute -bottom-4 -right-4 h-28 w-28 opacity-90" />
               <div className="flex items-baseline gap-3">
                 <span className="font-display text-[40px] font-extrabold leading-none text-red">{i + 1}</span>
-                <span className="text-[13px] text-[#fdfbee]/60">{r.m}</span>
+                <span className="text-[13px] text-[#f8f1e4]/60">{r.m}</span>
               </div>
               <p className="mt-4 text-[21px] font-semibold">{r.t}</p>
-              <p className="mt-2 max-w-[28ch] text-[15px] leading-relaxed text-[#fdfbee]/70">{r.b}</p>
+              <p className="mt-2 max-w-[28ch] text-[15px] leading-relaxed text-[#f8f1e4]/70">{r.b}</p>
             </motion.li>
           ))}
         </ol>
         <div className="mt-20 flex flex-col items-start gap-6 border-t border-white/10 pt-10 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-[60ch] text-[14px] leading-relaxed text-[#fdfbee]/60">
+          <p className="max-w-[60ch] text-[14px] leading-relaxed text-[#f8f1e4]/60">
             General nutrition education for a class project, not personal advice. What works for you depends on your health, activity, preferences,
             allergies, and food access — for personal guidance, talk with a Registered Dietitian. Answers and clicks are recorded anonymously.
           </p>
-          <Link href="/start" className="inline-flex shrink-0 items-center rounded-full bg-red px-7 py-3.5 text-[16px] font-bold text-[#fdfbee] transition-transform hover:scale-[1.03]">
+          <Link href="/start" className="inline-flex shrink-0 items-center rounded-full bg-red px-7 py-3.5 text-[16px] font-bold text-[#f8f1e4] transition-transform hover:scale-[1.03]">
             Start learning
           </Link>
         </div>

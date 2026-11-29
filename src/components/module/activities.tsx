@@ -85,13 +85,13 @@ export function Estimator({ onDone }: { onDone: () => void }) {
           <strong>{ACTIVITY[level].label}</strong> — {ACTIVITY[level].example}
         </p>
       </div>
-      <div className="flex flex-col justify-center rounded-[28px] bg-night p-6 text-[#fdfbee]">
-        <p className="text-[13px] text-[#fdfbee]/60">Estimated daily energy use</p>
+      <div className="flex flex-col justify-center rounded-[28px] bg-night p-6 text-[#f8f1e4]">
+        <p className="text-[13px] text-[#f8f1e4]/60">Estimated daily energy use</p>
         <motion.p key={`${sex}-${level}`} initial={{ opacity: 0.3, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="font-display mt-2 text-[40px] font-extrabold leading-none">
           {r10(t * 0.9).toLocaleString()}–{r10(t * 1.1).toLocaleString()}
         </motion.p>
-        <p className="mt-1 text-[14px] text-[#fdfbee]/70">kcal per day</p>
-        <p className="mt-5 text-[13px] leading-relaxed text-[#fdfbee]/60">A range on purpose: equations can be off by 10% or more for one person. Try at least two activity levels.</p>
+        <p className="mt-1 text-[14px] text-[#f8f1e4]/70">kcal per day</p>
+        <p className="mt-5 text-[13px] leading-relaxed text-[#f8f1e4]/60">A range on purpose: equations can be off by 10% or more for one person. Try at least two activity levels.</p>
       </div>
     </div>
   );
@@ -166,11 +166,11 @@ export function HandCards({ onDone }: { onDone?: () => void }) {
             className="relative h-48 text-left [perspective:1000px]"
           >
             <motion.div className="absolute inset-0 [transform-style:preserve-3d]" animate={{ rotateY: isOpen ? 180 : 0 }} transition={{ type: "spring", stiffness: 120, damping: 15 }}>
-              <div className="absolute inset-0 flex flex-col justify-between rounded-[22px] bg-night p-4 text-[#fdfbee] [backface-visibility:hidden]">
+              <div className="absolute inset-0 flex flex-col justify-between rounded-[22px] bg-night p-4 text-[#f8f1e4] [backface-visibility:hidden]">
                 <img src={h.img} alt="" className="illus h-24 w-24 self-center" />
                 <div>
                   <p className="font-display text-[19px] font-bold leading-tight">{h.name}</p>
-                  <p className="text-[12px] text-[#fdfbee]/60">Tap to open</p>
+                  <p className="text-[12px] text-[#f8f1e4]/60">Tap to open</p>
                 </div>
               </div>
               <div className="absolute inset-0 flex flex-col rounded-[22px] bg-tray p-4 ring-1 ring-line [backface-visibility:hidden] [transform:rotateY(180deg)]">
@@ -573,7 +573,7 @@ export function PlateBuilder({ onDone }: { onDone: () => void }) {
         )}
       </div>
 
-      <div className="rounded-[28px] bg-night p-5 text-[#fdfbee]">
+      <div className="rounded-[28px] bg-night p-5 text-[#f8f1e4]">
         <div className="relative mx-auto h-44 w-full max-w-[300px]">
           <img src="/food/plate.webp" alt="" className="illus absolute inset-x-0 bottom-0 w-full" />
           <AnimatePresence>
@@ -609,21 +609,21 @@ export function PlateBuilder({ onDone }: { onDone: () => void }) {
             ))}
           </div>
         ) : (
-          <p className="mt-4 text-[13px] text-[#fdfbee]/60">Check your plate to see which roles it covers.</p>
+          <p className="mt-4 text-[13px] text-[#f8f1e4]/60">Check your plate to see which roles it covers.</p>
         )}
         <div className="mt-4 grid grid-cols-2 gap-2 text-[13px]">
           <div className="rounded-xl bg-white/10 p-2.5">
-            <p className="text-[#fdfbee]/60">Energy</p>
+            <p className="text-[#f8f1e4]/60">Energy</p>
             <p className="font-display text-[22px] font-bold tabular-nums">{Math.round(total.kcal)} kcal</p>
           </div>
           <div className="rounded-xl bg-white/10 p-2.5">
-            <p className="text-[#fdfbee]/60">Protein / Fiber</p>
+            <p className="text-[#f8f1e4]/60">Protein / Fiber</p>
             <p className="font-display text-[22px] font-bold tabular-nums">
               {checked ? `${Math.round(total.protein)} g / ${Math.round(total.fiber)} g` : "—"}
             </p>
           </div>
         </div>
-        <p className="mt-3 text-[12px] text-[#fdfbee]/50">Typical values; sauce not counted.</p>
+        <p className="mt-3 text-[12px] text-[#f8f1e4]/50">Typical values; sauce not counted.</p>
       </div>
     </div>
   );

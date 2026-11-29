@@ -1,10 +1,10 @@
 import type { KC } from "./kcs";
 
 /**
- * v4: two parallel 9-item forms, one or two per big idea. Item n in form A and
+ * v6: two parallel 10-item forms, one or two per big idea. Item n in form A and
  * item n in form B test the same KC with foods and situations that never appear
  * in the lessons (transfer, not recall). Everyone takes A as the pre-check and
- * B as the post-check. Items 1–8 are auto-scored (0–8); item 9 is an
+ * B as the post-check. Items 1–9 are auto-scored (0–9); the last item is an
  * explanation scored 0–2 by two raters blind to version.
  * Food values are approximate USDA FoodData Central figures for one usual serving.
  */
@@ -56,7 +56,7 @@ export type TestItem = ChoiceItem | MultiItem | TextItem;
 
 const o = (...texts: string[]): Option[] => texts.map((text, i) => ({ id: "abcde"[i], text }));
 /** Options with pictures: pass [text, imageId] pairs. */
-const oi = (...pairs: [string, string][]): Option[] => pairs.map(([text, img], i) => ({ id: "abcde"[i], text, img: `/food/${img}.webp` }));
+const oi = (...pairs: [string, string][]): Option[] => pairs.map(([text, img], i) => ({ id: "abcde"[i], text, img: img.startsWith("/") ? img : `/food/${img}.webp` }));
 
 export const FORM_A: TestItem[] = [
   {
@@ -136,6 +136,20 @@ export const FORM_A: TestItem[] = [
     options: oi(["Another full meal", "meal"], ["A large smoothie", "smoothie"], ["Water, or a small piece of fruit if hungry", "water"], ["An energy drink", "energy-drink"]),
     correct: "c",
     explanation: "Morgan ate a big meal an hour ago, which is still digesting and will fuel practice. More food now will sit heavily. What helps depends on when you last ate and what's next.",
+  },
+  {
+    id: "A10",
+    kc: "hydration",
+    type: "choice",
+    prompt: "It's a practice day: soccer from 5 to 7 pm. Which water plan helps most?",
+    options: oi(
+      ["Save it: drink most of it at night, after dinner", "/art/jamie-sleep.webp"],
+      ["A glass or two in the hours before, sips during, more after", "water"],
+      ["An energy drink right before practice instead", "energy-drink"],
+      ["Nothing until you feel very thirsty", "/art/jamie-exhausted.webp"],
+    ),
+    correct: "b",
+    explanation: "Drinking before practice, sipping during and replacing fluid after keeps you hydrated when you sweat. Saving it for the night, or waiting until you're very thirsty, leaves you low when you need it.",
   },
   {
     id: "A9",
@@ -227,6 +241,20 @@ export const FORM_B: TestItem[] = [
     options: oi(["A full lunch", "meal"], ["A burger and fries", "burger"], ["Water, or a small piece of fruit if hungry", "water"], ["An energy drink", "energy-drink"]),
     correct: "c",
     explanation: "Ellie ate a big meal an hour ago that's still digesting and will fuel practice. More food now will sit heavily.",
+  },
+  {
+    id: "B10",
+    kc: "hydration",
+    type: "choice",
+    prompt: "At 3 pm your urine is dark yellow, and you have practice at 5. What's the best move?",
+    options: oi(
+      ["Drink water now, and sip during practice", "water"],
+      ["Have an energy drink before practice", "energy-drink"],
+      ["Wait until after practice to drink", "/art/jamie-exhausted.webp"],
+      ["Take a multivitamin", "vitamins"],
+    ),
+    correct: "a",
+    explanation: "Dark yellow usually means you're low on fluids. Water now and sips during practice fix that. Caffeine drinks and vitamins don't.",
   },
   {
     id: "B9",

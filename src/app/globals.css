@@ -6,28 +6,28 @@
   same role, so learners can read a plate by color alone.
 */
 :root {
-  --porcelain: #fdfbee;
-  --night: #110000;
-  --night-2: #2a0606;
-  --cream-2: #f3f0d6;
+  --porcelain: #f4ecdd;
+  --night: #24160f;
+  --night-2: #3a2418;
+  --cream-2: #ebdfc8;
   /* warm light grey for content boxes; cream-2 stays for lesson notes */
-  --paper: #f4f1ec;
-  --tray: #ffffff;
-  --ink: #110000;
-  --muted: #6f6060;
-  --line: #e7e1c8;
-  --red: #d50000;
-  --red-2: #b50000;
-  --red-3: #920000;
+  --paper: #efe5d3;
+  --tray: #fffaf1;
+  --ink: #24160f;
+  --muted: #76645a;
+  --line: #e2d3b9;
+  --red: #c8402a;
+  --red-2: #a93421;
+  --red-3: #852718;
   /* correct = a calm green (fiber's family), so right and wrong read at a glance */
-  --ok: #2f6b3a;
-  --ok-tint: #edf4e6;
-  --wrong-tint: #fbe9e4;
+  --ok: #3f6b34;
+  --ok-tint: #e8eedb;
+  --wrong-tint: #f6e0d6;
   --protein: #8f1d3a;
   --carb: #b86e00;
   --fat: #8a6d1d;
   --fiber: #4f7a2b;
-  --wrong: #d50000;
+  --wrong: #c8402a;
 }
 
 @theme inline {
@@ -51,8 +51,8 @@
   --color-fat: var(--fat);
   --color-fiber: var(--fiber);
   --color-wrong: var(--wrong);
-  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Bodoni Moda Variable", "Didot", Georgia, serif;
+  --font-display: "Fraunces Variable", "Bricolage Grotesque Variable", Georgia, serif;
+  --font-serif: "Fraunces Variable", Georgia, serif;
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -74,7 +74,15 @@ body {
 
 .font-display {
   font-family: var(--font-display);
-  font-stretch: 85%;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+  letter-spacing: -0.015em;
+}
+.font-giant {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.82;
 }
 
 /* White-background food photos melt into the page */
