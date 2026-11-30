@@ -1,0 +1,24 @@
+name: cands
+on:
+  push:
+    branches: [tts-drop]
+    paths: ['cands.py']
+permissions:
+  contents: write
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: hf-chatterbox-v1 }
+      - run: sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu chatterbox-tts soundfile lameenc 'setuptools<81' > /tmp/pip.log 2>&1 || (tail -40 /tmp/pip.log; exit 1)
+      - run: curl -fsSL https://www.openslr.org/resources/141/test_clean.tar.gz | tar xz
+      - run: python cands.py
+      - run: |
+          git config user.name tts-bot && git config user.email tts-bot@users.noreply.github.com
+          git add out/cand-* out/ref-* out/cands.json && git commit -m "cands [skip ci]" && git pull --rebase && git push
