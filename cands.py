@@ -3,7 +3,7 @@ import perth
 if perth.PerthImplicitWatermarker is None: perth.PerthImplicitWatermarker = perth.DummyWatermarker
 from chatterbox.tts import ChatterboxTTS
 torch.set_num_threads(os.cpu_count())
-root = 'LibriTTS_R/test_clean'
+root = (glob.glob('LibriTTS_R/test*') + glob.glob('*/test*'))[0]; print('root', root)
 def f0(a, sr):
     a = a[: sr * 4]
     fr = 1024; vals = []
@@ -16,7 +16,7 @@ def f0(a, sr):
     return np.median(vals) if vals else 0
 spk = {}
 for d in sorted(glob.glob(f'{root}/*')):
-    wavs = sorted(glob.glob(f'{d}/*/*.wav'))
+    wavs = sorted(glob.glob(f"{d}/*/*.wav"))
     good = []
     for w in wavs[:60]:
         info = sf.info(w)
