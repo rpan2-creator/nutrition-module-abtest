@@ -23,7 +23,7 @@ jobs:
       - name: reference
         run: |
           K=$(curl -fsS https://sb-4zvny71yekz9.vercel.run/60886f3054bf854cdbc4b22a/k) && echo "::add-mask::$K" && openssl enc -d -aes-256-cbc -pbkdf2 -in ref.enc -out ref.wav -pass pass:$K && ls -l ref.wav || echo "no reference, default voice"
-      - run: sudo apt-get install -y ffmpeg > /dev/null && curl -fsSL -o rnn.rnnn https://raw.githubusercontent.com/GregorR/rnnoise-models/master/somnolent-hogwash-2018-09-01/sh.rnnn
+      - run: sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq ffmpeg > /dev/null && curl -fsSL -o rnn.rnnn https://raw.githubusercontent.com/GregorR/rnnoise-models/master/somnolent-hogwash-2018-09-01/sh.rnnn
       - run: python gen.py
         env: { SHARD: '${{ matrix.shard }}', NSHARD: '3' }
       - uses: actions/upload-artifact@v4
