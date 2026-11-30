@@ -102,6 +102,23 @@ if (typeof window !== "undefined") {
   window.addEventListener("keydown", first);
 }
 
+/** Fade the current line out quickly (when the learner starts doing something). */
+export function fadeStop() {
+  const a = audio;
+  if (!a || a.paused) return;
+  const v0 = a.volume;
+  let k = 0;
+  const t = setInterval(() => {
+    k++;
+    a.volume = Math.max(0, v0 * (1 - k / 6));
+    if (k >= 6) {
+      clearInterval(t);
+      stopSpeaking();
+      a.volume = 1;
+    }
+  }, 30);
+}
+
 export function stopSpeaking() {
   if (audio) {
     audio.onended = null;

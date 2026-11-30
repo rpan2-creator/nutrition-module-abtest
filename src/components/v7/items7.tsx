@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Condition } from "@/lib/session";
 import { TaskFrame, type TaskApi } from "../v5/TaskFrame";
-import { EnergyLabel, MayaBlocks } from "../v5/tasks1";
+import { EnergyLabel } from "../v5/tasks1";
+import { PORTIONS, Portions } from "../v5/tasks2";
 import { F, FoodCard, Mark, useDrag } from "../v5/kit5";
 import { DragDemo, EASE } from "./learn7";
 
@@ -64,7 +65,7 @@ function P1Board({ api }: { api: TaskApi<P1A> }) {
   const sub: TaskApi<Record<string, number>> = { ...api, answer: tags, set: (t) => (t ? (setTags(t), push(t, most)) : undefined) };
   return (
     <div>
-      <EnergyLabel api={sub} rows={TRAIL} img={F("almonds")} caption="Trail mix, 1 bag (40 g)" />
+      <EnergyLabel api={sub} rows={TRAIL} img={F("trail-mix")} caption="Trail mix, 1 bag (40 g)" />
       <div className="mt-4">
         <p className="text-[14.5px] font-semibold">Which brings the most energy?</p>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -95,7 +96,7 @@ function P1Board({ api }: { api: TaskApi<P1A> }) {
 const PAIRS2 = [
   { id: "fruit", a: { img: "orange", t: "A whole orange" }, b: { img: "orange-juice", t: "A glass of orange juice" }, right: "a", lever: "Whole, not juiced" },
   { id: "grain", a: { img: "cereal", t: "Frosted flakes" }, b: { img: "oatmeal", t: "Oatmeal" }, right: "b", lever: "Whole grain, not refined" },
-  { id: "partner", a: { img: "bagel-jam", t: "Bagel with jam" }, b: { img: "pb-toast", t: "Toast with peanut butter" }, right: "b", lever: "A protein or fat partner" },
+  { id: "partner", a: { img: "toast-jam", t: "White toast with jam" }, b: { img: "toast-pb", t: "White toast with peanut butter" }, right: "b", lever: "A protein or fat partner" },
 ] as const;
 
 export function P2Pairs({ onDone }: Done) {
@@ -169,31 +170,186 @@ function PairsBoard({ api }: { api: TaskApi<Record<string, string>> }) {
   );
 }
 
-/* ─────────────── P3 · Maya's Tuesday ─────────────── */
+/* ─────────────── P3 · Maya's practice day ─────────────── */
+
+const MAYA_PARTS = [
+  { id: "basal", t: "Basal metabolism", sub: "breathing, heartbeat, brain", kcal: 1400, color: "#34437f" },
+  { id: "daily", t: "Daily movement", sub: "walking to class, stairs", kcal: 400, color: "#2c6a4c" },
+  { id: "exercise", t: "Exercise", sub: "workouts, sports", kcal: 0, color: "#b4430f" },
+];
+const PRACTICE_KCAL = 550;
+const EAT = [
+  { id: "same", t: "Eat the same as on Monday", img: "meal" },
+  { id: "more", t: "A bigger lunch, or a snack before practice", img: "banana" },
+  { id: "skip", t: "Skip dinner so she feels light", img: "water" },
+];
+type MayaA = { seg: string | null; eat: string | null };
 
 export function P3Maya({ onDone }: Done) {
   return (
-    <TaskFrame<Record<string, number>>
+    <TaskFrame<MayaA>
       id="P3"
       kc="energy_use"
       variant="inline"
-      prompt="Maya has the same classes on Monday and Tuesday, plus a 90-minute soccer practice on Tuesday. Build her Tuesday."
+      prompt="Maya has the same classes on Monday and Tuesday. On Tuesday she also has a 90-minute soccer practice. Drag the practice onto the part of her energy that grows, then choose how she should eat."
       grade={(a) => {
-        const ok = (a.exercise ?? 1) >= 3 && (a.basal ?? 6) === 6 && Math.abs((a.daily ?? 2) - 2) <= 1;
-        return { correct: ok, headline: ok ? "That's Maya's Tuesday" : "Not quite Maya's Tuesday yet" };
+        const ok = a.seg === "exercise" && a.eat === "more";
+        const n = (a.seg === "exercise" ? 1 : 0) + (a.eat === "more" ? 1 : 0);
+        return { correct: ok, headline: ok ? "That's Maya's Tuesday" : `${n} of 2 steps right` };
       }}
-      hint="Which part of energy use depends on what you do that day, and which stays about the same?"
-      solution={<>Basal metabolism stays at 6, daily movement stays about 2, and exercise grows from 1 to 3 or more.</>}
-      why="Your body's base energy barely changes from day to day, and neither does everyday movement. Practice adds to the exercise part, so Tuesday needs more food: a bigger lunch, or a snack before practice."
+      hint="Which part depends on what Maya does that day, and which stays about the same? Then: if the day uses more energy, what does her plate need?"
+      solution={<>The practice goes into <strong>Exercise</strong>; basal metabolism and daily movement stay about the same. Tuesday uses about {PRACTICE_KCAL} kcal more, so Maya needs <strong>a bigger lunch or a snack before practice</strong>.</>}
+      why="Your base energy barely changes from day to day, and neither does everyday movement. A practice adds to the exercise part, so on a practice day Maya needs more fuel, best eaten before practice, not skipped."
       points={[
         { id: "base", text: "Basal metabolism is the biggest part and stays about the same" },
         { id: "ex", text: "Only the exercise part grows on a practice day" },
-        { id: "food", text: "So Maya needs more energy on Tuesday" },
+        { id: "food", text: "So Maya should eat more that day, e.g. a snack before practice" },
       ]}
-      explainPrompt="Why does only one part change on Tuesday?"
+      explainPrompt="Which idea does your choice use, and why does it help Maya here?"
       onDone={onDone ?? noop}
     >
-      {(api) => <MayaBlocks api={api} />}
+      {(api) => <MayaBoard api={api} />}
+    </TaskFrame>
+  );
+}
+
+function EnergyBar({ add, at, d, zones, revealed }: { add: number; at: string | null; d?: ReturnType<typeof useDrag>; zones?: boolean; revealed?: boolean }) {
+  const total = MAYA_PARTS.reduce((s, p) => s + p.kcal, 0) + add;
+  const max = 2500;
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex h-[64px] overflow-hidden rounded-[16px] bg-cream-2" style={{ width: `calc(${(total / max) * 100}% - 70px)`, transition: "width .7s cubic-bezier(.3,.7,.2,1)" }}>
+        {MAYA_PARTS.map((p) => {
+          const k = p.kcal + (at === p.id ? add : 0);
+          return (
+            <div
+              key={p.id}
+              {...(zones && d ? d.zone(p.id) : {})}
+              className={`drop-zone relative flex min-w-[64px] items-center justify-center border-r-2 border-tray/80 px-1 text-center text-[11.5px] font-semibold leading-tight text-white ${zones ? "border-2" : ""}`}
+              style={{ flexGrow: Math.max(k, 260), flexBasis: 0, background: p.color, transition: "flex-grow .7s cubic-bezier(.3,.7,.2,1)" }}
+            >
+              <span>
+                {p.t}
+                <span className="block text-[11px] font-normal opacity-80">{k ? `≈ ${k} kcal` : "0 kcal"}</span>
+              </span>
+              {revealed && at === p.id && <Mark ok={p.id === "exercise"} className="absolute -top-2 right-1" />}
+            </div>
+          );
+        })}
+      </div>
+      <motion.p key={total} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} className="shrink-0 text-[13px] font-semibold tabular-nums text-muted">≈ {total.toLocaleString()}<br />kcal</motion.p>
+    </div>
+  );
+}
+
+function MayaBoard({ api }: { api: TaskApi<MayaA> }) {
+  const [seg, setSeg] = useState<string | null>(null);
+  const [eat, setEat] = useState<string | null>(null);
+  const d = useDrag(api.locked);
+  const push = (s: string | null, e: string | null) => api.set({ seg: s, eat: e }, !!s && !!e);
+  return (
+    <div className="grid gap-4">
+      <div className="grid items-center gap-3 sm:grid-cols-[92px_1fr]">
+        <div className="flex items-center gap-2 sm:flex-col">
+          <img src="/art/maya-desk.webp" alt="Maya in class" className="illus h-20 w-auto object-contain" />
+          <p className="text-[13px] font-semibold">Monday</p>
+        </div>
+        <EnergyBar add={0} at={null} />
+      </div>
+      <div className="grid items-center gap-3 sm:grid-cols-[92px_1fr]">
+        <div className="flex items-center gap-2 sm:flex-col">
+          <img src="/art/maya-soccer.webp" alt="Maya at soccer practice" className="illus h-20 w-auto object-contain" />
+          <p className="text-[13px] font-semibold">Tuesday</p>
+        </div>
+        <div data-demo="maya" className="relative">
+          <EnergyBar add={seg ? PRACTICE_KCAL : 0} at={seg} d={d} zones revealed={api.revealed} />
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        {!seg ? (
+          <motion.button
+            type="button"
+            {...d.card("practice", "/art/maya-soccer.webp", (z) => {
+              setSeg(z);
+              push(z, eat);
+            })}
+            disabled={api.locked}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex cursor-grab items-center gap-2 rounded-full border-2 border-[#b4430f]/40 bg-tray py-1.5 pl-1.5 pr-4 text-[14px] font-semibold shadow-sm active:cursor-grabbing"
+          >
+            <img src="/art/maya-soccer.webp" alt="" className="illus h-9 w-9 object-contain" />
+            90-min soccer practice · ≈ +{PRACTICE_KCAL} kcal
+          </motion.button>
+        ) : (
+          !api.locked && (
+            <button
+              type="button"
+              onClick={() => {
+                setSeg(null);
+                push(null, eat);
+              }}
+              className="rounded-full border border-line px-3 py-1.5 text-[13px] font-semibold text-muted hover:border-ink hover:text-ink"
+            >
+              Move the practice again
+            </button>
+          )
+        )}
+        <span className="text-[12.5px] text-muted">{seg ? "" : "Drag it onto Tuesday's bar, or tap it and then a part."}</span>
+      </div>
+      <div>
+        <p className="text-[14.5px] font-semibold">So how should Maya eat on Tuesday?</p>
+        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+          {EAT.map((e) => {
+            const on = eat === e.id;
+            return (
+              <button
+                key={e.id}
+                type="button"
+                disabled={api.locked}
+                onClick={() => {
+                  setEat(e.id);
+                  push(seg, e.id);
+                }}
+                className={`relative flex items-center gap-2.5 rounded-[18px] border-2 p-2 text-left text-[13.5px] font-semibold leading-snug transition-[border-color,background-color] duration-200 ${on ? "border-ink bg-cream-2" : "border-transparent bg-porcelain hover:border-ink/25"}`}
+              >
+                <img src={F(e.img)} alt="" className="illus h-11 w-11 shrink-0 object-contain" />
+                {e.t}
+                {api.revealed && (on || (api.solved && e.id === "more")) && <Mark ok={e.id === "more"} className="absolute -right-1.5 -top-1.5" />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {d.ghostEl}
+    </div>
+  );
+}
+
+/* ─────────────── P4 · Size three servings (v6, scored) ─────────────── */
+
+export function P4Portions({ onDone }: Done) {
+  return (
+    <TaskFrame<Record<string, string>>
+      id="P4"
+      kc="portion_estimation"
+      variant="inline"
+      prompt="You measured three servings with your hand. Pick the amount each one is closest to."
+      grade={(a) => {
+        const right = PORTIONS.filter((p) => a[p.id] === p.correct).length;
+        return { correct: right === 3, headline: right === 3 ? "All three sized right" : `${right} of 3 sized right` };
+      }}
+      hint="Count the hand units first, then ask: what does one fist, one palm or one thumb equal?"
+      solution={<>2 fists ≈ 2 cups, 2 palms ≈ 6 oz, 2 thumbs ≈ 2 tbsp.</>}
+      why="Count the hand units and multiply: a fist is about 1 cup, a palm about 3 oz, a thumb about 1 tablespoon. Your hand grows with you, so it's a measuring tool you always have."
+      points={[
+        { id: "units", text: "Fist ≈ 1 cup, palm ≈ 3 oz, thumb ≈ 1 tbsp" },
+        { id: "count", text: "Count the units, then multiply" },
+      ]}
+      explainPrompt="Pick one serving. How did you work out its amount?"
+      onDone={onDone ?? noop}
+    >
+      {(api) => <Portions api={api} />}
     </TaskFrame>
   );
 }
@@ -253,7 +409,7 @@ function HandBoard({ api }: { api: TaskApi<Record<string, string>> }) {
   };
   const free = SERVINGS.filter((s) => !m[s.id]);
   return (
-    <div data-demo="hands" className="relative">
+    <div data-demo="hands" className="relative pt-11">
       {!api.locked && <DragDemo scope="hands" auto={false} />}
       <div className="flex min-h-[112px] flex-wrap justify-center gap-2">
         <AnimatePresence>
@@ -475,7 +631,7 @@ function PantryBoard({ api }: { api: TaskApi<Shelf> }) {
   };
   const take = (food: string, b: string) => upd({ ...s, [food]: (s[food] ?? []).filter((x) => x !== b) });
   return (
-    <div data-demo="pantry" className="relative">
+    <div data-demo="pantry" className="relative pt-11">
       {!api.locked && <DragDemo scope="pantry" />}
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
         {PANTRY.map((p) => {
@@ -493,7 +649,7 @@ function PantryBoard({ api }: { api: TaskApi<Shelf> }) {
         {BUCKETS.map((b) => {
           const inside = PANTRY.filter((p) => (s[p.id] ?? []).includes(b.id));
           return (
-            <div key={b.id} {...d.zone(b.id)} className="drop-zone relative min-h-[170px] rounded-[24px] border-2 border-line bg-porcelain p-2.5">
+            <div key={b.id} {...d.zone(b.id)} className="drop-zone relative min-h-[118px] rounded-[24px] border-2 border-line bg-porcelain p-2.5 sm:min-h-[170px]">
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-full" style={{ background: b.color }} />
                 <p className="text-[14px] font-semibold leading-tight">{b.t}</p>

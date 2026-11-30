@@ -2,6 +2,7 @@
 
 import { coachSay } from "@/lib/coach";
 import { GATE_NUDGE_MS, SLIDE_LINES } from "@/content/coach";
+import { stopSpeaking } from "@/lib/voice";
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -83,11 +84,26 @@ export function LearnSlides({ id, slides, onDone, open = false }: { id: string; 
   // on a locked slide, a nudge after a few seconds if the learner hasn't started
   const gate = slides[i].gate;
   const isCleared = !!cleared[i];
+  // if the learner hasn't done anything for a while on a locked slide, Bo offers a nudge (once)
   useEffect(() => {
     if (!gate || isCleared || open) return;
-    const t = setTimeout(() => coachSay({ id: `gate-${id}-${i}`, text: `${gate}.`, mood: "encourage", gesture: "point", target: '[data-gate-target]' }), GATE_NUDGE_MS);
-    return () => clearTimeout(t);
-  }, [gate, isCleared, open, i]);
+    let last = performance.now();
+    let said = false;
+    const act = () => (last = performance.now());
+    window.addEventListener("pointerdown", act, { passive: true });
+    window.addEventListener("keydown", act);
+    const t = setInterval(() => {
+      if (said || performance.now() - last < GATE_NUDGE_MS) return;
+      said = true;
+      const l = SLIDE_LINES[`${id}:${i}`];
+      coachSay({ id: `nudge-${id}-${i}`, text: l?.nudge ?? `${gate}.`, mood: "think", gesture: "think", target: l?.target });
+    }, 1500);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener("pointerdown", act);
+      window.removeEventListener("keydown", act);
+    };
+  }, [gate, isCleared, open, i, id]);
 
   // once the gate opens, say so and make Next pulse
   const wasLocked = useRef(false);
@@ -97,14 +113,16 @@ export function LearnSlides({ id, slides, onDone, open = false }: { id: string; 
     if (!isCleared) wasLocked.current = true;
     else if (wasLocked.current) {
       wasLocked.current = false;
-      coachSay({ id: "gate-open", text: "Nice. Press Next when you're ready.", mood: "happy", gesture: "nod", target: "[data-next-slide]" });
+      const dl = SLIDE_LINES[`${id}:${i}`]?.done;
+      coachSay(dl ? { id: `done-${id}-${i}`, text: dl, mood: "happy", gesture: "nod", target: "[data-next-slide]" } : { id: "gate-open", text: "Nice. Press Next when you're ready.", mood: "happy", gesture: "nod", target: "[data-next-slide]" });
       setNudge(true);
       const t = setTimeout(() => setNudge(false), 1600);
       return () => clearTimeout(t);
     }
-  }, [gate, isCleared, open]);
+  }, [gate, isCleared, open, id, i]);
 
   function go(n: number) {
+    stopSpeaking();
     track({ phase: "learn", screen: id, event_type: "click", item_id: `${id}-slide-${i + 1}`, duration_ms: performance.now() - enteredAt.current, meta: { action: n > i ? "next" : "back", to: n + 1 } });
     enteredAt.current = performance.now();
     seen.current.add(n);
@@ -118,6 +136,7 @@ export function LearnSlides({ id, slides, onDone, open = false }: { id: string; 
   return (
     <div>
       <div className="relative min-h-[420px] overflow-hidden rounded-[32px] bg-tray">
+        <div data-bo-spot={`slide-${id}-${i}`} className="pointer-events-none absolute right-6 top-6 hidden h-[118px] w-[330px] xl:block" aria-hidden />
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={i}
@@ -127,14 +146,18 @@ export function LearnSlides({ id, slides, onDone, open = false }: { id: string; 
             transition={{ duration: 0.45, ease: [0.3, 0.7, 0.2, 1] }}
             className={`grid gap-8 p-6 sm:p-10 ${s.wide ? "" : `lg:grid-cols-[1.05fr_1fr] ${s.top ? "lg:items-start" : "lg:items-center"}`}`}
           >
-            <div className={s.wide ? "max-w-3xl" : ""}>
-              <p className="text-[13px] font-medium text-muted">
-                Learn · {i + 1} of {slides.length}
-              </p>
-              <h3 className="font-display mt-2 text-[clamp(26px,3.2vw,38px)] font-bold leading-[1.02]">{s.title}</h3>
-              <div className="mt-4 grid gap-4 text-[16.5px] leading-relaxed">{s.body}</div>
+            <div className={s.wide ? "" : ""}>
+              <div className={`flex items-start justify-between gap-4 ${s.wide ? "xl:min-h-[100px] xl:pr-[300px]" : ""}`}>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-medium text-muted">
+                    Learn · {i + 1} of {slides.length}
+                  </p>
+                  <h3 className="font-display mt-2 text-[clamp(26px,3.2vw,38px)] font-bold leading-[1.02]">{s.title}</h3>
+                </div>
+              </div>
+              <div className={`mt-4 grid gap-4 text-[16.5px] leading-relaxed ${s.wide ? "max-w-3xl" : ""}`}>{s.body}</div>
             </div>
-            {visual && <div className={s.wide ? "min-w-0" : `flex justify-center ${s.top ? "items-start" : "items-center"}`}>{visual}</div>}
+            {visual && <div className={s.wide ? "min-w-0" : `flex justify-center xl:pt-[120px] ${s.top ? "items-start" : "items-center"}`}>{visual}</div>}
           </motion.div>
         </AnimatePresence>
       </div>

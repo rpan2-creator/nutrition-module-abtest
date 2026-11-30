@@ -5,17 +5,17 @@ import type { Condition } from "@/lib/session";
 import { AutoDone, Chain, Note, Term } from "./kit";
 import type { Slide } from "./kit";
 import { HandCards } from "./activities";
-import { FourBuckets, Sources, SRC, ThreeParts } from "./v2";
+import { FourBuckets, SameBucketPairs, Sources, SRC, ThreeParts } from "./v2";
 import { HiddenPlates } from "./v3";
 import { MacroExplorer } from "./teach";
-import { CalorieCompare, DaySimulator, SRC2, Takeaways } from "./teach2";
+import { CalorieCompare, ClaimCards, DaySimulator, FatSort, SRC2, Takeaways } from "./teach2";
 import { BodyJourney } from "../v5/learn5";
 import { AlexProteinTask, ExamBreakfastTask } from "../v5/tasks1";
-import { RileyTask } from "../v5/tasks2";
+import { LeeTask, RileyTask } from "../v5/tasks2";
 import { PlanDayTask } from "../v5/tasks3";
-import { WaterLesson } from "../v5/practice5";
+import { SupplementsLesson, WaterLesson } from "../v5/practice5";
 import { FiberVolume, KeepOrUse, NutrientShelf, ProteinSpread, SlowLab } from "../v7/learn7";
-import { P1Label, P2Pairs, P3Maya, P4Hands, P5Claims, T1Pantry } from "../v7/items7";
+import { P1Label, P2Pairs, P3Maya, P4Portions, T1Pantry } from "../v7/items7";
 
 /*
   v7 module: five big ideas (INSIDE · LAST · NEED · PLATE · LIVE).
@@ -310,38 +310,18 @@ export const LESSONS: Lesson[] = [
           </div>
         ),
       },
-      {
-        title: "Water changes with your day",
-        top: true,
-        gate: "Try the color check and open three foods",
-        body: (
-          <>
-            <p>
-              Sweat raises how much you need. A general reference for adults is about <strong>2.7 liters a day for women and 3.7 for men</strong>, counting the water in food
-              and all drinks. It&rsquo;s a reference, not a target to hit.
-            </p>
-            <Term word="On a practice day">Drink some in the hours before, sip during, and drink after to replace what you sweated.</Term>
-            <Sources items={[SRC2.water, SRC2.waterNASEM]} />
-          </>
-        ),
-        visual: (done) => (
-          <div data-coach="water" className="w-full">
-            <WaterLesson onDone={done} />
-          </div>
-        ),
-      },
     ],
     tryTitle: "Spread Alex's protein",
     Try: ({ condition, onDone }) => <Chain onDone={onDone} steps={[(d) => <AlexProteinTask condition={condition} onDone={d} />]} />,
   },
 
-  /* ───────── Big idea 4 · PLATE ───────── */
+  /* ───────── Big idea 4 ───────── */
   {
     id: "i4-plate",
     chapter: 3,
     short: "How much is on the plate",
     title: "How much is on the plate",
-    minutes: 5,
+    minutes: 7,
     slides: [
       {
         title: "Same calories, different food",
@@ -352,7 +332,7 @@ export const LESSONS: Lesson[] = [
             <Note>
               Big idea 4: <em>calories tell you how much energy, not what comes with it, and amounts matter.</em>
             </Note>
-            <p>Two foods with the same calories can bring very different amounts of protein and fiber, and keep you full for very different lengths of time.</p>
+            <p>Two foods with the same calories can bring very different amounts of protein, fiber and vitamins — and keep you full for very different lengths of time.</p>
             <Sources items={[SRC.fdc]} />
           </>
         ),
@@ -363,11 +343,43 @@ export const LESSONS: Lesson[] = [
         ),
       },
       {
+        title: "Same shelf, very different food",
+        body: (
+          <>
+            <p>Foods that sit side by side in the store can be very different inside. For each pair, guess which has more, then check the number.</p>
+            <Note>The name and the shelf don&rsquo;t tell you everything; one portion&rsquo;s numbers do.</Note>
+          </>
+        ),
+        visual: (
+          <div data-coach="pairs" className="w-full">
+            <SameBucketPairs />
+          </div>
+        ),
+      },
+      {
+        title: "Not all fat is the same",
+        top: true,
+        gate: "Sort all seven foods, then check",
+        body: (
+          <>
+            <p>Fat isn&rsquo;t the enemy — you need it. But there are two main kinds. A quick test: is it liquid or solid at room temperature?</p>
+            <Term word="Unsaturated vs saturated">Unsaturated fats (oils, nuts, fish, avocado) are linked with better heart health. Saturated fats (butter, fatty meat, cheese) are better kept smaller.</Term>
+            <Sources items={[SRC2.satfat]} />
+          </>
+        ),
+        visual: (done) => (
+          <div data-coach="fats" className="w-full">
+            <FatSort onDone={done} />
+          </div>
+        ),
+      },
+      {
         title: "Your hand is a measuring tool",
         gate: "Open all four hand cards",
         body: (
           <>
             <p>In a dining hall there&rsquo;s no label, but your hand is always with you. These are rough references for sizing a plate, not how much you should eat.</p>
+            <p className="text-[15px] text-muted">Hand sizes differ. Compare your fist with a measuring cup once, so you know what yours means.</p>
             <Sources items={[SRC.portions]} />
           </>
         ),
@@ -378,22 +390,22 @@ export const LESSONS: Lesson[] = [
         ),
       },
       {
-        title: "Your turn: measure by hand",
+        title: "Your turn: size three servings",
         wide: true,
         gate: "Finish the practice to continue",
-        body: <p>Match each serving to the hand that measures it.</p>,
+        body: <p>Now use the hand guide. Count the hand units, then turn them into an amount.</p>,
         visual: (done) => (
-          <div data-coach="p4" className="w-full">
-            <P4Hands onDone={done} />
+          <div data-coach="portions" className="w-full">
+            <P4Portions onDone={done} />
           </div>
         ),
       },
       {
-        title: "Energy you can't see",
+        title: "Two plates that look the same",
         body: (
           <>
             <p>Plate B was stir-fried in about 2 tablespoons of oil. It looks almost the same as plate A, but carries about 60% more energy.</p>
-            <Note>Oil, creamy sauces, dressings and sweet drinks are small in size and big in energy. Olive oil and lemon instead of a creamy dressing is lighter, and it&rsquo;s unsaturated fat.</Note>
+            <Note>Oil, creamy sauces, dressings and sweet drinks are small in size and big in energy. When you size a plate, ask what it was cooked in or topped with.</Note>
           </>
         ),
         visual: (
@@ -404,16 +416,18 @@ export const LESSONS: Lesson[] = [
       },
     ],
     tryTitle: "Lighten Riley's lunch",
-    Try: ({ condition, onDone }) => <Chain onDone={onDone} steps={[(d) => <RileyTask condition={condition} onDone={d} />]} />,
+    Try: ({ condition, onDone }) => (
+      <Chain onDone={onDone} steps={[(d) => <RileyTask condition={condition} onDone={d} />]} />
+    ),
   },
 
-  /* ───────── Big idea 5 · LIVE ───────── */
+  /* ───────── Big idea 5 ───────── */
   {
     id: "i5-live",
     chapter: 4,
     short: "Real life",
     title: "Real life",
-    minutes: 5,
+    minutes: 7,
     slides: [
       {
         title: "Timing: what's coming next?",
@@ -422,10 +436,10 @@ export const LESSONS: Lesson[] = [
         body: (
           <>
             <Note>
-              Big idea 5: <em>put it together for your day</em>: when you last ate, and what&rsquo;s coming next.
+              Big idea 5: <em>what helps depends on your day</em> — when you last ate, and what&rsquo;s coming next.
             </Note>
             <p>
-              Many people do well eating about every 4 hours. Jamie has class 9–12 and 1–4, soccer 5–7, and bed at 11, and right now skips breakfast and eats a huge late
+              Many people do well eating about every 4 hours. Jamie has class 9–12 and 1–4, soccer 5–7, and bed at 11 — and right now skips breakfast and eats a huge late
               dinner. Drag, add and resize meals and watch the energy line.
             </p>
             <Sources items={[SRC.timing, SRC.breakfast]} />
@@ -438,25 +452,75 @@ export const LESSONS: Lesson[] = [
         ),
       },
       {
-        title: "Your turn: heard on campus",
-        wide: true,
-        gate: "Finish the practice to continue",
+        title: "Water: how much, when, and how to tell",
+        top: true,
+        gate: "Try the color check and open three foods",
         body: (
           <>
-            <p>Advice from friends, coaches and the internet. Each claim can be checked with one big idea from earlier.</p>
-            <Note tone="warn">This module doesn&rsquo;t recommend any supplement or dose. For that, ask a doctor or a Registered Dietitian.</Note>
-            <Sources items={[SRC2.creatine, SRC2.vitamins]} />
+            <p>
+              Water needs differ a lot from person to person and day to day — heat, sweat and activity all raise them. A general reference for adults is about{" "}
+              <strong>2.7 liters a day for women and 3.7 for men</strong>, counting the water in food and all drinks.
+            </p>
+            <Term word="On a practice day">
+              Drink some water in the couple of hours before, sip during, and drink after to replace what you sweated. Spread it through the day instead of chugging it at
+              night.
+            </Term>
+            <Sources items={[SRC2.water, SRC2.waterNASEM]} />
           </>
         ),
         visual: (done) => (
-          <div data-coach="p5" className="w-full">
-            <P5Claims onDone={done} />
+          <div data-coach="water" className="w-full">
+            <WaterLesson onDone={done} />
+          </div>
+        ),
+      },
+      {
+        title: "Supplements: food first",
+        top: true,
+        gate: "Flip at least four cards",
+        body: (
+          <>
+            <p>
+              Supplements can fill a <em>specific</em> gap — but they don&rsquo;t replace meals, vegetables or sleep. Most students who eat a varied diet don&rsquo;t need any.
+            </p>
+            <Note tone="warn">This module doesn&rsquo;t recommend any supplement or dose. If you think you need one, ask a doctor or a Registered Dietitian.</Note>
+            <Sources items={[SRC2.vitamins, SRC2.exercise, SRC2.vitd]} />
+          </>
+        ),
+        visual: (done) => (
+          <div data-coach="supps" className="w-full">
+            <SupplementsLesson onDone={done} />
+          </div>
+        ),
+      },
+      {
+        title: "Heard on campus",
+        top: true,
+        gate: "Judge all four claims",
+        body: (
+          <>
+            <p>Real life also means advice from friends, coaches and the internet. Use what you&rsquo;ve learned to judge each claim.</p>
+            <Note tone="warn">This module doesn&rsquo;t recommend any supplement or dose. For that, ask a doctor or a Registered Dietitian.</Note>
+            <Sources items={[SRC2.creatine, SRC2.exercise]} />
+          </>
+        ),
+        visual: (done) => (
+          <div data-coach="claims" className="w-full">
+            <ClaimCards onDone={done} />
           </div>
         ),
       },
     ],
-    tryTitle: "Plan Jamie's whole day",
-    Try: ({ condition, onDone }) => <Chain onDone={onDone} steps={[(d) => <PlanDayTask condition={condition} onDone={d} />]} />,
+    tryTitle: "Plan Jamie's whole day, then help Lee",
+    Try: ({ condition, onDone }) => (
+      <Chain
+        onDone={onDone}
+        steps={[
+          (d) => <PlanDayTask condition={condition} onDone={d} />,
+          (d) => <LeeTask condition={condition} onDone={d} />,
+        ]}
+      />
+    ),
   },
 
   /* ───────── Wrap-up ───────── */

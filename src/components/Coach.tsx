@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { onCoach, TRACK_EVT, type CoachLine, type Gesture, type Mood } from "@/lib/coach";
 import { track } from "@/lib/track";
 import type { TrackEvent } from "@/lib/track";
-import { hasChosen, isMuted, onMuteChange, setMuted, sfx, speak, stopSpeaking, unlock } from "@/lib/voice";
+import { fadeStop, hasChosen, isMuted, onMuteChange, setMuted, sfx, speak, stopSpeaking, unlock } from "@/lib/voice";
 import { Bowl, type BoReact } from "./BoArt";
 
 /*
@@ -25,7 +25,7 @@ const SIZE = 84;
 const SIZE_SM = 58;
 const GLIDE = { duration: 1.1, ease: [0.45, 0, 0.2, 1] as const };
 
-type Pos = { left: number; top: number; flip: boolean; rail: boolean };
+type Pos = { left: number; top: number; flip: boolean; rail: boolean; spot?: string; sw?: number; stop?: number };
 type Home = { left: number; width: number; top: number; bottom: number } | null;
 
 /** The free space in the sidebar under the course outline (large screens). */
@@ -38,6 +38,27 @@ function homeRegion(): Home {
   const bottom = window.innerHeight - 14;
   if (bottom - top < 90) return null;
   return { left: aside.left, width: aside.width, top, bottom };
+}
+
+/** A place reserved for Bo inside the lesson layout (slide or task header), if one is in view. */
+function findSpot(size: number, prefer?: string): Pos | null {
+  if (window.innerWidth < 1280) return null;
+  const vh = window.innerHeight;
+  const ok = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.top >= 70 && r.bottom <= vh - 8 ? r : null;
+  };
+  let best: { el: Element; r: DOMRect } | null = null;
+  for (const el of Array.from(document.querySelectorAll("[data-bo-spot]"))) {
+    const r = ok(el);
+    if (!r) continue;
+    if (prefer && el.getAttribute("data-bo-spot") === prefer) return toPos(el, r, size);
+    if (!best || r.top < best.r.top) best = { el, r };
+  }
+  return best ? toPos(best.el, best.r, size) : null;
+}
+function toPos(el: Element, r: DOMRect, size: number): Pos {
+  return { left: r.left, top: r.top + (r.height - size) / 2, flip: false, rail: false, spot: el.getAttribute("data-bo-spot") ?? "", sw: r.width, stop: r.top };
 }
 
 /** Bo's resting spot: the sidebar if there's room, else a free corner. */
@@ -113,33 +134,58 @@ export function Coach() {
     return onMuteChange(setMutedState);
   }, []);
 
-  /* rest position: on mount, resize, and after scrolling stops */
+  /* where Bo stands: a reserved spot in the layout if one is in view, else the sidebar, else a corner */
+  const posRef = useRef<Pos | null>(null);
+  const [walking, setWalking] = useState(false);
+  const [instant, setInstant] = useState(false);
+  const walkT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const settle = useCallback(() => {
-    if (pointingRef.current) return;
+    if (pointingRef.current && !posRef.current?.spot) return;
     const s = window.innerWidth >= 640 ? SIZE : SIZE_SM;
     setSize(s);
-    let p = restPos(s, sideRef.current);
-    if (!p.rail && covers(p, s)) {
-      sideRef.current = !sideRef.current;
-      const q = restPos(s, sideRef.current);
-      if (!covers(q, s)) p = q;
-      else {
+    let p: Pos | null = findSpot(s, posRef.current?.spot);
+    if (!p) {
+      p = restPos(s, sideRef.current);
+      if (!p.rail && covers(p, s)) {
         sideRef.current = !sideRef.current;
-        setDim(true);
-      }
+        const q = restPos(s, sideRef.current);
+        if (!covers(q, s)) p = q;
+        else {
+          sideRef.current = !sideRef.current;
+          setDim(true);
+        }
+      } else setDim(false);
     } else setDim(false);
-    setPos(p);
+    const prev = posRef.current;
+    const same = !!prev && ((prev.spot && prev.spot === p.spot) || (!prev.spot && !p.spot && Math.abs(prev.left - p.left) < 2));
+    const far = !prev || Math.hypot(prev.left - p.left, prev.top - p.top) > 60;
+    setInstant(!!same);
+    if (!same && far && prev) {
+      setWalking(true);
+      clearTimeout(walkT.current);
+      walkT.current = setTimeout(() => setWalking(false), 1150);
+    }
+    if (!prev || Math.abs(prev.left - p.left) > 0.5 || Math.abs(prev.top - p.top) > 0.5 || prev.spot !== p.spot) {
+      if (pointingRef.current && prev?.spot) p = { ...p, flip: prev.flip };
+      posRef.current = p;
+      setPos(p);
+    }
   }, []);
   useEffect(() => {
     settle();
-    let t: ReturnType<typeof setTimeout>;
+    let raf = 0;
     const onScroll = () => {
-      clearTimeout(t);
-      t = setTimeout(settle, 220);
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        settle();
+      });
     };
+    const iv = setInterval(settle, 600); // slides and tasks appear without scrolling
     window.addEventListener("resize", settle);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      clearInterval(iv);
       window.removeEventListener("resize", settle);
       window.removeEventListener("scroll", onScroll);
     };
@@ -149,6 +195,11 @@ export function Coach() {
     setPointing(false);
     pointingRef.current = false;
     setAim(0);
+    if (posRef.current?.spot) {
+      const p = { ...posRef.current, flip: false };
+      posRef.current = p;
+      setPos(p);
+    }
     settle();
   }, [settle]);
 
@@ -159,6 +210,7 @@ export function Coach() {
       const el = e.target as HTMLElement;
       if (el.closest?.("[data-bo]")) return;
       if (el.closest?.("main")) {
+        if (el.closest?.('[style*="touch-action"]') || el.closest?.("textarea, input")) fadeStop();
         setBusy(true);
         clearTimeout(t);
         t = setTimeout(() => setBusy(false), 2600);
@@ -212,7 +264,23 @@ export function Coach() {
       const s = sizeRef.current;
       const rest = restPos(s, sideRef.current);
       const home = homeRegion();
-      if (r && visible && !reduce && rest.rail && home && !askRef.current) {
+      const cur = posRef.current;
+      if (r && visible && !reduce && cur?.spot) {
+        // standing in its spot: turn toward the thing and point with the spoon
+        const cx = cur.left + s / 2;
+        const cy = cur.top + s * 0.58;
+        const tx = Math.min(Math.max(r.left + 24, cx - 400), r.right - 24);
+        const ty = Math.min(Math.max(r.top + 24, cy + 40), r.bottom - 24);
+        const flip = tx < cx;
+        const ang = (Math.atan2(ty - cy, Math.abs(tx - cx)) * 180) / Math.PI;
+        const p2 = { ...cur, flip };
+        posRef.current = p2;
+        setPos(p2);
+        setAim(Math.max(-60, Math.min(70, ang)));
+        setPointing(true);
+        pointingRef.current = true;
+        later(goHome, 5200);
+      } else if (r && visible && !reduce && rest.rail && home && !askRef.current) {
         // glide (within the sidebar) toward the target's height, then point across at it
         const top = Math.min(Math.max(home.top, r.top + Math.min(r.height, 200) / 2 - s / 2), home.bottom - s);
         setPos({ ...rest, top });
@@ -232,7 +300,16 @@ export function Coach() {
     [reduce, goHome],
   );
 
-  useEffect(() => onCoach(say), [say]);
+  // lines that arrive in a burst (fast clicking): only the last one is said
+  const pend = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(
+    () =>
+      onCoach((l) => {
+        clearTimeout(pend.current);
+        pend.current = setTimeout(() => say(l), 220);
+      }),
+    [say],
+  );
 
   /* small reactions to answers inside teaching activities (no words) */
   useEffect(() => {
@@ -278,7 +355,10 @@ export function Coach() {
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
   let bub: React.CSSProperties;
   let tail: "left" | "bottom";
-  if (home && pos.rail) {
+  if (pos.spot && pos.sw) {
+    bub = { left: pos.left + size + 6, top: (pos.stop ?? pos.top) + 2, width: pos.sw - size - 6 };
+    tail = "left";
+  } else if (home && pos.rail) {
     const roomAbove = pos.top - home.top;
     if (roomAbove >= 96) {
       bub = { left: home.left, width: home.width, bottom: vh - pos.top + 8 };
@@ -296,7 +376,7 @@ export function Coach() {
   return (
     <>
       <AnimatePresence>
-        {open && line && !hidden && !ask && (
+        {open && line && !hidden && !ask && !(busy && !pos.spot && !pos.rail) && (
           <motion.div
             key={line.text}
             role="status"
@@ -333,7 +413,7 @@ export function Coach() {
 
       {/* first visit: ask about the voice */}
       <AnimatePresence>
-        {ask && !hidden && pos.rail && home && (
+        {ask && !hidden && home && (
           <motion.div
             data-bo
             initial={{ opacity: 0, y: 10 }}
@@ -355,14 +435,14 @@ export function Coach() {
             </div>
           </motion.div>
         )}
-        {ask && !hidden && !(pos.rail && home) && (
+        {ask && !hidden && !home && (
           <motion.div
             data-bo
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.4, ease: [0.3, 0.7, 0.2, 1] }}
-            style={pos.left > vw / 2 ? { right: 12, bottom: vh - pos.top + 8 } : { left: 12, bottom: vh - pos.top + 8 }}
+            style={pos.left > vw / 2 ? { right: 12, bottom: vh - restPos(size).top + 8 } : { left: 12, bottom: vh - restPos(size).top + 8 }}
             className="fixed z-50 flex items-center gap-1 rounded-full border border-line bg-tray py-1 pl-1 pr-1 shadow-[0_12px_28px_-16px_rgba(42,6,6,0.55)]"
           >
             <button onClick={() => voiceOn()} className="rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-semibold text-white">
@@ -380,10 +460,15 @@ export function Coach() {
         className="group pointer-events-none fixed z-50"
         initial={false}
         animate={{ left: pos.left, top: hidden ? (typeof window !== "undefined" ? window.innerHeight : 800) - size * 0.42 : pos.top, opacity: quiet || dim ? 0.45 : 1, scale: quiet ? 0.88 : 1 }}
-        transition={reduce ? { duration: 0 } : GLIDE}
+        transition={reduce || instant ? { duration: 0, opacity: { duration: 0.4 }, scale: { duration: 0.4 } } : GLIDE}
         style={{ width: size, height: size }}
       >
-        <motion.div className="h-full w-full" animate={reduce || pointing ? { y: 0 } : { y: [0, -3, 0] }} transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}>
+        <motion.div
+          className="h-full w-full"
+          style={{ transformOrigin: "50% 95%" }}
+          animate={reduce ? { y: 0 } : walking ? { y: [0, -4, 0, -4, 0, -4, 0], rotate: [0, -5, 0, 5, 0, -4, 0] } : pointing ? { y: 0, rotate: 0 } : { y: [0, -3, 0], rotate: 0 }}
+          transition={walking ? { duration: 1.1, ease: "easeInOut" } : { duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
+        >
           <motion.button
             type="button"
             className="pointer-events-auto relative block h-full w-full rounded-full"

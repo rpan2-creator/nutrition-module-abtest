@@ -181,7 +181,7 @@ export default function StartPage() {
         <ol className="mt-4 grid grid-cols-3 gap-2 text-center text-[13.5px]" aria-label="How the 40 minutes go">
           {[
             ["Pre-check", "about 5 min"],
-            ["Five big ideas", "about 25–30 min"],
+            ["Five big ideas", "about 30 min"],
             ["Post-check", "about 5 min"],
           ].map(([t, m], k) => (
             <motion.li

@@ -6,6 +6,7 @@ import type { Condition } from "@/lib/session";
 import type { KC } from "@/content/kcs";
 import { track } from "@/lib/track";
 import { coachSay } from "@/lib/coach";
+import { TASK_INTRO } from "@/content/coach";
 import { VersionPill } from "@/components/ab/version";
 
 /*
@@ -61,13 +62,14 @@ export function TaskFrame<T>({
   grade,
   hint = "Look again at what the question asks, and change what doesn't fit.",
   solution,
-  explainPrompt = "Before you see how it went: why did you choose this?",
+  explainPrompt = "Which idea does your choice use, and why does it help here?",
   scaffold,
   why,
   points,
   onDone,
   lockLabel,
   variant = "card",
+  explain = true,
 }: {
   id: string;
   kc: KC;
@@ -87,10 +89,12 @@ export function TaskFrame<T>({
   onDone: () => void;
   lockLabel?: string;
   variant?: "card" | "inline";
+  /** false = identical for both versions (no writing step), e.g. the transfer task. */
+  explain?: boolean;
 }) {
   const ctxCond = useCondition();
   const condition = condProp ?? ctxCond;
-  const writes = condition === "B";
+  const writes = condition === "B" && explain;
   const inline = variant === "inline";
   const [answer, setAnswer] = useState<T | null>(null);
   const [ready, setReady] = useState(false);
@@ -109,7 +113,25 @@ export function TaskFrame<T>({
   useEffect(() => {
     shownAt.current = performance.now();
     stageAt.current = performance.now();
-  }, []);
+    const intro = TASK_INTRO[id];
+    if (!intro) return;
+    const t = setTimeout(() => coachSay({ id: `task-${id}`, text: intro, mood: "neutral", gesture: "point", target: `[data-coach="task-${id}"]` }), 900);
+    return () => clearTimeout(t);
+  }, [id]);
+  // a gentle nudge if nothing has happened on this item for a while
+  const edited = useRef(performance.now());
+  useEffect(() => {
+    if (phase !== "answer") return;
+    let said = false;
+    const t = setInterval(() => {
+      if (said || performance.now() - edited.current < 25000) return;
+      const el = document.querySelector(`[data-coach="task-${id}"]`)?.getBoundingClientRect();
+      if (!el || el.bottom < 0 || el.top > window.innerHeight) return;
+      said = true;
+      coachSay({ id: "task-idle", text: "Take your time. Try one change, and see what happens.", mood: "encourage", gesture: "nod" });
+    }, 2000);
+    return () => clearInterval(t);
+  }, [phase, id]);
 
   const finished = phase === "reveal" || phase === "done";
   const solved = finished && !!verdict && !verdict.correct;
@@ -123,6 +145,7 @@ export function TaskFrame<T>({
     set: (a, r) => {
       if (phase !== "answer") return;
       edits.current++;
+      edited.current = performance.now();
       setAnswer(a);
       setReady(r);
     },
@@ -134,7 +157,7 @@ export function TaskFrame<T>({
     stageAt.current = now;
     if (writes && !wrote) {
       setPhase("explain");
-      coachSay({ id: "explain", text: "Before you see how it went, tell me why you chose that.", mood: "think", gesture: "write" });
+      coachSay({ id: "explain", text: "Before you see how it went, tell me which idea you used, and why.", mood: "think", gesture: "write" });
       setTimeout(() => {
         writeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
         writeRef.current?.focus({ preventScroll: true });
@@ -331,7 +354,7 @@ export function TaskFrame<T>({
   if (inline)
     return (
       <div data-coach={`task-${id}`} className="w-full rounded-[26px] bg-tray p-4 shadow-[0_1px_0_rgba(17,0,0,0.04)] sm:p-5" aria-labelledby={`${id}-title`}>
-        <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="mb-3 flex flex-col-reverse items-start justify-between gap-2 sm:flex-row sm:gap-3">
           <p id={`${id}-title`} className="text-[16px] font-semibold leading-snug">
             {prompt}
           </p>
@@ -343,7 +366,8 @@ export function TaskFrame<T>({
 
   return (
     <section className="relative overflow-hidden rounded-[30px] bg-tray shadow-[0_1px_0_rgba(17,0,0,0.04)]" aria-labelledby={`${id}-title`}>
-      <div data-coach={`task-${id}`} className="relative border-b border-line bg-cream-2/70 px-5 pb-5 pt-5 sm:px-8 sm:pt-6">
+      <div data-coach={`task-${id}`} className="relative border-b border-line bg-cream-2/70 px-5 pb-5 pt-5 sm:px-8 sm:pt-6 xl:pr-[370px]">
+        <div data-bo-spot={`task-${id}`} className="pointer-events-none absolute right-6 top-5 hidden h-[118px] w-[330px] xl:block" aria-hidden />
         <div className="flex items-start gap-4">
           {portrait && (
             <motion.img
@@ -358,7 +382,7 @@ export function TaskFrame<T>({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
               {who && <p className="text-[14px] font-semibold text-red-2">{who}</p>}
-              <VersionPill v={condition} className="shrink-0" />
+              {explain && <VersionPill v={condition} className="shrink-0" />}
             </div>
             {scenario && <div className="mt-1.5 text-[16px] leading-relaxed">{scenario}</div>}
           </div>

@@ -614,7 +614,7 @@ const CLAIMS = [
     id: "yellow",
     claim: "“Bright yellow urine after a B-vitamin pill means it's really working.”",
     verdict: "false" as const,
-    why: "False. That's extra vitamin B2 leaving your body — the water-soluble vitamins you don't use get flushed out. Remember idea 2.",
+    why: "False. That's extra vitamin B2 leaving your body — the water-soluble vitamins you don't use get flushed out. Remember big idea 3.",
     src: "vitamins" as const,
   },
 ];
@@ -697,9 +697,9 @@ export function ClaimCards({ onDone }: { onDone?: () => void }) {
 export const BIG_IDEAS = [
   { n: 1, t: "What's in your food", a: "Most foods play several roles. Fat has 9 kcal per gram; carbohydrate and protein have 4. Small nutrients do big jobs.", img: "/food/milk.webp" },
   { n: 2, t: "What makes a meal last", a: "Keep the carbohydrate, slow it down: whole not juiced, whole grain, and a protein, fat or fiber partner.", img: "/food/oatmeal.webp" },
-  { n: 3, t: "What your body needs", a: "Protein and vitamin C aren't saved for later, so spread them out. Practice days need more fuel and water.", img: "/food/egg.webp" },
+  { n: 3, t: "What your body needs", a: "Protein and vitamin C aren't saved for later, so spread them out. A practice day needs more fuel.", img: "/food/egg.webp" },
   { n: 4, t: "How much is on the plate", a: "Same calories, different nutrients. Size it with your hand; watch oil, sauces and sweet drinks.", img: "/food/olive-oil.webp" },
-  { n: 5, t: "Real life", a: "What helps depends on when you last ate and what's next. Check claims with the four ideas above.", img: "/food/banana.webp" },
+  { n: 5, t: "Real life", a: "What helps depends on when you last ate and what's next. Water around practice; supplements don't replace food. Check claims with the ideas above.", img: "/food/banana.webp" },
 ];
 
 export function Takeaways() {

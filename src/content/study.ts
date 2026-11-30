@@ -12,7 +12,7 @@ export const STUDY_INFO = {
   purpose:
     "You are invited to take part in a research study that examines how college students learn practical nutrition from an interactive online module. The study is being conducted as part of a graduate course at Carnegie Mellon University.",
   whatYouDo:
-    "Answer a short pre-check (about 5 minutes), work through an interactive nutrition module (about 25–30 minutes), and answer a short post-check (about 5 minutes). It takes about 40 minutes in one sitting. Everyone gets the same lessons; you will be randomly assigned to one of two versions of some practice steps.",
+    "Answer a short pre-check (about 5 minutes), work through an interactive nutrition module (about 30 minutes), and answer a short post-check (about 5 minutes). It takes about 40 minutes in one sitting. Everyone gets the same lessons; you will be randomly assigned to one of two versions of some practice steps.",
   risks: "None beyond everyday computer use. The module is general education, not personal nutrition or medical advice.",
   privacy:
     "We do not ask for your name or email. Your answers, clicks and time on each screen are saved under a random ID and reported only as group averages.",

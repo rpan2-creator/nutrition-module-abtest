@@ -738,7 +738,9 @@ export function LeeTask({ condition, onDone }: P) {
           ],
         };
       }}
-      scaffold="Think: is the teammate's advice right for this situation → what does practice need → what's missing from lunch."
+      explain={false}
+      hint="Is the teammate's advice right before a two-hour practice? Think about what the lunch is missing, rather than what to remove."
+      solution={<>Keep the pasta, add a palm of chicken and a fist of broccoli. A banana around 4 pm also helps. Don&rsquo;t cut the pasta or add a soda.</>}
       why="Before a long, hard practice, carbohydrate is the fuel — and the body only stores a small amount — so the teammate's advice is wrong here. What the lunch is missing is protein and fiber, which make it last. Adding what's missing beats removing what's useful; a light snack like a banana about an hour before practice tops it up."
       points={[
         { id: "fuel", text: "Carbohydrate fuels practice, so keep the pasta" },

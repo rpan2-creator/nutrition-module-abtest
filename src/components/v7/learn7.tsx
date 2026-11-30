@@ -439,7 +439,7 @@ export function DragDemo({ scope, auto = true, label = "Show me how" }: { scope:
   }, [auto]);
   return (
     <div ref={host} className="pointer-events-none absolute inset-0 z-20">
-      <button type="button" onClick={start} className="pointer-events-auto absolute -top-11 right-0 flex items-center gap-1.5 rounded-full border border-line bg-tray px-3 py-1.5 text-[12.5px] font-semibold text-muted transition-colors hover:border-ink hover:text-ink">
+      <button type="button" onClick={start} className="pointer-events-auto absolute right-0 top-0 flex items-center gap-1.5 rounded-full border border-line bg-tray px-3 py-1.5 text-[12.5px] font-semibold text-muted transition-colors hover:border-ink hover:text-ink">
         <span aria-hidden>✋</span> {label}
       </button>
       <AnimatePresence>

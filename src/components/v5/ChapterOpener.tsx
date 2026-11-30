@@ -43,9 +43,9 @@ const ART: Record<number, [string, number, number, number, number][]> = {
 export const LEARN_POINTS: Record<number, string[]> = {
   0: ["The four buckets, and foods that play several roles", "Energy per gram: 4, 4 and 9", "What vitamins, minerals, unsaturated fat and creatine do, and where to find them"],
   1: ["The journey of a bite through your body", "Four levers that slow a meal down so it lasts", "Fiber's two jobs"],
-  2: ["The three ways your body spends energy", "Why protein needs spreading across the day", "Which vitamins are stored, and water on a practice day"],
-  3: ["Same calories, very different nutrients", "Sizing portions with your hand", "Energy you can't see: oil, sauce and drinks"],
-  4: ["Timing meals around class and practice", "Checking claims you hear on campus", "Planning a whole day"],
+  2: ["The three ways your body spends energy, and what a practice day changes", "Why protein needs spreading across the day", "Which vitamins are stored, and which leave"],
+  3: ["Same calories, very different nutrients, and two kinds of fat", "Sizing portions with your hand", "Energy you can't see: oil, sauce and drinks"],
+  4: ["Timing meals around class and practice", "Water, supplements, and claims you hear on campus", "Planning a whole day, then helping Lee"],
 };
 
 export function ChapterOpener({ idx, title, minutes }: { idx: number; title: string; minutes: number }) {

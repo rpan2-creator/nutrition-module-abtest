@@ -155,7 +155,6 @@ export function useDrag(disabled = false) {
         setSelected((s) => (s?.key === key ? null : { key, drop }));
       } else if (e.key === "Escape") setSelected(null);
     },
-    onDragStart: (e: React.DragEvent) => e.preventDefault(),
     "aria-pressed": selected?.key === key,
     "data-picked": selected?.key === key || undefined,
     style: { touchAction: "none" as const },
