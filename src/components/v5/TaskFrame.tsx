@@ -204,7 +204,7 @@ export function TaskFrame<T>({
       response: writes ? had : undefined,
       duration_ms: performance.now() - stageAt.current,
       attempt,
-      meta: writes ? { step: "self_check", version: "B", points: points.length, ticked: points.filter((p) => had[p.id]).length, shown_answer: solved } : { step: "read_feedback", version: "A", shown_answer: solved },
+      meta: writes ? { step: "self_check", version: "B", points: points.length, ticked: points.filter((p) => had[p.id]).length, none: !!had.__none, shown_answer: solved } : { step: "read_feedback", version: "A", shown_answer: solved },
     });
     setPhase("done");
     onDone();
@@ -328,7 +328,7 @@ export function TaskFrame<T>({
                 writes ? (
                   <li key={p.id}>
                     <label className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-2.5 text-[15px] leading-snug transition-[border-color,background-color] duration-200 ${had[p.id] ? "border-ok bg-ok-tint" : "border-line bg-tray hover:border-ink/40"} ${phase === "done" ? "cursor-default" : ""}`}>
-                      <input type="checkbox" className="sr-only" checked={!!had[p.id]} disabled={phase === "done"} onChange={() => setHad((h) => ({ ...h, [p.id]: !h[p.id] }))} />
+                      <input type="checkbox" className="sr-only" checked={!!had[p.id]} disabled={phase === "done"} onChange={() => setHad((h) => ({ ...h, [p.id]: !h[p.id], __none: false }))} />
                       <span className={`mark square mt-0.5 ${had[p.id] ? "on" : ""}`} aria-hidden />
                       <span>{p.text}</span>
                     </label>
@@ -340,12 +340,29 @@ export function TaskFrame<T>({
                   </li>
                 ),
               )}
+              {writes && (
+                <li>
+                  <label className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-2.5 text-[15px] leading-snug transition-[border-color,background-color] duration-200 ${had.__none ? "border-ink/50 bg-cream-2" : "border-dashed border-line bg-tray hover:border-ink/40"} ${phase === "done" ? "cursor-default" : ""}`}>
+                    <input type="checkbox" className="sr-only" checked={!!had.__none} disabled={phase === "done"} onChange={() => setHad((h): Record<string, boolean> => (h.__none ? {} : { __none: true }))} />
+                    <span className={`mark square mt-0.5 ${had.__none ? "on" : ""}`} aria-hidden />
+                    <span>None of these</span>
+                  </label>
+                </li>
+              )}
             </ul>
+            {writes && had.__none && (
+              <motion.p initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="mt-2 text-[14px] leading-relaxed text-muted">
+                That&rsquo;s fine. Read the Why above once more: next time, try to name the idea and say why it helps here.
+              </motion.p>
+            )}
           </div>
           {phase !== "done" && (
-            <button onClick={finish} className="btn-primary mt-5">
-              {writes ? "Done comparing" : "Continue"}
-            </button>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <button onClick={finish} disabled={writes && !Object.values(had).some(Boolean)} className="btn-primary disabled:cursor-not-allowed disabled:opacity-40">
+                {writes ? "Done comparing" : "Continue"}
+              </button>
+              {writes && !Object.values(had).some(Boolean) && <span className="text-[13.5px] text-muted">Tick what your explanation said, or &ldquo;None of these&rdquo;.</span>}
+            </div>
           )}
         </motion.div>
       )}
