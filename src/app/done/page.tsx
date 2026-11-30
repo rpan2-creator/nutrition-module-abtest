@@ -20,6 +20,24 @@ function load(which: "pre" | "post"): { form: string; answers: StoredAnswer[] } 
   }
 }
 
+/** A number that counts up from 0 once it appears. */
+function CountUp({ to, delay = 0 }: { to: number; delay?: number }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setN(to);
+    let raf = 0;
+    const start = performance.now() + delay * 1000;
+    const step = (t: number) => {
+      const k = Math.min(1, Math.max(0, (t - start) / 700));
+      setN(Math.round(to * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to, delay]);
+  return <>{n}</>;
+}
+
 export default function DonePage() {
   const session = useFlowGuard("done");
   const preview = usePreview();
@@ -69,7 +87,13 @@ export default function DonePage() {
               <div key={label as string} className="rounded-3xl bg-tray p-5">
                 <p className="text-[14px] text-muted">{label as string}</p>
                 <p className="font-display mt-1 text-[44px] font-bold leading-none">
-                  {sc ? `${sc.correct}/${sc.total}` : "—"}
+                  {sc ? (
+                    <>
+                      <CountUp to={sc.correct} delay={0.3 + i * 0.3} />/{sc.total}
+                    </>
+                  ) : (
+                    "—"
+                  )}
                 </p>
                 <div className="mt-4 h-2 overflow-hidden rounded-full bg-line">
                   <motion.div className="h-full rounded-full" style={{ background: i ? "var(--red)" : "var(--muted)" }} initial={{ width: 0 }} animate={{ width: `${pct * 100}%` }} transition={{ delay: 0.3 + i * 0.3, duration: 0.8 }} />
@@ -78,6 +102,17 @@ export default function DonePage() {
             );
           })}
         </div>
+
+        {pre && postS && postS.correct > pre.correct && (
+          <motion.p
+            initial={{ opacity: 0, scale: 0.8, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 16, delay: 1.3 }}
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-ok-tint px-4 py-2 text-[15px] font-semibold text-ok"
+          >
+            +{postS.correct - pre.correct} more right than at the start
+          </motion.p>
+        )}
 
         {/* While the study is collecting data, answers stay hidden so they can't be passed on. Team previews still see them. */}
         {!preview && (
