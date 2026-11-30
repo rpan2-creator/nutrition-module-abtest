@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FlowHeader, Button, useFlowGuard } from "@/components/Shell";
 import { Options } from "@/components/items/Options";
-import { formFor, isCorrect, TestItem, UNSURE, UNSURE_OPTION } from "@/content/tests";
+import { formFor, isCorrect, TestItem, UNSURE } from "@/content/tests";
 import { completePhase } from "@/lib/flow";
 import { track } from "@/lib/track";
 
@@ -191,7 +191,7 @@ export default function TestRunner({ which }: { which: "pre" | "post" }) {
           <div className="h-full rounded-full bg-red transition-[width] duration-300" style={{ width: `${((index + 1) / total) * 100}%` }} />
         </div>
         <p className="mt-6 text-[14px] text-muted">
-          {which === "pre" ? "Pre-check" : "Post-check"} · Answer each question, or pick &ldquo;I&rsquo;m not sure&rdquo;. No feedback until the end.
+          {which === "pre" ? "Pre-check" : "Post-check"} · Answer every question with your best guess. No feedback until the end.
         </p>
         {/* Same neutral card for every question: no topic label or colour that could hint at the answer. */}
         <motion.div key={item.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative mt-4 overflow-hidden rounded-[26px] bg-cream-2 px-5 py-5 sm:px-6">
@@ -234,7 +234,7 @@ export default function TestRunner({ which }: { which: "pre" | "post" }) {
           ) : (
             <Options
               name={item.id}
-              options={[...item.options, UNSURE_OPTION]}
+              options={item.options}
               multiple={item.type === "multi"}
               value={value}
               onChange={(v) => {

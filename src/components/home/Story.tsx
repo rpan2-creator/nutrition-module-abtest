@@ -143,7 +143,7 @@ export function FourRoles() {
 
 /* ── The route through the module ── */
 const ROUTE = [
-  { t: "Pre-check", m: "5 min", b: "Ten questions on what you already know. Pick “I’m not sure” when you are.", img: "/food/crackers.webp" },
+  { t: "Pre-check", m: "5 min", b: "Ten questions on what you already know. Give your best guess on each one.", img: "/food/crackers.webp" },
   { t: "What's in your food", m: "6 min", b: "Four buckets, energy per gram, and what vitamins, minerals and good fats do.", img: "/food/milk.webp" },
   { t: "What makes a meal last", m: "6 min", b: "Follow a bite through your body, then slow a breakfast down so it lasts.", img: "/food/oatmeal.webp" },
   { t: "What your body needs", m: "6 min", b: "How you spend energy, why protein needs spreading, and what your body stores.", img: "/food/egg.webp" },
