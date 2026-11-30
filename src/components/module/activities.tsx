@@ -163,17 +163,17 @@ export function HandCards({ onDone }: { onDone?: () => void }) {
               track({ phase: "learn", screen: "hands", event_type: "click", item_id: `hand-${h.key}`, kc: "portion_estimation" });
             }}
             aria-expanded={isOpen}
-            className="relative h-48 text-left [perspective:1000px]"
+            className="relative min-h-48 text-left [perspective:1000px]"
           >
-            <motion.div className="absolute inset-0 [transform-style:preserve-3d]" animate={{ rotateY: isOpen ? 180 : 0 }} transition={{ type: "spring", stiffness: 120, damping: 15 }}>
-              <div className="absolute inset-0 flex flex-col justify-between rounded-[22px] bg-night p-4 text-[#f8f1e4] [backface-visibility:hidden]">
+            <motion.div className="relative grid h-full min-h-48 [transform-style:preserve-3d]" animate={{ rotateY: isOpen ? 180 : 0 }} transition={{ type: "spring", stiffness: 120, damping: 15 }}>
+              <div className="flex flex-col justify-between rounded-[22px] bg-night p-4 text-[#f8f1e4] [backface-visibility:hidden] [grid-area:1/1]">
                 <img src={h.img} alt="" className="illus h-24 w-24 self-center" />
                 <div>
                   <p className="font-display text-[19px] font-bold leading-tight">{h.name}</p>
                   <p className="text-[12px] text-[#f8f1e4]/60">Tap to open</p>
                 </div>
               </div>
-              <div className="absolute inset-0 flex flex-col rounded-[22px] bg-tray p-4 ring-1 ring-line [backface-visibility:hidden] [transform:rotateY(180deg)]">
+              <div className="flex flex-col rounded-[22px] bg-tray p-4 ring-1 ring-line [backface-visibility:hidden] [transform:rotateY(180deg)] [grid-area:1/1]">
                 <div className="flex items-center justify-between">
                   <p className="font-display text-[28px] font-extrabold leading-none text-red">{h.amount}</p>
                   <img src={h.food} alt="" className="illus h-14 w-14" />

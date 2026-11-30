@@ -259,16 +259,16 @@ export function SupplementsLesson({ onDone }: { onDone?: () => void }) {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
-            className="relative min-h-[170px] [perspective:1000px]"
+            className="relative min-h-[170px] text-left [perspective:1000px]"
             aria-expanded={on}
           >
-            <motion.div className="relative h-full w-full [transform-style:preserve-3d]" animate={{ rotateY: on ? 180 : 0 }} transition={{ type: "spring", stiffness: 140, damping: 16 }}>
-              <div className="absolute inset-0 flex flex-col items-center justify-center rounded-[22px] bg-tray p-3 shadow-[0_8px_20px_-14px_rgba(46,27,18,.6)] [backface-visibility:hidden]">
+            <motion.div className="relative grid h-full min-h-[170px] w-full [transform-style:preserve-3d]" animate={{ rotateY: on ? 180 : 0 }} transition={{ type: "spring", stiffness: 140, damping: 16 }}>
+              <div className="flex flex-col items-center justify-center rounded-[22px] bg-tray p-3 [grid-area:1/1] shadow-[0_8px_20px_-14px_rgba(46,27,18,.6)] [backface-visibility:hidden]">
                 <img src={s.img} alt="" className="illus h-16 w-16 object-contain" />
                 <p className="font-display mt-2 text-[17px] font-bold">{s.name}</p>
                 <p className="text-[11.5px] text-muted">Tap to flip</p>
               </div>
-              <div className="absolute inset-0 flex flex-col rounded-[22px] bg-night p-3 text-left text-[#f4e7d3] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+              <div className="flex flex-col rounded-[22px] bg-night p-3.5 text-left [grid-area:1/1] text-[#f4e7d3] [backface-visibility:hidden] [transform:rotateY(180deg)]">
                 <p className="text-[12px] font-semibold text-[#e9b949]">{s.tag}</p>
                 <p className="mt-1 text-[13px] leading-snug">{s.body}</p>
               </div>

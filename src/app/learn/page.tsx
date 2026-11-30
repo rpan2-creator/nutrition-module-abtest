@@ -138,7 +138,8 @@ export default function LearnPage() {
 
   // A lesson opens once the one before it has its activity done (preview: all open).
   const unlocked = (i: number) => preview || i === 0 || !!tried[LESSONS[i - 1].id];
-  const canTry = preview || !!learned[lesson.id];
+  // Try it yourself opens only after every Learn slide is done (preview too, so testers see the real flow).
+  const canTry = !!learned[lesson.id];
   const canNext = preview || !!tried[lesson.id];
 
   const Try = lesson.Try;
@@ -257,7 +258,7 @@ export default function LearnPage() {
 
           <div className="mt-6">
             <ConditionProvider value={session.condition}>
-              <LearnSlides key={lesson.id} id={lesson.id} slides={lesson.slides} onDone={markLearned} open={preview} />
+              <LearnSlides key={lesson.id} id={lesson.id} slides={lesson.slides} onDone={markLearned} />
             </ConditionProvider>
             {step === "learn" && canTry && (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-6 flex justify-end">

@@ -381,15 +381,15 @@ export function KeepOrUse({ onDone }: { onDone?: () => void }) {
   return (
     <div className="grid w-full grid-cols-2 gap-3">
       {cards.map((c) => (
-        <button key={c.id} type="button" onClick={() => setFlip((f) => ({ ...f, [c.id]: !f[c.id] }))} className="group relative h-[230px] [perspective:900px]" aria-pressed={!!flip[c.id]}>
-          <motion.div className="relative h-full w-full [transform-style:preserve-3d]" animate={{ rotateY: flip[c.id] ? 180 : 0 }} transition={{ duration: 0.6, ease: EASE }}>
-            <div className="absolute inset-0 flex flex-col items-center justify-center rounded-[24px] bg-tray p-4 text-center [backface-visibility:hidden]">
+        <button key={c.id} type="button" onClick={() => setFlip((f) => ({ ...f, [c.id]: !f[c.id] }))} className="group relative min-h-[230px] [perspective:900px]" aria-pressed={!!flip[c.id]}>
+          <motion.div className="relative grid h-full min-h-[230px] w-full [transform-style:preserve-3d]" animate={{ rotateY: flip[c.id] ? 180 : 0 }} transition={{ duration: 0.6, ease: EASE }}>
+            <div className="flex flex-col items-center justify-center rounded-[24px] bg-tray p-4 text-center [backface-visibility:hidden] [grid-area:1/1]">
               <img src={F(c.img)} alt="" className="illus h-20 w-20 object-contain transition-transform duration-500 group-hover:scale-105" />
               <p className="font-display mt-2 text-[20px] font-bold">{c.name}</p>
               <p className="mt-1 text-[14px] leading-snug">{c.q}</p>
               <p className="mt-2 text-[12px] text-muted">Tap to flip</p>
             </div>
-            <div className={`absolute inset-0 flex items-center rounded-[24px] p-4 text-left text-[14.5px] leading-relaxed [backface-visibility:hidden] [transform:rotateY(180deg)] ${c.tone}`}>{c.a}</div>
+            <div className={`flex items-center rounded-[24px] p-4 text-left [grid-area:1/1] text-[14.5px] leading-relaxed [backface-visibility:hidden] [transform:rotateY(180deg)] ${c.tone}`}>{c.a}</div>
           </motion.div>
         </button>
       ))}
