@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { KCS } from "@/content/kcs";
 import { FORM_A, FORM_B, type TestItem } from "@/content/tests";
 import { ACTIVE_WINDOW_MIN, TARGET_PER_GROUP } from "@/lib/tables";
+import { SCALES, SURVEY, SURVEY_FEEDBACK_ID } from "@/content/survey";
 
 /* Pre/post colors validated for CVD separation and contrast (dataviz validator). */
 const PRE = "#8d7d7d";
@@ -304,6 +305,7 @@ function Overview({ data }: { data: { participants: Participant[]; events: Event
           </tbody>
         </table>
       </div>
+      <SurveyResults participants={data.participants} events={data.events} />
       <p className="mt-4 text-[13px] text-muted">Session recordings (every click and scroll, replayable) are in PostHog → Session replay, filtered by person = participant ID.</p>
     </div>
   );
@@ -419,7 +421,7 @@ function ByItem({ events }: { events: Event[] }) {
 
   const rows = useMemo<ItemRow[]>(() => {
     const ans = [...events]
-      .filter((e) => (e.event_type === "answer" || e.event_type === "skip") && e.item_id)
+      .filter((e) => (e.event_type === "answer" || e.event_type === "skip") && e.item_id && e.screen !== "survey")
       .sort((a, b) => a.id - b.id);
     const byId = new Map<string, Event[]>();
     for (const e of ans) byId.set(e.item_id!, [...(byId.get(e.item_id!) ?? []), e]);
@@ -701,6 +703,12 @@ function Sheets({ data }: { data: { participants: Participant[]; events: Event[]
           r[`${it.id}_unsure`] = c.status === "missing" || c.status === "text" ? "" : c.status === "unsure" ? "1" : "0";
           r[`${it.id}_first_answer`] = c.changed ? c.first : "";
         }
+      // survey after the post-check: 1–5 per question, plus the optional feedback
+      const sv = data.events.filter((e) => e.participant_id === p.id && e.screen === "survey" && e.event_type === "answer").sort((a, b) => a.id - b.id);
+      for (const q of [...SURVEY.map((x) => x.id), SURVEY_FEEDBACK_ID]) {
+        const e = sv.filter((x) => x.item_id === q).pop();
+        r[`survey_${q}`] = e ? String(e.response ?? "") : "";
+      }
       return r;
     });
     download("answer_sheets.csv", toCSV(rows));
@@ -726,7 +734,7 @@ function Sheets({ data }: { data: { participants: Participant[]; events: Event[]
           Every pre-check (form A) and post-check (form B) question for every participant. <strong className="text-ink">✓</strong> correct ·{" "}
           <strong className="text-ink">✗</strong> wrong · <strong className="text-ink">–</strong> skipped · <strong className="text-ink">✎</strong> written answer
           (scored by the team) · blank = not reached · <strong className="text-ink">↺</strong> answer changed after going back (the final answer is scored).
-          Hover a mark to see the answer. The CSV has 1 / 0 for each question, the answer text, and whether and from what it was changed.
+          Hover a mark to see the answer. The CSV has 1 / 0 for each question, the answer text, and whether and from what it was changed, plus the survey (survey_S1–S6 as 1–5, survey_S7 feedback).
         </p>
         <button onClick={exportCSV} className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white">
           Download answer_sheets.csv
@@ -949,6 +957,81 @@ function Balance({ participants }: { participants: Participant[] }) {
               ? "Balanced so far. Keep sharing the link."
               : `Off by ${gap}; the next learners go to the smaller group.`}
       </p>
+    </div>
+  );
+}
+
+/* ───────────── Post-check survey: mean per question, A vs B, and written feedback ───────────── */
+
+function SurveyResults({ participants, events }: { participants: Participant[]; events: Event[] }) {
+  const cond = new Map(participants.map((p) => [p.id, p.condition]));
+  // each person's last answer to each survey question
+  const last = new Map<string, Event>();
+  for (const e of [...events].filter((e) => e.screen === "survey" && e.event_type === "answer" && e.item_id).sort((a, b) => a.id - b.id)) last.set(`${e.participant_id}|${e.item_id}`, e);
+  const ans = [...last.values()];
+  const people = new Set(ans.map((e) => e.participant_id));
+  const stat = (id: string, c: "A" | "B") => {
+    const xs = ans.filter((e) => e.item_id === id && cond.get(e.participant_id) === c).map((e) => Number(e.response)).filter((n) => n >= 1 && n <= 5);
+    return { n: xs.length, mean: xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null, dist: [1, 2, 3, 4, 5].map((v) => xs.filter((x) => x === v).length) };
+  };
+  const notes = ans.filter((e) => e.item_id === SURVEY_FEEDBACK_ID && typeof e.response === "string" && (e.response as string).trim());
+  return (
+    <div className="mt-8">
+      <h3 className="text-[17px] font-semibold">Survey after the post-check</h3>
+      <p className="mt-1 text-[13.5px] text-muted">
+        {people.size} people answered. Q1 is mental effort (1 very low – 5 very high); Q2–Q6 are agreement (1 strongly disagree – 5 strongly agree). Bars show how many picked 1…5.
+      </p>
+      <div className="mt-3 overflow-x-auto rounded-2xl bg-tray">
+        <table className="w-full text-left text-[14px]">
+          <thead className="border-b border-line text-muted">
+            <tr>
+              <th className="px-4 py-3 font-medium">Question</th>
+              <th className="px-4 py-3 font-medium">A mean</th>
+              <th className="px-4 py-3 font-medium">B mean</th>
+              <th className="px-4 py-3 font-medium">A 1…5</th>
+              <th className="px-4 py-3 font-medium">B 1…5</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SURVEY.map((q, i) => {
+              const a = stat(q.id, "A");
+              const b = stat(q.id, "B");
+              return (
+                <tr key={q.id} className="border-b border-line last:border-0 align-top">
+                  <td className="max-w-[340px] px-4 py-3">
+                    <span className="text-muted">{i + 1}.</span> {q.text}
+                    <span className="block text-[12px] text-muted">{SCALES[q.scale][0]} … {SCALES[q.scale][4]}</span>
+                  </td>
+                  {[a, b].map((x, k) => (
+                    <td key={k} className="px-4 py-3 tabular-nums">{x.mean == null ? "—" : `${x.mean.toFixed(2)} (n=${x.n})`}</td>
+                  ))}
+                  {[a, b].map((x, k) => (
+                    <td key={`d${k}`} className="px-4 py-3">
+                      <div className="flex h-8 items-end gap-0.5" title={x.dist.map((d, j) => `${j + 1}: ${d}`).join(" · ")}>
+                        {x.dist.map((d, j) => (
+                          <span key={j} className="w-3 rounded-t bg-ink/70" style={{ height: `${x.n ? Math.max(2, (d / x.n) * 32) : 2}px`, opacity: d ? 1 : 0.2 }} />
+                        ))}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <details className="mt-3 rounded-2xl border border-line p-4">
+        <summary className="cursor-pointer text-[14.5px] font-semibold">Written feedback ({notes.length})</summary>
+        <ul className="mt-3 grid gap-2">
+          {notes.map((e) => (
+            <li key={e.id} className="rounded-xl bg-tray px-3.5 py-2.5 text-[14px] leading-relaxed">
+              <span className="mr-2 rounded-full bg-cream-2 px-2 py-0.5 text-[12px] font-semibold">{cond.get(e.participant_id) ?? "?"}</span>
+              {String(e.response)}
+            </li>
+          ))}
+          {!notes.length && <li className="text-[14px] text-muted">None yet.</li>}
+        </ul>
+      </details>
     </div>
   );
 }

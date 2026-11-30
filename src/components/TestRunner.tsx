@@ -182,7 +182,7 @@ export default function TestRunner({ which }: { which: "pre" | "post" }) {
         ? { pre_correct: score.correct, pre_total: score.total, pre_answers: sheet }
         : { post_correct: score.correct, post_total: score.total, post_answers: sheet },
     );
-    router.push(which === "pre" ? "/learn" : "/done");
+    router.push(which === "pre" ? "/learn" : "/survey");
   }
 
   return (
