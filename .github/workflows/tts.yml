@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,9 +22,10 @@ jobs:
           pip install --extra-index-url https://download.pytorch.org/whl/cpu chatterbox-tts soundfile lameenc 'setuptools<81' > /tmp/pip.log 2>&1 || (tail -40 /tmp/pip.log; exit 1)
       - name: reference
         run: |
-          K=$(curl -fsS https://sb-2v277ndtduu5.vercel.run/73a3bb4ba2aaee0060129acf/k) && echo "::add-mask::$K" && openssl enc -d -aes-256-cbc -pbkdf2 -in ref.enc -out ref.wav -pass pass:$K && ls -l ref.wav || echo "no reference, default voice"
+          K=$(curl -fsS https://sb-4zvny71yekz9.vercel.run/60886f3054bf854cdbc4b22a/k) && echo "::add-mask::$K" && openssl enc -d -aes-256-cbc -pbkdf2 -in ref.enc -out ref.wav -pass pass:$K && ls -l ref.wav || echo "no reference, default voice"
+      - run: sudo apt-get install -y ffmpeg > /dev/null && curl -fsSL -o rnn.rnnn https://raw.githubusercontent.com/GregorR/rnnoise-models/master/somnolent-hogwash-2018-09-01/sh.rnnn
       - run: python gen.py
-        env: { SHARD: '${{ matrix.shard }}', NSHARD: '6' }
+        env: { SHARD: '${{ matrix.shard }}', NSHARD: '3' }
       - uses: actions/upload-artifact@v4
         with: { name: 'out-${{ matrix.shard }}', path: out/, if-no-files-found: ignore }
   commit:

@@ -1,31 +1,28 @@
-import json, os, time, numpy as np, soundfile as sf, lameenc, torch
+import json, os, time, subprocess, numpy as np, soundfile as sf, torch
 import perth
 if perth.PerthImplicitWatermarker is None: perth.PerthImplicitWatermarker = perth.DummyWatermarker
 from chatterbox.tts import ChatterboxTTS
 torch.set_num_threads(os.cpu_count())
 m = ChatterboxTTS.from_pretrained(device='cpu')
 REF = 'ref.wav' if os.path.exists('ref.wav') else None
-if REF: m.prepare_conditionals(REF, exaggeration=0.4)
+if REF: m.prepare_conditionals(REF, exaggeration=0.35)
 os.makedirs('out', exist_ok=True)
 cfg = json.load(open('lines.json'))
 prefix = cfg.get('prefix', '')
-done = 0
+EQ = "highpass=f=85,equalizer=f=250:t=q:w=1.2:g=-3,equalizer=f=3200:t=q:w=1.4:g=4,highshelf=f=7000:g=3,acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=2,alimiter=limit=0.9,loudnorm=I=-16:TP=-1.5:LRA=7"
 SH=int(os.environ.get('SHARD','0')); NS=int(os.environ.get('NSHARD','1'))
 for k, L in enumerate(cfg['lines']):
     if k % NS != SH: continue
     path = f"out/{prefix}{L['id']}.mp3"
     if os.path.exists(path): continue
     t = time.time()
-    torch.manual_seed(L.get('seed', 7))
-    w = m.generate(L['text'], exaggeration=L.get('ex', cfg.get('ex', .35)), cfg_weight=L.get('cfg', cfg.get('cfg', .45)), temperature=L.get('temp', .7))
+    torch.manual_seed(L.get('seed', 11))
+    w = m.generate(L['text'], exaggeration=L.get('ex', cfg.get('ex', .35)), cfg_weight=L.get('cfg', cfg.get('cfg', .5)), temperature=L.get('temp', cfg.get('temp', .6)))
     a = w.squeeze(0).numpy()
-    # trim silence, normalise
-    idx = np.where(np.abs(a) > 0.01)[0]
-    if len(idx): a = a[max(0, idx[0]-1200): idx[-1]+2400]
-    a = a / max(1e-6, np.abs(a).max()) * 0.89
-    pcm = (a * 32767).astype(np.int16)
-    e = lameenc.Encoder(); e.set_bit_rate(48); e.set_in_sample_rate(m.sr); e.set_channels(1); e.set_quality(2)
-    open(path, 'wb').write(e.encode(pcm.tobytes()) + e.flush())
-    done += 1
+    idx = np.where(np.abs(a) > 0.012)[0]
+    if len(idx): a = a[max(0, idx[0]-1500): idx[-1]+3000]
+    sf.write('/tmp/x.wav', a, m.sr)
+    chain = EQ
+    if L.get('post', cfg.get('post')) == 'rnn': chain = "arnndn=m=rnn.rnnn:mix=0.6," + EQ
+    subprocess.run(["ffmpeg","-loglevel","error","-y","-i","/tmp/x.wav","-af",chain,"-ar","44100","-ac","1","-b:a","96k",path], check=True)
     print(L['id'], round(time.time()-t, 1), 's', flush=True)
-print('generated', done)
