@@ -200,6 +200,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: "Fiber does two jobs",
+        gate: "Answer both questions to continue",
         body: (
           <>
             <p>
@@ -211,9 +212,9 @@ export const LESSONS: Lesson[] = [
             <Sources items={[SRC.fiber]} />
           </>
         ),
-        visual: (
+        visual: (done) => (
           <div data-coach="fiber" className="w-full">
-            <FiberVolume />
+            <FiberVolume onDone={done} />
           </div>
         ),
       },

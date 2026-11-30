@@ -269,30 +269,120 @@ export function SlowLab({ onDone }: { onDone?: () => void }) {
 }
 
 /** Two pictures of the same food, whole vs juiced, to show fiber = volume. */
-export function FiberVolume() {
-  const [juiced, setJuiced] = useState(false);
+/*
+  Same energy, two foods. Two quick questions, answered by tapping a card:
+  1) which keeps you full longer?  2) which would you finish faster?
+  Nothing is picked until the learner taps. Each answer reveals the fact behind it.
+*/
+const FIBER_FOODS = [
+  { id: "whole", img: "orange", n: 3, t: "3 whole oranges", fiber: "9 g fiber" },
+  { id: "juice", img: "orange-juice", n: 1, t: "1 large glass of juice", fiber: "under 1 g fiber" },
+] as const;
+const FIBER_QS = [
+  {
+    q: "Which one keeps you full longer?",
+    right: "whole",
+    yes: "Right. The oranges: fiber takes up room in your stomach and slows digestion, so the same energy fills you more.",
+    no: "It's the oranges. Fiber takes up room in your stomach and slows digestion, so the same energy fills you more.",
+  },
+  {
+    q: "Which one would you finish faster?",
+    right: "juice",
+    yes: "Right. The juice goes down in a few gulps: the fiber that made you chew has been squeezed out.",
+    no: "It's the juice. It goes down in a few gulps: the fiber that made you chew has been squeezed out.",
+  },
+] as const;
+
+export function FiberVolume({ onDone }: { onDone?: () => void }) {
+  const [picks, setPicks] = useState<(string | null)[]>([null, null]);
+  const step = picks[0] == null ? 0 : picks[1] == null ? 1 : 2;
+  useGate(step === 2, onDone);
+  const shownFiber = picks[0] != null; // fiber amounts appear after the first answer
+  const pick = (id: string) => {
+    if (step > 1) return;
+    setPicks((p) => p.map((v, i) => (i === step ? id : v)));
+    track({ phase: "learn", screen: "fiber", event_type: "click", item_id: `fiber-q${step + 1}`, response: id, correct: id === FIBER_QS[step === 0 ? 0 : 1].right, kc: "digestion_speed" });
+  };
+  const q = FIBER_QS[Math.min(step, 1)];
   return (
     <div className="w-full rounded-[26px] bg-tray p-4">
-      <div className="grid grid-cols-2 items-end gap-3">
-        {[
-          { img: "orange", t: "3 whole oranges", sub: "≈ 190 kcal · 9 g fiber", n: 3 },
-          { img: "orange-juice", t: "1 large glass of juice", sub: "≈ 190 kcal · under 1 g fiber", n: 1 },
-        ].map((x, i) => (
-          <div key={x.t} className={`rounded-[22px] p-3 text-center transition-colors duration-500 ${juiced === (i === 1) ? "bg-cream-2" : ""}`}>
-            <div className="flex h-[104px] items-end justify-center">
-              {Array.from({ length: x.n }).map((_, k) => (
-                <motion.img key={k} src={F(x.img)} alt="" className="illus -mx-2 h-[84px] w-[84px] object-contain" initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, ease: EASE, delay: k * 0.1 }} />
-              ))}
-            </div>
-            <p className="mt-1 text-[14px] font-semibold">{x.t}</p>
-            <p className="text-[12.5px] text-muted">{x.sub}</p>
-          </div>
-        ))}
+      {/* question header */}
+      <div className="flex items-center justify-between gap-3">
+        <AnimatePresence mode="wait">
+          <motion.p key={step} className="font-display text-[19px] font-bold leading-tight" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3, ease: EASE }}>
+            {step < 2 ? q.q : "Same energy, very different meal."}
+          </motion.p>
+        </AnimatePresence>
+        <div className="flex shrink-0 gap-1.5" aria-label={`Question ${Math.min(step + 1, 2)} of 2`}>
+          {[0, 1].map((i) => (
+            <span key={i} className={`h-2 w-6 rounded-full transition-colors duration-300 ${picks[i] ? "bg-ink" : i === step ? "bg-ink/35" : "bg-ink/10"}`} />
+          ))}
+        </div>
       </div>
-      <button type="button" onClick={() => setJuiced((j) => !j)} className="mt-3 w-full rounded-2xl border border-line bg-porcelain px-4 py-2.5 text-[14.5px] font-semibold transition-colors hover:border-ink/40">
-        {juiced ? "Which one fills you up more?" : "Which one would you finish faster?"}
-      </button>
-      <p className="mt-2 text-center text-[13px] text-muted">{juiced ? "The oranges: fiber takes up room and takes time to chew and digest." : "The juice: the fiber that slowed things down has been squeezed out."}</p>
+      <p className="mt-0.5 text-[13px] text-muted">{step < 2 ? "Both have about 190 kcal. Tap a card to answer." : "Both have about 190 kcal."}</p>
+
+      {/* the two foods are the answer buttons */}
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        {FIBER_FOODS.map((x) => {
+          const mine = step < 2 && picks[step] === x.id;
+          return (
+            <motion.button
+              key={x.id}
+              type="button"
+              onClick={() => pick(x.id)}
+              disabled={step > 1}
+              whileHover={step < 2 ? { y: -3 } : undefined}
+              whileTap={step < 2 ? { scale: 0.97 } : undefined}
+              aria-label={step < 2 ? `${x.t}: ${q.q}` : x.t}
+              className={`relative rounded-[22px] border-2 bg-porcelain p-3 text-center transition-colors duration-300 ${mine ? "border-ink" : "border-transparent"} ${step < 2 ? "cursor-pointer shadow-[0_10px_22px_-16px_rgba(46,27,18,.55)] hover:border-ink/30" : "cursor-default"}`}
+            >
+              <div className="flex h-[96px] items-end justify-center overflow-hidden px-2">
+                {Array.from({ length: x.n }).map((_, k) => (
+                  <motion.img key={k} src={F(x.img)} alt="" className={`illus object-contain ${x.n > 1 ? "-mx-3 h-[56px] w-[56px] sm:h-[72px] sm:w-[72px]" : "h-[80px] w-[80px]"}`} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, ease: EASE, delay: k * 0.1 }} />
+                ))}
+              </div>
+              <p className="mt-1 text-[14px] font-semibold">{x.t}</p>
+              <p className="text-[12.5px] text-muted">
+                ≈ 190 kcal
+                <AnimatePresence>
+                  {shownFiber && (
+                    <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="font-semibold text-ink">
+                      {" "}· {x.fiber}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </p>
+              {/* answer stamps */}
+              <div className="mt-2 flex min-h-[22px] flex-wrap justify-center gap-1">
+                {FIBER_QS.map((fq, i) =>
+                  picks[i] != null && fq.right === x.id ? (
+                    <motion.span key={i} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="rounded-full bg-ok-tint px-2 py-0.5 text-[11.5px] font-semibold text-ok">
+                      {i === 0 ? "Fuller for longer" : "Finished faster"}
+                    </motion.span>
+                  ) : null,
+                )}
+              </div>
+            </motion.button>
+          );
+        })}
+      </div>
+
+      {/* feedback for the latest answer */}
+      <div className="mt-3 min-h-[64px]">
+        <AnimatePresence mode="wait">
+          {[1, 0].map((i) => {
+            const p = picks[i];
+            if (p == null || (i === 0 && picks[1] != null)) return null;
+            const ok = p === FIBER_QS[i].right;
+            return (
+              <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.35, ease: EASE }} className={`rounded-2xl px-4 py-3 text-[14px] leading-relaxed ${ok ? "bg-ok-tint" : "bg-wrong-tint"}`}>
+                {ok ? FIBER_QS[i].yes : FIBER_QS[i].no}
+                {i === 0 && <span className="mt-1 block text-[12.5px] font-semibold text-muted">Next question above ↑</span>}
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
