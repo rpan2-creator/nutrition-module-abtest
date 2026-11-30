@@ -1,0 +1,406 @@
+{
+"prefix": "c-",
+"lines": [
+{
+"id": "slide-i1-inside-0",
+"text": "Let's start inside the food. Hover over each bucket first. What do the foods in it have in common?"
+},
+{
+"id": "done-i1-inside-0",
+"text": "Notice how beans and milk turned up in more than one bucket. Keep that in mind.",
+"ex": 0.45
+},
+{
+"id": "slide-i1-inside-1",
+"text": "Fat brings more than twice the energy per gram. Open all four and compare."
+},
+{
+"id": "done-i1-inside-1",
+"text": "Four, four and nine. You'll use those numbers in a minute.",
+"ex": 0.45
+},
+{
+"id": "slide-i1-inside-2",
+"text": "These jars hold small nutrients with big jobs. Which one have you heard of, but never knew what it does?"
+},
+{
+"id": "done-i1-inside-2",
+"text": "Nice. Your nutrient guide has all of these, any time you need them.",
+"ex": 0.45
+},
+{
+"id": "slide-i1-inside-3",
+"text": "Your turn. Drag a tag onto each row, then pick the biggest."
+},
+{
+"id": "done-i1-inside-3",
+"text": "That's a label, read on your own.",
+"ex": 0.45
+},
+{
+"id": "slide-i2-last-0",
+"text": "Before you follow the spoonful, guess: where do nutrients reach your blood?"
+},
+{
+"id": "done-i2-last-0",
+"text": "So where food waits, and for how long, decides how long a meal lasts.",
+"ex": 0.45
+},
+{
+"id": "slide-i2-last-1",
+"text": "Flip one switch at a time. Which change makes the biggest difference to the curve?"
+},
+{
+"id": "done-i2-last-1",
+"text": "Same carbohydrate, slower arrival, longer energy. That's the whole idea.",
+"ex": 0.45
+},
+{
+"id": "slide-i2-last-2",
+"text": "Same energy in both. Which would keep you full longer, and why?"
+},
+{
+"id": "slide-i2-last-3",
+"text": "Your turn. For each pair, look for one of the levers you just tried."
+},
+{
+"id": "done-i2-last-3",
+"text": "You spotted the levers.",
+"ex": 0.45
+},
+{
+"id": "slide-i3-need-0",
+"text": "Before you flip them, guess which part uses the most energy."
+},
+{
+"id": "done-i3-need-0",
+"text": "Basal metabolism is the biggest part, and it barely changes from day to day.",
+"ex": 0.45
+},
+{
+"id": "slide-i3-need-1",
+"text": "Your turn. What does a soccer practice change for Maya?"
+},
+{
+"id": "done-i3-need-1",
+"text": "That's how a practice day changes what you need.",
+"ex": 0.45
+},
+{
+"id": "slide-i3-need-2",
+"text": "Slide some protein to the earlier meals, and watch the green line."
+},
+{
+"id": "done-i3-need-2",
+"text": "Now every meal feeds the muscles. That's why we spread it.",
+"ex": 0.45
+},
+{
+"id": "slide-i3-need-3",
+"text": "One of these vitamins stays, one leaves. Which is which?"
+},
+{
+"id": "done-i3-need-3",
+"text": "So what leaves, you need often.",
+"ex": 0.45
+},
+{
+"id": "slide-i4-plate-0",
+"text": "Same number on both sides. Pick the one you'd guess keeps you fuller, then look inside."
+},
+{
+"id": "done-i4-plate-0",
+"text": "Same calories, very different food.",
+"ex": 0.45
+},
+{
+"id": "slide-i4-plate-1",
+"text": "Guess which one has more, then check the number."
+},
+{
+"id": "slide-i4-plate-2",
+"text": "Is it liquid or solid at room temperature? That's your quick test."
+},
+{
+"id": "done-i4-plate-2",
+"text": "Liquid fats, like oils and nuts, are the ones to choose more often.",
+"ex": 0.45
+},
+{
+"id": "slide-i4-plate-3",
+"text": "Open each card, and hold up your own hand to compare."
+},
+{
+"id": "done-i4-plate-3",
+"text": "Your hand is a measuring cup you always have.",
+"ex": 0.45
+},
+{
+"id": "slide-i4-plate-4",
+"text": "Your turn. Count the hands, then pick the amount."
+},
+{
+"id": "done-i4-plate-4",
+"text": "Count, then multiply. That's it.",
+"ex": 0.45
+},
+{
+"id": "slide-i4-plate-5",
+"text": "These two plates look the same. Where's the difference hiding?"
+},
+{
+"id": "slide-i5-live-0",
+"text": "Jamie's day isn't working. Drag the meals around, and I'll tell you when a warning clears."
+},
+{
+"id": "done-i5-live-0",
+"text": "No warnings. Jamie has fuel for class and practice.",
+"ex": 0.45
+},
+{
+"id": "slide-i5-live-1",
+"text": "Slide the color first, then tap the foods. Some carry more water than you'd think."
+},
+{
+"id": "done-i5-live-1",
+"text": "Water comes from food too. Spread your drinks through the day.",
+"ex": 0.45
+},
+{
+"id": "slide-i5-live-2",
+"text": "Flip each card. Which of these can a supplement really do?"
+},
+{
+"id": "done-i5-live-2",
+"text": "Food first. A supplement only fills a gap a doctor has found.",
+"ex": 0.45
+},
+{
+"id": "slide-i5-live-3",
+"text": "Not everything you hear is wrong. Some of it is partly right."
+},
+{
+"id": "done-i5-live-3",
+"text": "You checked every claim with an idea from earlier. That's the skill.",
+"ex": 0.45
+},
+{
+"id": "slide-w-wrap-0",
+"text": "Five ideas. You've used every one of them already."
+},
+{
+"id": "intro-i1-inside",
+"text": "Hi, I'm Bo. I'll walk with you. Let's start with what's inside your food.",
+"ex": 0.45
+},
+{
+"id": "intro-i2-last",
+"text": "Big idea two: why some meals keep you going, and others fade fast.",
+"ex": 0.45
+},
+{
+"id": "intro-i3-need",
+"text": "Big idea three: what your body uses right away, what it saves, and how a practice day changes things.",
+"ex": 0.45
+},
+{
+"id": "intro-i4-plate",
+"text": "Big idea four: how much is on the plate. Same calories, very different food.",
+"ex": 0.45
+},
+{
+"id": "intro-i5-live",
+"text": "Last one. Let's put it all together for a real day.",
+"ex": 0.45
+},
+{
+"id": "intro-w-wrap",
+"text": "You made it. Here's what to take with you.",
+"ex": 0.45
+},
+{
+"id": "task-T1",
+"text": "Jamie needs help with the shelf. Remember, one food can go in more than one bucket."
+},
+{
+"id": "task-E1",
+"text": "Jamie's exam is three hours long. Build a breakfast that lasts until noon."
+},
+{
+"id": "task-E2",
+"text": "Alex is hungry by ten. Look at where his protein comes from."
+},
+{
+"id": "task-E4",
+"text": "Riley wants a lighter lunch that still lasts. Change amounts, not roles."
+},
+{
+"id": "task-T-day",
+"text": "Now the whole day. Think about when Jamie last ate, and what's coming next."
+},
+{
+"id": "task-E5",
+"text": "Lee heard some advice from a teammate. Is it right for Lee's day?"
+},
+{
+"id": "nudge-i1-inside-0",
+"text": "Try opening one bucket. Did you guess its foods right?"
+},
+{
+"id": "nudge-i1-inside-1",
+"text": "Open the one you think brings the most energy first."
+},
+{
+"id": "nudge-i1-inside-2",
+"text": "Open a jar you know nothing about. That's the fun one."
+},
+{
+"id": "nudge-i1-inside-3",
+"text": "Start with fat. How much energy does one gram bring?"
+},
+{
+"id": "nudge-i2-last-0",
+"text": "Tap the spot you think it is. A guess is fine."
+},
+{
+"id": "nudge-i2-last-1",
+"text": "Try swapping the juice first, and watch the line."
+},
+{
+"id": "nudge-i2-last-3",
+"text": "Ask yourself: is it whole, whole grain, or does it have a partner?"
+},
+{
+"id": "nudge-i3-need-0",
+"text": "Flip the card you think is biggest."
+},
+{
+"id": "nudge-i3-need-1",
+"text": "Drag the practice onto the part that depends on what Maya does."
+},
+{
+"id": "nudge-i3-need-2",
+"text": "Move the slider a little at a time."
+},
+{
+"id": "nudge-i3-need-3",
+"text": "Flip vitamin C first."
+},
+{
+"id": "nudge-i4-plate-0",
+"text": "Tap a pair to compare them."
+},
+{
+"id": "nudge-i4-plate-2",
+"text": "Start with olive oil. Liquid or solid?"
+},
+{
+"id": "nudge-i4-plate-3",
+"text": "Try the fist first. It's about a cup."
+},
+{
+"id": "nudge-i4-plate-4",
+"text": "Two fists. What does one fist hold?"
+},
+{
+"id": "nudge-i5-live-0",
+"text": "Try adding breakfast, or moving dinner earlier."
+},
+{
+"id": "nudge-i5-live-1",
+"text": "Tap a food to see how much water it holds."
+},
+{
+"id": "nudge-i5-live-2",
+"text": "Flip one more card."
+},
+{
+"id": "nudge-i5-live-3",
+"text": "Pick true, partly true, or false. Then read why."
+},
+{
+"id": "gate-open",
+"text": "Nice. Press Next when you're ready.",
+"ex": 0.4
+},
+{
+"id": "slides-done",
+"text": "You've seen all the slides. Press Try it yourself when you're ready.",
+"ex": 0.4
+},
+{
+"id": "try-start",
+"text": "Your turn. Make your best guess first. You'll see why after.",
+"ex": 0.4
+},
+{
+"id": "explain",
+"text": "Before you see how it went, tell me which idea you used, and why.",
+"ex": 0.4
+},
+{
+"id": "right-1",
+"text": "Yes, that's it. Here's why it works.",
+"ex": 0.5
+},
+{
+"id": "right-2",
+"text": "There it is. Here's why that works.",
+"ex": 0.5
+},
+{
+"id": "show-answer",
+"text": "Let's look at it together. Here's the answer, and why.",
+"ex": 0.4
+},
+{
+"id": "hint",
+"text": "Not quite yet. Here's a hint.",
+"ex": 0.4
+},
+{
+"id": "shelf-4",
+"text": "Nice. Your nutrient guide is open now, in the corner.",
+"ex": 0.4
+},
+{
+"id": "sim-clear",
+"text": "No warnings. Jamie has fuel for class and practice.",
+"ex": 0.4
+},
+{
+"id": "demo-drag",
+"text": "Like this: press, drag, and let go over a box.",
+"ex": 0.4
+},
+{
+"id": "task-idle",
+"text": "Take your time. Try one change, and see what happens.",
+"ex": 0.4
+},
+{
+"id": "sim-1",
+"text": "One fewer warning. One to go."
+},
+{
+"id": "sim-2",
+"text": "One fewer warning. Two to go."
+},
+{
+"id": "sim-3",
+"text": "One fewer warning. Three to go."
+},
+{
+"id": "sim-4",
+"text": "One fewer warning. Four to go."
+},
+{
+"id": "sim-5",
+"text": "One fewer warning. Five to go."
+},
+{
+"id": "sim-6",
+"text": "One fewer warning. Six to go."
+}
+]
+}

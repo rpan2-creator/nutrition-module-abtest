@@ -5,7 +5,16 @@ from chatterbox.tts import ChatterboxTTS
 torch.set_num_threads(os.cpu_count())
 m = ChatterboxTTS.from_pretrained(device='cpu')
 REF = 'ref.wav' if os.path.exists('ref.wav') else None
-if REF: m.prepare_conditionals(REF, exaggeration=0.35)
+DEFAULT_GEN = m.conds.gen if m.conds is not None else None
+CLONE = None
+if REF:
+    m.prepare_conditionals(REF, exaggeration=0.35)
+    CLONE = m.conds.gen
+def use(mode):
+    # 'tone': the learner's own rhythm and intonation (T3 prompt from the reference),
+    # rendered with the clear built-in voice acoustics (S3Gen prompt). 'clone': both from the reference.
+    if REF and DEFAULT_GEN is not None:
+        m.conds.gen = DEFAULT_GEN if mode == 'tone' else CLONE
 os.makedirs('out', exist_ok=True)
 cfg = json.load(open('lines.json'))
 prefix = cfg.get('prefix', '')
@@ -16,6 +25,7 @@ for k, L in enumerate(cfg['lines']):
     path = f"out/{prefix}{L['id']}.mp3"
     if os.path.exists(path): continue
     t = time.time()
+    use(L.get('mode', cfg.get('mode', 'clone')))
     torch.manual_seed(L.get('seed', 11))
     w = m.generate(L['text'], exaggeration=L.get('ex', cfg.get('ex', .35)), cfg_weight=L.get('cfg', cfg.get('cfg', .5)), temperature=L.get('temp', cfg.get('temp', .6)))
     a = w.squeeze(0).numpy()
