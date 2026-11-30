@@ -440,7 +440,7 @@ export const LESSONS: Lesson[] = [
             </Note>
             <p>
               Many people do well eating about every 4 hours. Jamie has class 9–12 and 1–4, soccer 5–7, and bed at 11 — and right now skips breakfast and eats a huge late
-              dinner. Choose how much Jamie eats at each time and watch the energy line.
+              dinner. Add, move and resize meals and watch the energy line and Jamie.
             </p>
             <Sources items={[SRC.timing, SRC.breakfast]} />
           </>
@@ -452,9 +452,9 @@ export const LESSONS: Lesson[] = [
         ),
       },
       {
-        title: "Water: how much, when, and how to tell",
+        title: "Water: how much, and when",
         top: true,
-        gate: "Try the color check and open three foods",
+        gate: "Switch on two things and open three foods",
         body: (
           <>
             <p>

@@ -132,14 +132,12 @@ export function PortionsPractice({ onDone }: { onDone?: () => void }) {
 
 /* ═══════════════ Water: where it comes from and how to tell ═══════════════ */
 
-const PEE = [
-  { c: "#f7f2c4", t: "Pale straw — well hydrated." },
-  { c: "#f3e88c", t: "Light yellow — hydrated." },
-  { c: "#ecd862", t: "Yellow — you're fine; a glass with your next meal helps." },
-  { c: "#e0bd3c", t: "Dark yellow — time to drink something." },
-  { c: "#c99a2c", t: "Amber — you're likely low on fluids. Drink water now." },
-  { c: "#a57422", t: "Brown or very dark — drink water; if it doesn't clear up, see a doctor." },
-];
+const NEEDS = [
+  { id: "heat", t: "A hot day", img: "/food/water-bottle.webp", add: 0.5, line: "Heat makes you sweat even sitting still." },
+  { id: "practice", t: "A 2-hour practice", img: "/art/jamie-run.webp", add: 0.8, line: "Hard exercise can mean losing a liter or more in sweat." },
+  { id: "sweat", t: "You sweat a lot", img: "/food/water.webp", add: 0.4, line: "Some people sweat much more than others in the same workout." },
+  { id: "sick", t: "Fever or a stomach bug", img: "/food/tea.webp", add: 0.4, line: "Fever, vomiting and diarrhea all lose fluid." },
+] as const;
 const WATER_FOODS = [
   { img: F("orange"), t: "Orange", v: 87 },
   { img: F("tomato"), t: "Tomatoes", v: 94 },
@@ -150,44 +148,64 @@ const WATER_FOODS = [
 ];
 
 export function WaterLesson({ onDone }: { onDone?: () => void }) {
-  const [shade, setShade] = useState(3);
-  const [moved, setMoved] = useState(false);
+  const [on, setOn] = useState<Record<string, boolean>>({});
+  const [flipped, setFlipped] = useState(0);
   const [opened, setOpened] = useState<Record<number, boolean>>({});
-  useGate(moved && Object.keys(opened).length >= 3, onDone);
+  useGate(flipped >= 2 && Object.keys(opened).length >= 3, onDone);
+  const extra = NEEDS.reduce((s, n) => s + (on[n.id] ? n.add : 0), 0);
+  const base = 2.7;
+  const fill = Math.min(1, (base + extra) / 5);
+  const last = [...NEEDS].reverse().find((n) => on[n.id]);
   return (
     <div className="grid w-full gap-4">
       <div className="rounded-[24px] bg-cream-2 p-4">
-        <p className="text-[14.5px] font-semibold">The quick check: what color is your pee?</p>
-        <div className="mt-3 flex items-center gap-4">
-          <motion.div className="relative h-28 w-16 shrink-0 overflow-hidden rounded-b-[18px] rounded-t-md border-2 border-ink/70 bg-white/60" aria-hidden>
-            <motion.div className="absolute inset-x-0 bottom-0 h-[78%]" animate={{ background: PEE[shade].c }} transition={{ duration: 0.4 }} />
-          </motion.div>
-          <div className="flex-1">
-            <input
-              type="range"
-              min={0}
-              max={5}
-              value={shade}
-              onChange={(e) => {
-                setShade(+e.target.value);
-                setMoved(true);
-              }}
-              className="w-full accent-[#c8402a]"
-              aria-label="Urine color"
-            />
-            <div className="mt-1 flex gap-1">
-              {PEE.map((p, i) => (
-                <span key={i} className={`h-3 flex-1 rounded-full ${i === shade ? "ring-2 ring-ink" : ""}`} style={{ background: p.c }} />
+        <p className="text-[14.5px] font-semibold">What raises how much water you need? Switch a few on.</p>
+        <div className="mt-3 grid items-center gap-4 sm:grid-cols-[96px_1fr]">
+          {/* the bottle */}
+          <div className="mx-auto flex flex-col items-center">
+            <div className="relative h-36 w-[72px] overflow-hidden rounded-[22px_22px_26px_26px] border-[3px] border-ink/70 bg-white/70">
+              <div className="absolute left-1/2 top-0 h-3 w-8 -translate-x-1/2 rounded-b-md bg-ink/70" />
+              <motion.div className="absolute inset-x-0 bottom-0 bg-[#8cc4e8]" animate={{ height: `${fill * 100}%` }} transition={{ duration: 0.6, ease: [0.3, 0.7, 0.2, 1] }}>
+                <div className="absolute inset-x-0 top-0 h-1.5 bg-white/50" />
+              </motion.div>
+            </div>
+            <motion.p key={extra} initial={{ opacity: 0.4 }} animate={{ opacity: 1 }} className="mt-1.5 text-center text-[13px] font-semibold tabular-nums">
+              {extra === 0 ? "Usual day" : `+ about ${extra.toFixed(1)} L`}
+            </motion.p>
+          </div>
+          <div>
+            <div className="grid grid-cols-2 gap-2">
+              {NEEDS.map((n) => (
+                <button
+                  key={n.id}
+                  type="button"
+                  role="switch"
+                  aria-checked={!!on[n.id]}
+                  onClick={() => {
+                    setOn((o) => ({ ...o, [n.id]: !o[n.id] }));
+                    setFlipped((f) => f + 1);
+                    track({ phase: "learn", screen: "water", event_type: "click", item_id: `need-${n.id}` });
+                  }}
+                  className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 py-2 text-left text-[13.5px] font-semibold leading-tight transition-colors duration-300 ${on[n.id] ? "border-[#2f6f97] bg-[#e4eef3]" : "border-transparent bg-tray hover:border-ink/20"}`}
+                >
+                  <img src={n.img} alt="" className="illus h-9 w-9 shrink-0 object-contain" />
+                  <span className="flex-1">{n.t}</span>
+                  <span className={`relative h-5 w-8 shrink-0 rounded-full transition-colors duration-300 ${on[n.id] ? "bg-[#2f6f97]" : "bg-ink/20"}`}>
+                    <motion.span className="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow" animate={{ left: on[n.id] ? 14 : 2 }} transition={{ duration: 0.25 }} />
+                  </span>
+                </button>
               ))}
             </div>
             <AnimatePresence mode="wait">
-              <motion.p key={shade} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2 text-[14px] leading-snug">
-                {PEE[shade].t}
+              <motion.p key={last?.id ?? "none"} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2.5 text-[14px] leading-snug">
+                {last ? last.line : "On a usual day, food and drinks together cover what you need."}
               </motion.p>
             </AnimatePresence>
           </div>
         </div>
-        <p className="mt-2 text-[11.5px] text-muted">B vitamins (especially B2) can turn urine bright yellow for a few hours — that&rsquo;s not dehydration.</p>
+        <p className="mt-2.5 text-[12px] leading-snug text-muted">
+          Signs you may be low: feeling thirsty, a dry mouth, a headache or feeling tired. On a practice day, don&rsquo;t wait until you&rsquo;re thirsty. The extra amounts are rough illustrations, not targets.
+        </p>
       </div>
       <div className="rounded-[24px] bg-cream-2 p-4">
         <p className="text-[14.5px] font-semibold">About a fifth of your water comes from food. Tap to see how much water each one is.</p>
@@ -201,7 +219,7 @@ export function WaterLesson({ onDone }: { onDone?: () => void }) {
               }}
               className="relative flex flex-col items-center overflow-hidden rounded-2xl bg-tray px-1 pb-2 pt-1 transition-transform active:scale-95"
             >
-              <motion.span className="absolute inset-x-0 bottom-0 bg-[#9cc9e3]/45" initial={{ height: 0 }} animate={{ height: opened[i] ? `${w.v}%` : 0 }} transition={{ type: "spring", stiffness: 90, damping: 14 }} />
+              <motion.span className="absolute inset-x-0 bottom-0 bg-[#9cc9e3]/45" initial={{ height: 0 }} animate={{ height: opened[i] ? `${w.v}%` : 0 }} transition={{ duration: 0.6, ease: [0.3, 0.7, 0.2, 1] }} />
               <img src={w.img} alt="" className="illus relative h-12 w-12 object-contain" />
               <span className="relative text-[12px] font-semibold">{w.t}</span>
               <span className="relative text-[12px] font-bold tabular-nums text-[#2f6f97]">{opened[i] ? `${w.v}% water` : "?"}</span>

@@ -320,8 +320,8 @@ export function Coach() {
           goHome();
         }, 5600);
       } else if (r && visible && !reduce && rest.rail && home && !askRef.current) {
-        // glide (within the sidebar) toward the target's height, then point across at it
-        const top = Math.min(Math.max(home.top, r.top + Math.min(r.height, 200) / 2 - s / 2), home.bottom - s);
+        // stay at the bottom of the sidebar (so the speech bubble has room above) and point across at it
+        const top = rest.top;
         setPos({ ...rest, top });
         const cx = rest.left + s * 0.83;
         const cy = top + s * 0.58;
