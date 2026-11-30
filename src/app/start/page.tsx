@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FlowHeader, Button } from "@/components/Shell";
-import { Condition, forcedVersion, getSession, isPreview, newSession, PHASE_PATH, saveSession, STUDY } from "@/lib/session";
+import { clearSession, Condition, forcedVersion, getSession, isPreview, newSession, PHASE_PATH, saveSession, STUDY } from "@/lib/session";
 import { identifyParticipant, posthogConfigured, startAnalytics } from "@/lib/posthog";
 import { STUDY_INFO } from "@/content/study";
 import { track } from "@/lib/track";
@@ -38,6 +38,17 @@ export default function StartPage() {
   const [finished, setFinished] = useState(false);
 
   useEffect(() => {
+    // Team testing: /start?reset=1 forgets this device's run so a fresh one can start.
+    // Not linked anywhere participants can see.
+    if (new URLSearchParams(window.location.search).get("reset") === "1") {
+      clearSession();
+      ["nm-learn-pos", "nm-learn-progress", "nm-progress-pre", "nm-progress-post", "nm-answers-pre", "nm-answers-post"].forEach((k) => {
+        try {
+          localStorage.removeItem(k);
+        } catch {}
+      });
+      window.history.replaceState(null, "", "/start");
+    }
     forcedVersion(); // remembers ?v=A or ?v=B from a team test link (never shown)
     const s = getSession();
     if (s && s.phase !== "start") {
