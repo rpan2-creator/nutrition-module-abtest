@@ -1,6 +1,5 @@
 "use client";
 
-import { IDEA_SCENES } from "@/components/home/BigIdeas";
 import { motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -42,7 +41,6 @@ function progressKey(which: "pre" | "post") {
  * question can't be used to rethink answers several questions back. The final
  * answer is scored; the first answer and whether it changed are kept too.
  */
-const KC_IDEA: Record<string, number> = { energy_density: 0, fat_types: 3, micronutrient_source: 0, energy_calc: 0, multi_roles: 0, digestion_speed: 1, snack_pairing: 1, causal_justification: 1, storage: 2, protein_spread: 2, energy_use: 2, calorie_density: 3, hidden_energy: 3, portion_estimation: 3, needs_timing: 4, transfer: 4, hydration: 4 };
 
 export default function TestRunner({ which }: { which: "pre" | "post" }) {
   const router = useRouter();
@@ -195,20 +193,16 @@ export default function TestRunner({ which }: { which: "pre" | "post" }) {
         <p className="mt-6 text-[14px] text-muted">
           {which === "pre" ? "Pre-check" : "Post-check"} · Answer each question, or pick &ldquo;I&rsquo;m not sure&rdquo;. No feedback until the end.
         </p>
-        {(() => {
-          const sc = IDEA_SCENES[KC_IDEA[item.kc] ?? 0];
-          return (
-            <motion.div key={item.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative mt-4 overflow-hidden rounded-[26px] px-5 py-5 sm:px-6" style={{ background: sc.bg, color: sc.fg }}>
-              <p aria-hidden className="font-giant pointer-events-none absolute -bottom-3 -right-2 select-none text-[clamp(72px,14vw,130px)] opacity-[.13]">
-                {sc.word}
-              </p>
-              <p className="relative text-[12.5px] font-semibold" style={{ color: sc.accent }}>
-                Big idea {sc.n} · {sc.title}
-              </p>
-              <h1 className="font-display relative mt-1.5 text-[clamp(22px,3vw,29px)] font-bold leading-snug">{item.prompt}</h1>
-            </motion.div>
-          );
-        })()}
+        {/* Same neutral card for every question: no topic label or colour that could hint at the answer. */}
+        <motion.div key={item.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative mt-4 overflow-hidden rounded-[26px] bg-cream-2 px-5 py-5 sm:px-6">
+          <p aria-hidden className="font-giant pointer-events-none absolute -bottom-3 -right-2 select-none text-[clamp(72px,14vw,130px)] tabular-nums opacity-[.08]">
+            {String(index + 1).padStart(2, "0")}
+          </p>
+          <p className="relative text-[12.5px] font-semibold text-red-2">
+            Question {index + 1} of {total}
+          </p>
+          <h1 className="font-display relative mt-1.5 text-[clamp(22px,3vw,29px)] font-bold leading-snug">{item.prompt}</h1>
+        </motion.div>
         {(item.images ?? (item.image ? [item.image] : [])).length > 0 && (
           <div className="mt-6 flex flex-wrap items-end gap-4 sm:gap-6">
             {(item.images ?? [item.image!]).map((src, k) => (
