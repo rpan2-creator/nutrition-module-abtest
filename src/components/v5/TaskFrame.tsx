@@ -94,7 +94,8 @@ export function TaskFrame<T>({
 }) {
   const ctxCond = useCondition();
   const condition = condProp ?? ctxCond;
-  const writes = condition === "B" && explain;
+  // A/B differ only in the Try-it tasks: practice inside the Learn slides is the same for everyone
+  const writes = condition === "B" && explain && variant !== "inline";
   const inline = variant === "inline";
   const [answer, setAnswer] = useState<T | null>(null);
   const [ready, setReady] = useState(false);
@@ -358,7 +359,6 @@ export function TaskFrame<T>({
           <p id={`${id}-title`} className="text-[16px] font-semibold leading-snug">
             {prompt}
           </p>
-          <VersionPill v={condition} className="shrink-0" />
         </div>
         {body}
       </div>

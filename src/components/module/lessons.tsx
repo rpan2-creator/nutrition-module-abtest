@@ -432,7 +432,7 @@ export const LESSONS: Lesson[] = [
       {
         title: "Timing: what's coming next?",
         wide: true,
-        gate: "Clear the warnings, or make six changes",
+        gate: "Clear the warnings, or try six changes",
         body: (
           <>
             <Note>
@@ -440,7 +440,7 @@ export const LESSONS: Lesson[] = [
             </Note>
             <p>
               Many people do well eating about every 4 hours. Jamie has class 9–12 and 1–4, soccer 5–7, and bed at 11 — and right now skips breakfast and eats a huge late
-              dinner. Drag, add and resize meals and watch the energy line.
+              dinner. Choose how much Jamie eats at each time and watch the energy line.
             </p>
             <Sources items={[SRC.timing, SRC.breakfast]} />
           </>

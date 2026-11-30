@@ -330,7 +330,7 @@ type Riley = { rice: number; chicken: number; veg: number; sauce: "creamy3" | "c
 const SAUCES = [
   { id: "creamy3", label: "Creamy sauce, 3 thumbs", img: F("oil-spoon"), kcal: 210 },
   { id: "creamy1", label: "Creamy sauce, 1 thumb", img: F("oil-spoon"), kcal: 70 },
-  { id: "oil", label: "Olive oil + lemon", img: F("lemon"), kcal: 60 },
+  { id: "oil", label: "Olive oil (½ tbsp) + lemon", img: F("lemon"), kcal: 60 },
   { id: "salsa", label: "Salsa", img: F("tomato"), kcal: 20 },
 ] as const;
 const rileyKcal = (r: Riley) => r.rice * 205 + r.chicken * 140 + r.veg * 50 + SAUCES.find((s) => s.id === r.sauce)!.kcal;

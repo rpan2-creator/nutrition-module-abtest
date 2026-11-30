@@ -180,7 +180,7 @@ export function Route() {
         <div className="mt-20 flex flex-col items-start gap-6 border-t border-white/10 pt-10 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-[60ch] text-[14px] leading-relaxed text-[#f8f1e4]/60">
             General nutrition education for a class project, not personal advice. What works for you depends on your health, activity, preferences,
-            allergies, and food access — for personal guidance, talk with a Registered Dietitian. Answers and clicks are recorded anonymously.
+            allergies, and food access — for personal guidance, talk with a Registered Dietitian. Answers and clicks are recorded anonymously. Bo&rsquo;s voice is synthesized from a reference recording in the LibriTTS-R corpus (CC BY 4.0).
           </p>
           <Link href="/start" className="inline-flex shrink-0 items-center rounded-full bg-red px-7 py-3.5 text-[16px] font-bold text-[#f8f1e4] transition-transform hover:scale-[1.03]">
             Start learning

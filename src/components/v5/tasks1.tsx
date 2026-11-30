@@ -203,9 +203,10 @@ function breakfastCurve(items: BItem[]) {
 }
 const goodBreakfast = (ids: string[]) => {
   const it = BFAST.filter((b) => ids.includes(b.id));
-  const hasCarb = it.some((i) => i.carb >= 0.4);
+  // a real carbohydrate for fuel, a protein / fat / fiber partner to slow it, and not a doughnut
+  const hasCarb = it.some((i) => i.carb >= 0.8);
   const steady = it.some((i) => i.protein >= 0.6 || i.fat >= 0.7 || i.fiber >= 1);
-  return hasCarb && steady;
+  return hasCarb && steady && !ids.includes("donut");
 };
 
 export function ExamBreakfastTask({ condition, onDone }: P) {
@@ -228,7 +229,7 @@ export function ExamBreakfastTask({ condition, onDone }: P) {
         };
       }}
       hint="Look at the curve before noon. Does the plate have fuel, and something to slow that fuel down?"
-      solution={<>Any plate with a slow carbohydrate (oatmeal or whole-grain toast) <strong>and</strong> a protein or fat partner (eggs, Greek yogurt, peanut butter, milk) works, e.g. oatmeal + peanut butter + banana.</>}
+      solution={<>A carbohydrate for fuel (oatmeal is the steadiest; a banana works too) <strong>plus</strong> a protein or fat partner (eggs, milk or peanut butter), e.g. oatmeal + milk + a banana, or oatmeal + peanut butter.</>}
       explainPrompt="How does your breakfast keep Jamie going until noon?"
       scaffold="Think: what in your plate is carbohydrate → what comes with it → how fast does it digest."
       why="Every good exam breakfast still has carbohydrate — it's the brain's fuel. What makes it last is what comes with it: protein, fat and fiber keep food in the stomach longer, so the energy reaches the blood slowly. Oatmeal with milk and peanut butter, or eggs with fruit, last until noon; juice, a smoothie or a doughnut on their own bring energy that comes fast and fades by mid-exam."

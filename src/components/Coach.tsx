@@ -111,6 +111,7 @@ export function Coach() {
   };
   const [burst, setBurst] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [guide, setGuide] = useState<{ x1: number; y1: number; x2: number; y2: number; k: number } | null>(null);
   const [dim, setDim] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const sizeRef = useRef(size);
@@ -121,6 +122,7 @@ export function Coach() {
   hiddenRef.current = hidden;
   const sideRef = useRef(false);
   const askRef = useRef(false);
+  const away = useRef<Pos | null>(null); // the spot Bo walked out of, while it's away pointing
 
   const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
   const clearTimers = () => {
@@ -140,6 +142,7 @@ export function Coach() {
   const [instant, setInstant] = useState(false);
   const walkT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const settle = useCallback(() => {
+    if (away.current) return;
     if (pointingRef.current && !posRef.current?.spot) return;
     const s = window.innerWidth >= 640 ? SIZE : SIZE_SM;
     setSize(s);
@@ -192,6 +195,7 @@ export function Coach() {
   }, [settle]);
 
   const goHome = useCallback(() => {
+    away.current = null;
     setPointing(false);
     pointingRef.current = false;
     setAim(0);
@@ -241,6 +245,11 @@ export function Coach() {
   const say = useCallback(
     (l: CoachLine) => {
       clearTimers();
+      if (away.current) {
+        posRef.current = away.current;
+        away.current = null;
+      }
+      setGuide(null);
       setLine(l);
       setMood(l.gesture === "think" || l.gesture === "write" ? "think" : l.mood ?? "neutral");
       if (hiddenRef.current) return;
@@ -266,20 +275,50 @@ export function Coach() {
       const home = homeRegion();
       const cur = posRef.current;
       if (r && visible && !reduce && cur?.spot) {
-        // standing in its spot: turn toward the thing and point with the spoon
-        const cx = cur.left + s / 2;
-        const cy = cur.top + s * 0.58;
+        // In its spot. If there's free margin beside the target, Bo walks out to stand next to it
+        // (never on it), points, then walks back. Otherwise it turns and points from the spot.
+        const mr = document.querySelector("main")?.getBoundingClientRect();
+        const margin = mr ? window.innerWidth - mr.right : 0;
+        let p2: Pos = { ...cur };
+        if (margin >= s + 10 && r.right > (mr?.right ?? 0) - 260) {
+          const top = Math.min(Math.max(80, r.top + Math.min(r.height, 220) / 2 - s / 2), window.innerHeight - s - 16);
+          const cand: Pos = { left: (mr?.right ?? 0) + (margin - s) / 2, top, flip: true, rail: false, spot: cur.spot, sw: cur.sw, stop: cur.stop };
+          if (!covers(cand, s)) p2 = cand;
+        }
+        const cx = p2.left + s / 2;
+        const cy = p2.top + s * 0.58;
         const tx = Math.min(Math.max(r.left + 24, cx - 400), r.right - 24);
         const ty = Math.min(Math.max(r.top + 24, cy + 40), r.bottom - 24);
         const flip = tx < cx;
         const ang = (Math.atan2(ty - cy, Math.abs(tx - cx)) * 180) / Math.PI;
-        const p2 = { ...cur, flip };
+        p2 = { ...p2, flip };
+        const moved = p2.left !== cur.left || p2.top !== cur.top;
+        away.current = moved ? cur : null;
+        if (moved) {
+          setWalking(true);
+          clearTimeout(walkT.current);
+          walkT.current = setTimeout(() => setWalking(false), 1150);
+        }
+        setInstant(false);
         posRef.current = p2;
         setPos(p2);
         setAim(Math.max(-60, Math.min(70, ang)));
         setPointing(true);
         pointingRef.current = true;
-        later(goHome, 5200);
+        // a dotted guide line from the spoon to the thing, drawn once Bo has arrived
+        const sx = flip ? p2.left + s * 0.12 : p2.left + s * 0.88;
+        const sy = p2.top + s * 0.45;
+        const gx = Math.min(Math.max(r.left + 30, Math.min(r.right - 30, sx)), r.right - 30);
+        const gy = Math.min(Math.max(r.top + 20, sy), r.bottom - 20);
+        later(() => setGuide({ x1: sx, y1: sy, x2: gx === sx ? Math.max(r.left + 30, sx - 120) : gx, y2: gy, k: Date.now() }), moved ? 1150 : 350);
+        later(() => setGuide(null), moved ? 4000 : 3200);
+        later(() => {
+          away.current = null;
+          posRef.current = cur;
+          setWalking(moved);
+          if (moved) walkT.current = setTimeout(() => setWalking(false), 1150);
+          goHome();
+        }, 5600);
       } else if (r && visible && !reduce && rest.rail && home && !askRef.current) {
         // glide (within the sidebar) toward the target's height, then point across at it
         const top = Math.min(Math.max(home.top, r.top + Math.min(r.height, 200) / 2 - s / 2), home.bottom - s);
@@ -355,8 +394,9 @@ export function Coach() {
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
   let bub: React.CSSProperties;
   let tail: "left" | "bottom";
-  if (pos.spot && pos.sw) {
-    bub = { left: pos.left + size + 6, top: (pos.stop ?? pos.top) + 2, width: pos.sw - size - 6 };
+  const anchor = away.current ?? pos;
+  if (anchor.spot && anchor.sw) {
+    bub = away.current ? { left: anchor.left, top: (anchor.stop ?? anchor.top) + 2, width: anchor.sw } : { left: anchor.left + size + 6, top: (anchor.stop ?? anchor.top) + 2, width: anchor.sw - size - 6 };
     tail = "left";
   } else if (home && pos.rail) {
     const roomAbove = pos.top - home.top;
@@ -375,6 +415,24 @@ export function Coach() {
 
   return (
     <>
+      <AnimatePresence>
+        {guide && !hidden && (
+          <motion.svg key={guide.k} className="pointer-events-none fixed inset-0 z-40 h-full w-full" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.4 } }} aria-hidden>
+            <motion.path
+              d={`M${guide.x1},${guide.y1} Q${(guide.x1 + guide.x2) / 2},${Math.min(guide.y1, guide.y2) - 50} ${guide.x2},${guide.y2}`}
+              fill="none"
+              stroke="#e0a43c"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray="2 7"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.7, ease: [0.3, 0.7, 0.2, 1] }}
+            />
+            <motion.circle cx={guide.x2} cy={guide.y2} r="7" fill="none" stroke="#e0a43c" strokeWidth="2.5" initial={{ scale: 0, opacity: 0 }} animate={{ scale: [0, 1.4, 1], opacity: 1 }} transition={{ delay: 0.6, duration: 0.5 }} style={{ transformOrigin: `${guide.x2}px ${guide.y2}px` }} />
+          </motion.svg>
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {open && line && !hidden && !ask && !(busy && !pos.spot && !pos.rail) && (
           <motion.div

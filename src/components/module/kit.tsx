@@ -147,7 +147,7 @@ export function LearnSlides({ id, slides, onDone, open = false }: { id: string; 
             className={`grid gap-8 p-6 sm:p-10 ${s.wide ? "" : `lg:grid-cols-[1.05fr_1fr] ${s.top ? "lg:items-start" : "lg:items-center"}`}`}
           >
             <div className={s.wide ? "" : ""}>
-              <div className={`flex items-start justify-between gap-4 ${s.wide ? "xl:min-h-[100px] xl:pr-[300px]" : ""}`}>
+              <div className={`flex items-start justify-between gap-4 ${s.wide ? "xl:min-h-[124px] xl:pr-[300px]" : ""}`}>
                 <div className="min-w-0">
                   <p className="text-[13px] font-medium text-muted">
                     Learn · {i + 1} of {slides.length}

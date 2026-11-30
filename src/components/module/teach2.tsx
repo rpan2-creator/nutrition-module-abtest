@@ -373,23 +373,38 @@ function warnings(meals: MealPt[]): Warn[] {
   return w;
 }
 
-let mealSeq = 10;
+const ART_J = { focused: "/art/jamie-focused.webp", tired: "/art/jamie-tired.webp", run: "/art/jamie-run.webp", exhausted: "/art/jamie-exhausted.webp", sleep: "/art/jamie-sleep.webp", full: "/art/jamie-full.webp" };
 
+export const SIM_SLOTS = [
+  { key: "b", label: "Before class", times: [8] },
+  { key: "l", label: "Lunch break", times: [12.5] },
+  { key: "s", label: "Before practice", times: [16.5] },
+  { key: "d", label: "After practice", times: [19.5, 21.5] },
+] as const;
+const SIZE_LABEL: { id: Size | null; t: string }[] = [
+  { id: null, t: "Nothing" },
+  { id: "S", t: "Snack" },
+  { id: "M", t: "Meal" },
+  { id: "L", t: "Big meal" },
+];
+
+/** Jamie's day: four times Jamie can eat. Pick how much for each, and watch energy and Jamie change. */
 export function DaySimulator({ onDone }: { onDone?: () => void }) {
   const reduce = useReducedMotion();
-  const [meals, setMeals] = useState<MealPt[]>([
-    { id: "lunch", t: 12.5, size: "M" },
-    { id: "dinner", t: 21.5, size: "L" },
-  ]);
-  const [sel, setSel] = useState<string | null>(null);
+  const [slots, setSlots] = useState<Record<string, { size: Size | null; t: number }>>({
+    b: { size: null, t: 8 },
+    l: { size: "M", t: 12.5 },
+    s: { size: null, t: 16.5 },
+    d: { size: "L", t: 21.5 },
+  });
   const [edits, setEdits] = useState(0);
-  const [drag, setDrag] = useState<string | null>(null);
-  const track$ = useRef<HTMLDivElement>(null);
+  const meals: MealPt[] = useMemo(() => Object.entries(slots).filter(([, v]) => v.size).map(([k, v]) => ({ id: k, t: v.t, size: v.size as Size })), [slots]);
   const ws = useMemo(() => warnings(meals), [meals]);
   const solved = ws.length === 0;
-  const done = solved || edits >= 6;
-  useGate(done, onDone);
+  useGate(solved || edits >= 6, onDone);
   const prevCount = useRef(ws.length);
+  const seen = useRef(new Set(ws.map((w) => w.id)));
+  ws.forEach((w) => seen.current.add(w.id));
 
   useEffect(() => {
     if (ws.length < prevCount.current && ws.length > 0) coachSay({ id: `sim-${ws.length}`, text: `One fewer warning. ${["", "One", "Two", "Three", "Four", "Five", "Six"][ws.length] ?? ws.length} to go.`, mood: "happy", gesture: "nod" });
@@ -398,24 +413,11 @@ export function DaySimulator({ onDone }: { onDone?: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ws.length]);
 
-  const tAt = (clientX: number) => {
-    const r = track$.current!.getBoundingClientRect();
-    const f = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
-    return Math.min(22.5, Math.max(START, Math.round((START + f * SPAN) * 2) / 2));
-  };
-  const log = (action: string, extra: Record<string, unknown> = {}) => {
+  const set = (k: string, v: Partial<{ size: Size | null; t: number }>) => {
+    setSlots((x) => ({ ...x, [k]: { ...x[k], ...v } }));
     setEdits((e) => e + 1);
-    track({ phase: "learn", screen: "day-sim", event_type: "click", item_id: `sim-${action}`, kc: "needs_timing", meta: { ...extra, warnings: ws.length } });
+    track({ phase: "learn", screen: "day-sim", event_type: "click", item_id: `sim-${k}`, kc: "needs_timing", meta: { ...v, warnings: ws.length } });
   };
-
-  function addAt(t: number) {
-    if (meals.length >= 6) return;
-    if (meals.some((m) => Math.abs(m.t - t) < 0.75)) return;
-    const id = `m${mealSeq++}`;
-    setMeals((ms) => [...ms, { id, t, size: "S" }]);
-    setSel(id);
-    log("add", { t });
-  }
 
   const X = (t: number) => ((t - START) / SPAN) * 100;
   const path = useMemo(() => {
@@ -427,164 +429,134 @@ export function DaySimulator({ onDone }: { onDone?: () => void }) {
     }
     return d;
   }, [meals]);
-  const selMeal = meals.find((m) => m.id === sel);
+  const has = (id: string) => ws.some((w) => w.id === id || w.id.startsWith(id));
+  const moments = [
+    { id: "am", at: 10.5, label: "Morning class", ok: !has("am"), good: ART_J.focused, bad: ART_J.tired },
+    { id: "pm", at: 14.5, label: "Afternoon class", ok: !has("pm") && !has("heavy"), good: ART_J.focused, bad: ART_J.tired },
+    { id: "practice", at: 18, label: "Practice", ok: !has("practice"), good: ART_J.run, bad: ART_J.exhausted },
+    { id: "late", at: 23.4, label: "Bedtime", ok: !has("late") && !has("gap"), good: ART_J.sleep, bad: ART_J.full },
+  ];
 
   return (
     <div className="w-full">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-[14px] text-muted">
-          <strong className="text-ink">Drag</strong> a meal to move it · <strong className="text-ink">tap the timeline</strong> to add a snack · <strong className="text-ink">tap a meal</strong> to resize or remove it
-        </p>
-        <span className="text-[12.5px] text-muted tabular-nums">{edits} changes</span>
-      </div>
+      <p className="text-[14.5px] leading-snug text-muted">
+        Jamie can eat at four times in the day. <strong className="text-ink">Choose how much for each one</strong> and watch the energy line and Jamie change.
+      </p>
 
-      <div className="mt-2 rounded-[24px] bg-cream-2 p-3 sm:p-4">
+      <div className="mt-3 rounded-[24px] bg-cream-2 p-3 sm:p-4">
+        {/* Jamie at four moments */}
+        <div className="relative h-[66px]">
+          {moments.map((m) => (
+            <div key={m.id} className="absolute bottom-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `${Math.min(96, X(m.at))}%` }}>
+              <AnimatePresence mode="wait">
+                <motion.img key={m.ok ? "ok" : "no"} src={m.ok ? m.good : m.bad} alt={`${m.label}: ${m.ok ? "doing well" : "struggling"}`} className="illus h-[54px] w-auto object-contain" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.35 }} />
+              </AnimatePresence>
+              <span className={`absolute -right-2 top-0 grid h-4 w-4 place-items-center rounded-full text-[9px] font-bold text-white ${m.ok ? "bg-ok" : "bg-wrong"}`}>{m.ok ? "✓" : "!"}</span>
+            </div>
+          ))}
+        </div>
         {/* energy curve */}
-        <svg viewBox="0 0 600 125" preserveAspectRatio="none" className="h-[110px] w-full sm:h-[130px]" aria-label="Jamie's energy across the day">
+        <svg viewBox="0 0 600 125" preserveAspectRatio="none" className="h-[96px] w-full sm:h-[118px]" aria-label="Jamie's energy across the day">
           {BLOCKS.map((b) => (
             <rect key={b.from} x={(X(b.from) / 100) * 600} width={((b.to - b.from) / SPAN) * 600} y={0} height={122} fill={b.kind === "practice" ? "rgba(213,0,0,.08)" : b.kind === "sleep" ? "rgba(17,0,0,.14)" : "rgba(17,0,0,.05)"} />
           ))}
           <line x1="0" x2="600" y1={120 - LOW * 100} y2={120 - LOW * 100} stroke="var(--red)" strokeDasharray="4 5" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-          <motion.path d={path + `L600,122 L0,122 Z`} fill="color-mix(in srgb, var(--carb) 20%, transparent)" animate={{ d: path + `L600,122 L0,122 Z` }} transition={{ duration: reduce ? 0 : 0.45 }} />
-          <motion.path d={path} fill="none" stroke="var(--carb)" strokeWidth="2.6" vectorEffect="non-scaling-stroke" animate={{ d: path }} transition={{ duration: reduce ? 0 : 0.45 }} />
-        </svg>
-        <div className="-mt-1 flex justify-between text-[10.5px] text-muted">
-          <span>energy available</span>
-          <span className="text-red-2">- - running low</span>
-        </div>
-
-        {/* schedule + meal track */}
-        <div
-          ref={track$}
-          className="relative mt-2 h-[92px] cursor-copy touch-none select-none rounded-2xl bg-tray"
-          onPointerDown={(e) => {
-            if (e.target === e.currentTarget) addAt(tAt(e.clientX));
-          }}
-          onPointerMove={(e) => {
-            if (!drag) return;
-            const t = tAt(e.clientX);
-            setMeals((ms) => ms.map((m) => (m.id === drag ? { ...m, t } : m)));
-          }}
-          onPointerUp={() => {
-            if (drag) {
-              const m = meals.find((x) => x.id === drag);
-              log("move", { t: m?.t });
-            }
-            setDrag(null);
-          }}
-          onPointerLeave={() => drag && setDrag(null)}
-        >
-          {BLOCKS.map((b) => (
-            <div
-              key={b.from}
-              className={`pointer-events-none absolute top-1.5 grid h-6 place-items-center rounded-lg text-[11px] font-semibold ${b.kind === "practice" ? "bg-red/15 text-red-2" : b.kind === "sleep" ? "bg-night text-white" : "text-ink/70"}`}
-              style={{ left: `${X(b.from)}%`, width: `${((b.to - b.from) / SPAN) * 100}%`, background: b.kind === "class" ? "rgba(17,0,0,.07)" : undefined }}
-            >
-              <span className="truncate px-1">{b.kind === "sleep" ? "Zz" : b.label}</span>
-            </div>
+          <motion.path d={path + `L600,122 L0,122 Z`} fill="color-mix(in srgb, var(--carb) 20%, transparent)" animate={{ d: path + `L600,122 L0,122 Z` }} transition={{ duration: reduce ? 0 : 0.5, ease: [0.3, 0.7, 0.2, 1] }} />
+          <motion.path d={path} fill="none" stroke="var(--carb)" strokeWidth="2.6" vectorEffect="non-scaling-stroke" animate={{ d: path }} transition={{ duration: reduce ? 0 : 0.5, ease: [0.3, 0.7, 0.2, 1] }} />
+          {meals.map((m) => (
+            <circle key={m.id} cx={(X(m.t) / 100) * 600} cy={120} r={4} fill="var(--ink)" vectorEffect="non-scaling-stroke" />
           ))}
-          {meals.map((m) => {
-            const bad = ws.some((w) => w.id.endsWith(m.id));
-            const s = m.size === "S" ? 34 : m.size === "M" ? 42 : 50;
-            return (
-              <motion.button
-                key={m.id}
-                layout={!drag}
-                onPointerDown={(e) => {
-                  e.stopPropagation();
-                  (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
-                  setDrag(m.id);
-                  setSel(m.id);
-                }}
-                className={`absolute bottom-2 -translate-x-1/2 rounded-full bg-tray p-0.5 shadow-[0_6px_16px_-8px_rgba(17,0,0,.6)] ${sel === m.id ? "ring-[3px] ring-ink" : bad ? "ring-2 ring-wrong" : "ring-1 ring-line"} ${drag === m.id ? "cursor-grabbing" : "cursor-grab"}`}
-                style={{ left: `${X(m.t)}%`, width: s, height: s }}
-                animate={drag === m.id ? { scale: 1.12 } : { scale: 1 }}
-                aria-label={`${SIZE_NAME[m.size]} at ${fmt(m.t)}`}
-              >
-                <img src={SIZE_FOOD[m.size]} alt="" className="illus h-full w-full rounded-full object-contain" />
-                <span className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10.5px] font-semibold tabular-nums">{fmt(m.t)}</span>
-              </motion.button>
-            );
-          })}
-        </div>
-        <div className="relative mt-1 h-4 text-[10.5px] text-muted tabular-nums">
-          {[7, 9, 11, 13, 15, 17, 19, 21, 23].map((h) => (
-            <span key={h} className="absolute -translate-x-1/2" style={{ left: `${X(h)}%` }}>
-              {((h + 11) % 12) + 1}
-              {h === 7 || h === 13 ? (h < 12 ? "am" : "pm") : ""}
+        </svg>
+        <div className="relative mt-1 h-6">
+          {BLOCKS.map((b) => (
+            <span key={b.from} className={`absolute grid h-6 place-items-center overflow-hidden rounded-lg text-[10.5px] font-semibold ${b.kind === "practice" ? "bg-red/15 text-red-2" : b.kind === "sleep" ? "bg-night text-white" : "bg-ink/[.07] text-ink/70"}`} style={{ left: `${X(b.from)}%`, width: `${((b.to - b.from) / SPAN) * 100}%` }}>
+              {b.kind === "sleep" ? "Zz" : b.label}
             </span>
           ))}
         </div>
+        <div className="relative mt-1 h-4 text-[10.5px] tabular-nums text-muted">
+          {[7, 9, 11, 13, 15, 17, 19, 21, 23].map((h) => (
+            <span key={h} className="absolute -translate-x-1/2" style={{ left: `${X(h)}%` }}>
+              {((h + 11) % 12) + 1}
+              {h === 7 ? "am" : h === 13 ? "pm" : ""}
+            </span>
+          ))}
+        </div>
+        <div className="mt-1 flex justify-between text-[10.5px] text-muted">
+          <span>energy available</span>
+          <span className="text-red-2">- - running low</span>
+        </div>
+      </div>
 
-        {/* selected meal controls */}
-        <AnimatePresence>
-          {selMeal && (
-            <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-tray px-3 py-2">
-              <span className="text-[13px] font-semibold tabular-nums">{fmt(selMeal.t)}</span>
-              <div className="flex rounded-full bg-cream-2 p-0.5">
-                {(["S", "M", "L"] as Size[]).map((z) => (
-                  <button
-                    key={z}
-                    onClick={() => {
-                      if (z === selMeal.size) return;
-                      setMeals((ms) => ms.map((m) => (m.id === selMeal.id ? { ...m, size: z } : m)));
-                      log("resize", { to: z });
-                    }}
-                    className={`rounded-full px-3 py-1 text-[12.5px] font-semibold transition-colors ${selMeal.size === z ? "bg-ink text-white" : "hover:bg-line"}`}
-                  >
-                    {SIZE_NAME[z]}
+      {/* the four times Jamie can eat */}
+      <div className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        {SIM_SLOTS.map((sl) => {
+          const v = slots[sl.key];
+          return (
+            <div key={sl.key} className={`rounded-[22px] border-2 bg-tray p-3 transition-colors duration-300 ${v.size ? "border-transparent" : "border-dashed border-line"}`}>
+              <div className="flex items-baseline justify-between gap-1">
+                <p className="text-[13.5px] font-semibold leading-tight">{sl.label}</p>
+                {sl.times.length === 1 && <span className="text-[12px] tabular-nums text-muted">{fmt(sl.times[0])}</span>}
+              </div>
+              {sl.times.length > 1 && (
+                <div className="mt-1.5 flex gap-1" role="radiogroup" aria-label={`${sl.label} time`}>
+                  {sl.times.map((t) => (
+                    <button key={t} type="button" role="radio" aria-checked={v.t === t} onClick={() => set(sl.key, { t })} className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold tabular-nums transition-colors ${v.t === t ? "bg-ink text-white" : "bg-cream-2 text-ink/70 hover:text-ink"}`}>
+                      {fmt(t)}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="mt-2 grid h-[64px] place-items-center">
+                <AnimatePresence mode="wait">
+                  {v.size ? (
+                    <motion.img key={v.size} src={SIZE_FOOD[v.size]} alt={SIZE_NAME[v.size]} className="illus object-contain" style={{ height: v.size === "S" ? 44 : v.size === "M" ? 56 : 64 }} initial={{ opacity: 0, scale: 0.85, y: -8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.85 }} transition={{ duration: 0.3 }} />
+                  ) : (
+                    <motion.span key="none" className="text-[12.5px] text-muted" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                      Nothing here yet
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-1" role="radiogroup" aria-label={`${sl.label}: how much`}>
+                {SIZE_LABEL.map((o) => (
+                  <button key={o.t} type="button" role="radio" aria-checked={v.size === o.id} onClick={() => set(sl.key, { size: o.id })} className={`rounded-xl px-1.5 py-1.5 text-[12.5px] font-semibold transition-colors duration-200 ${v.size === o.id ? "bg-ink text-white" : "bg-cream-2 text-ink/75 hover:bg-line hover:text-ink"}`}>
+                    {o.t}
                   </button>
                 ))}
               </div>
-              <button
-                onClick={() => {
-                  setMeals((ms) => ms.filter((m) => m.id !== selMeal.id));
-                  setSel(null);
-                  log("remove");
-                }}
-                className="ml-auto rounded-full border border-line px-3 py-1 text-[12.5px] font-semibold hover:border-wrong hover:text-wrong"
-              >
-                Remove
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+          );
+        })}
       </div>
 
-      {/* warnings */}
-      <div className="mt-3 grid gap-1.5" aria-live="polite">
+      {/* what's going wrong, and what's fixed */}
+      <ul className="mt-3 grid gap-1.5" aria-live="polite">
         <AnimatePresence initial={false}>
           {ws.map((w) => (
-            <motion.p
-              key={w.id}
-              layout
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20, height: 0, marginTop: 0, paddingTop: 0, paddingBottom: 0 }}
-              className="flex items-start gap-2 overflow-hidden rounded-xl bg-wrong-tint px-3 py-2 text-[13.5px] leading-snug"
-            >
-              <span className="mt-0.5 text-wrong" aria-hidden>
-                ●
-              </span>
+            <motion.li key={w.id} layout initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 20, transition: { duration: 0.3 } }} className="flex items-start gap-2.5 rounded-xl bg-wrong-tint px-3 py-2 text-[14px] leading-snug">
+              <span className="mt-[6px] h-2 w-2 shrink-0 rounded-full bg-wrong" />
               {w.text}
-            </motion.p>
+            </motion.li>
           ))}
         </AnimatePresence>
         {solved && (
-          <motion.p initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="pop rounded-xl bg-ok-tint px-3 py-2.5 text-[14px] font-semibold text-ok">
-            ✓ No warnings. Look at what you did: food before class, a light snack before practice, and dinner well before bed.
-          </motion.p>
+          <motion.li initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2.5 rounded-xl bg-ok-tint px-3 py-2 text-[14px] font-semibold">
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-ok text-[11px] text-white">✓</span>
+            No warnings. Jamie has fuel for class and practice, and sleeps well.
+          </motion.li>
         )}
-        {!solved && edits >= 6 && (
-          <p className="rounded-xl bg-cream-2 px-3 py-2.5 text-[13.5px] leading-snug">
-            You can move on, or keep trying. One way that works: breakfast around 8, lunch at 12:30, a snack around 4, and a normal-size dinner after practice.
-          </p>
-        )}
-      </div>
+      </ul>
+      {!solved && edits >= 4 && (
+        <p className="mt-2 rounded-xl bg-cream-2 px-3 py-2 text-[13.5px] leading-snug">
+          One way that works: a meal before class, a meal at lunch, a snack before practice, and a normal-size dinner at 7:30.
+        </p>
+      )}
       <p className="mt-2 text-[11.5px] text-muted">A simplified model to show patterns, not a real measurement of anyone&rsquo;s energy.</p>
     </div>
   );
 }
+
 
 /* ═══════════════════ 5.2 Claim check ═══════════════════ */
 

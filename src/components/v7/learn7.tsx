@@ -32,7 +32,7 @@ export const SHELF = [
   { id: "d", icon: "salmon", name: "Vitamin D", tint: "#f4e3a3", job: "Helps you absorb calcium. Your skin makes it in sunlight, but very little in a northern winter.", foods: ["salmon", "egg", "milk"], store: "Stored in body fat." },
   { id: "iron", icon: "lentils", name: "Iron", tint: "#e7c3b5", job: "Carries oxygen in your blood. Running low makes you tired.", foods: ["steak", "lentils", "tofu", "cereal"], store: "Partly stored." },
   { id: "ca", icon: "milk", name: "Calcium", tint: "#ece5d6", job: "Builds bones and teeth and helps muscles contract.", foods: ["milk", "yogurt", "soy-milk"], store: "Stored in your bones." },
-  { id: "k", icon: "banana", name: "Potassium & magnesium", tint: "#dfe5c4", job: "Keep muscles and nerves working normally.", foods: ["banana", "potato", "black-beans", "almonds"], store: "Not stored in large amounts." },
+  { id: "k", icon: "banana", name: "Potassium & magnesium", tint: "#dfe5c4", job: "Keep muscles and nerves working normally.", foods: ["banana", "potato", "black-beans", "almonds"], store: "Your body keeps some, but you need them regularly from food." },
   { id: "cr", icon: "steak", name: "Creatine", tint: "#e8cfc2", job: "Fuels short, hard bursts of exercise. Your body also makes its own.", foods: ["steak", "salmon"], store: "Kept in your muscles. Ask a doctor or dietitian before taking a supplement." },
 ] as const;
 
@@ -345,23 +345,26 @@ export function ProteinSpread({ onDone }: { onDone?: () => void }) {
           <span>11 pm</span>
         </div>
       </div>
-      <label className="mt-4 block text-[14px] font-semibold">
-        Move protein from dinner to earlier meals
+      <div className="mt-4">
+        <p className="text-[14px] font-semibold">Drag the dot to the right to move protein from dinner to breakfast and lunch.</p>
         <input
           type="range"
-          min={0.2}
-          max={0.86}
+          min={0}
+          max={1}
           step={0.01}
-          value={dinner}
+          value={(0.86 - dinner) / (0.86 - 0.34)}
           onChange={(e) => {
-            setDinner(Number(e.target.value));
+            setDinner(0.86 - Number(e.target.value) * (0.86 - 0.34));
             setMoved(true);
           }}
           className="range mt-2 w-full"
-          style={{ direction: "rtl" }}
-          aria-label="Share of protein at dinner"
+          aria-label="How spread out the protein is"
         />
-      </label>
+        <div className="mt-1 flex justify-between text-[12px] font-semibold text-muted">
+          <span>All at dinner</span>
+          <span>Spread across the day</span>
+        </div>
+      </div>
       <p className="mt-2 text-[14px] leading-relaxed text-muted">{dinner > 0.6 ? "Most of it lands at once. Your body can't save the extra for tomorrow morning." : "Now each meal brings some, so muscles get a supply after every meal."}</p>
     </div>
   );

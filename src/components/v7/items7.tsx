@@ -217,19 +217,20 @@ function EnergyBar({ add, at, d, zones, revealed }: { add: number; at: string | 
   const total = MAYA_PARTS.reduce((s, p) => s + p.kcal, 0) + add;
   const max = 2500;
   return (
-    <div className="flex items-center gap-3">
-      <div className="flex h-[64px] overflow-hidden rounded-[16px] bg-cream-2" style={{ width: `calc(${(total / max) * 100}% - 70px)`, transition: "width .7s cubic-bezier(.3,.7,.2,1)" }}>
+    <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+      <div className="flex h-[64px] w-[var(--bw)] overflow-hidden rounded-[16px] bg-cream-2 sm:w-[calc(var(--bw)-70px)]" style={{ ["--bw" as string]: `${(total / max) * 100}%`, transition: "width .7s cubic-bezier(.3,.7,.2,1)" }}>
         {MAYA_PARTS.map((p) => {
           const k = p.kcal + (at === p.id ? add : 0);
           return (
             <div
               key={p.id}
               {...(zones && d ? d.zone(p.id) : {})}
-              className={`drop-zone relative flex min-w-[64px] items-center justify-center border-r-2 border-tray/80 px-1 text-center text-[11.5px] font-semibold leading-tight text-white ${zones ? "border-2" : ""}`}
+              className={`drop-zone relative flex min-w-[50px] items-center justify-center border-r-2 border-tray/80 px-1 text-center text-[11px] font-semibold leading-tight text-white sm:min-w-[64px] sm:text-[11.5px] ${zones ? "border-2" : ""}`}
               style={{ flexGrow: Math.max(k, 260), flexBasis: 0, background: p.color, transition: "flex-grow .7s cubic-bezier(.3,.7,.2,1)" }}
             >
               <span>
-                {p.t}
+                <span className="hidden sm:inline">{p.t}</span>
+                <span className="sm:hidden">{p.t.split(" ")[0]}</span>
                 <span className="block text-[11px] font-normal opacity-80">{k ? `≈ ${k} kcal` : "0 kcal"}</span>
               </span>
               {revealed && at === p.id && <Mark ok={p.id === "exercise"} className="absolute -top-2 right-1" />}
@@ -237,7 +238,7 @@ function EnergyBar({ add, at, d, zones, revealed }: { add: number; at: string | 
           );
         })}
       </div>
-      <motion.p key={total} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} className="shrink-0 text-[13px] font-semibold tabular-nums text-muted">≈ {total.toLocaleString()}<br />kcal</motion.p>
+      <motion.p key={total} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} className="shrink-0 text-[13px] font-semibold tabular-nums text-muted">≈ {total.toLocaleString()} kcal</motion.p>
     </div>
   );
 }
@@ -563,21 +564,18 @@ const BUCKETS = [
   { id: "fat", t: "Fat", color: "var(--fat)" },
   { id: "micro", t: "Vitamins & minerals", color: "var(--fiber)" },
 ] as const;
-const PANTRY = [
-  { id: "milk", t: "Milk", need: ["carb", "protein", "fat", "micro"], why: "carbohydrate (milk sugar), protein, fat, and calcium" },
-  { id: "black-beans", t: "Black beans", need: ["carb", "protein", "micro"], why: "carbohydrate, protein, and iron" },
-  { id: "peanut-butter", t: "Peanut butter", need: ["protein", "fat"], why: "mostly fat, with protein" },
-  { id: "salmon", t: "Salmon", need: ["protein", "fat", "micro"], why: "protein, omega-3 fat, and vitamin D" },
-  { id: "oatmeal", t: "Oatmeal", need: ["carb", "protein"], optional: ["protein"], why: "mostly carbohydrate, with some protein" },
-  { id: "banana", t: "Banana", need: ["carb", "micro"], why: "carbohydrate and potassium" },
-  { id: "olive-oil", t: "Olive oil", need: ["fat"], why: "fat only (unsaturated)" },
-  { id: "bell-pepper", t: "Bell pepper", need: ["carb", "micro"], why: "a little carbohydrate, and lots of vitamin C" },
+const PANTRY: { id: string; t: string; must: string[]; may?: string[]; why: string }[] = [
+  { id: "milk", t: "Milk", must: ["carb", "protein", "micro"], may: ["fat"], why: "carbohydrate (milk sugar), protein and calcium, plus fat unless it's skim" },
+  { id: "black-beans", t: "Black beans", must: ["carb", "protein", "micro"], why: "carbohydrate, protein and iron (and fiber)" },
+  { id: "peanut-butter", t: "Peanut butter", must: ["protein", "fat"], may: ["carb", "micro"], why: "mostly fat, with protein (a little carbohydrate and magnesium too)" },
+  { id: "salmon", t: "Salmon", must: ["protein", "fat", "micro"], why: "protein, omega-3 fat and vitamin D" },
+  { id: "oatmeal", t: "Oatmeal", must: ["carb"], may: ["protein", "micro"], why: "mostly carbohydrate, with some protein, fiber and minerals" },
+  { id: "banana", t: "Banana", must: ["carb", "micro"], why: "carbohydrate and potassium" },
+  { id: "olive-oil", t: "Olive oil", must: ["fat"], may: ["micro"], why: "fat only (unsaturated), with a little vitamin E" },
+  { id: "bell-pepper", t: "Bell pepper", must: ["micro"], may: ["carb"], why: "lots of vitamin C, and a little carbohydrate" },
 ];
 type Shelf = Record<string, string[]>;
-const exact = (p: (typeof PANTRY)[number], got: string[] = []) => {
-  const must = p.need.filter((r) => !(p.optional ?? []).includes(r));
-  return must.every((r) => got.includes(r)) && got.every((r) => (p.need as readonly string[]).includes(r));
-};
+const exact = (p: (typeof PANTRY)[number], got: string[] = []) => p.must.every((r) => got.includes(r)) && got.every((r) => p.must.includes(r) || (p.may ?? []).includes(r));
 
 export function T1Pantry({ condition, onDone }: { condition: Condition; onDone: () => void }) {
   return (

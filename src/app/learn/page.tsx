@@ -299,6 +299,7 @@ export default function LearnPage() {
         </div>
       </main>
       </div>
+      <p className="mx-auto max-w-7xl px-5 pb-8 text-[11.5px] text-muted lg:pl-[300px]">Bo&rsquo;s voice is synthesized from a reference recording in the LibriTTS-R corpus (Koizumi et al., 2023; CC BY 4.0).</p>
       {/* mobile: nutrient guide button */}
       <button
         onClick={openGuide}
