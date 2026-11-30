@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform, useReducedMotion, useTime, MotionValue, useMotionValueEvent } from "framer-motion";
 import { MACRO, Macro } from "@/content/kcs";
-import { usePreview } from "@/components/ab/version";
 
 /**
  * The home page opening, after the ROSSO "ingredient ballet":
@@ -143,7 +142,6 @@ function Ingredient({ piece, i, n, p, time, vp, reduce }: { piece: Piece; i: num
 
 export default function LunchBallet() {
   const ref = useRef<HTMLDivElement>(null);
-  const preview = usePreview();
   const reduce = !!useReducedMotion();
   const vp = useViewport();
   const wide = vp.w >= 900;
@@ -182,20 +180,6 @@ export default function LunchBallet() {
         {/* site bar, ROSSO-style */}
         <div className="absolute inset-x-0 top-0 z-50 mx-auto flex max-w-7xl items-center justify-between px-6 py-5 text-[13px] sm:px-10">
           <span className="font-serif text-[16px] font-semibold tracking-[0.02em] text-[#f4e7d3] mix-blend-difference sm:text-[20px]">What&rsquo;s in your bowl?</span>
-          {preview && (
-            <nav aria-label="Study versions (team preview)" className="flex items-center gap-2">
-              {(["A", "B"] as const).map((v) => (
-                <Link
-                  key={v}
-                  href={`/start?preview=1&v=${v}`}
-                  className="whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-[#f8f1e4] ring-1 ring-[#f8f1e4]/30 hover:ring-[#f8f1e4]"
-                  style={{ background: v === "A" ? "#24160f" : "#c8402a" }}
-                >
-                  Version {v}
-                </Link>
-              ))}
-            </nav>
-          )}
         </div>
 
         {/* 1 · hero */}
@@ -211,11 +195,6 @@ export default function LunchBallet() {
             <Link href="/start" className="rounded-full bg-[#f4e7d3] px-7 py-3.5 text-[15px] font-semibold text-[#3b1f14] transition-transform hover:scale-[1.03]">
               Start learning
             </Link>
-            {preview && (
-              <a href="#versions" className="rounded-full border border-[#f4e7d3]/60 px-7 py-3.5 text-[15px] font-semibold text-[#f4e7d3] transition-colors hover:bg-[#f4e7d3]/10">
-                See the two versions
-              </a>
-            )}
           </div>
         </motion.div>
         <motion.img

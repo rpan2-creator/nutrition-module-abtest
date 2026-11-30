@@ -14,10 +14,9 @@ const NOT_REAL = '("preview","direct_entry","claude_smoke_test")';
  * in the last ACTIVE_WINDOW_MIN minutes and may still be working. A new learner
  * goes to the version with the smaller load; a tie is a coin flip. A dropout stops
  * counting once the window passes, so the next learner refills that version.
- * Target: TARGET_PER_GROUP finishers per version. Once a version's load reaches
- * the target, everyone goes to the other one; once both have, the study is full
- * and /start turns new people away. Because a dropout's place reopens after the
- * window, this ends at exactly N / N finishers.
+ * With 50 people this ends at 25 / 25 (give or take one if two people press Start
+ * in the same instant). Nobody is ever turned away: after TARGET_PER_GROUP per
+ * version it simply keeps balancing.
  *
  * If the database is unreachable it falls back to a plain coin flip.
  */
@@ -44,9 +43,7 @@ export async function GET() {
     const la = a.finished + a.active;
     const lb = b.finished + b.active;
     const counts = { A: a, B: b, target: TARGET_PER_GROUP };
-    const T = TARGET_PER_GROUP;
-    if (la >= T && lb >= T) return NextResponse.json({ full: true, condition: coin, method: "full", counts });
-    const condition = la >= T ? "B" : lb >= T ? "A" : la === lb ? coin : la < lb ? "A" : "B";
+    const condition = la === lb ? coin : la < lb ? "A" : "B";
     return NextResponse.json({ condition, method: "balanced_finishers", counts });
   } catch {
     return NextResponse.json({ condition: coin, method: "coin" });

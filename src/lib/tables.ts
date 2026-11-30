@@ -13,8 +13,8 @@ export const T_EVENTS = "ab_events";
 export const ACTIVE_WINDOW_MIN = 120;
 
 /**
- * Finishers wanted in each version. Assignment fills both groups to this number,
- * then /start says the study is full, so the study ends at exactly N / N.
+ * Finishers wanted in each version (50 people = 25 / 25). Shown on the admin page;
+ * assignment keeps the two groups level and never turns anyone away.
  * Override with NEXT_PUBLIC_STUDY_TARGET_PER_GROUP in Vercel if the plan changes.
  */
-export const TARGET_PER_GROUP = Number(process.env.NEXT_PUBLIC_STUDY_TARGET_PER_GROUP) || 10;
+export const TARGET_PER_GROUP = Number(process.env.NEXT_PUBLIC_STUDY_TARGET_PER_GROUP) || 25;

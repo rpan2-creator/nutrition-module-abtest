@@ -47,36 +47,16 @@ export function useVersion(): Condition | null {
   return v;
 }
 
-/** A small pill naming the version. Shown in preview mode only. */
-export function VersionPill({ v, className = "" }: { v: Condition; className?: string }) {
-  const preview = usePreview();
-  if (!preview) return null;
-  const info = VERSIONS[v];
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${className}`}
-      style={{ background: info.bg, color: info.fg }}
-    >
-      {info.name}
-      <span className="font-normal opacity-80">· {info.tag}</span>
-    </span>
-  );
+/**
+ * Final study build: version names are never shown to anyone, in any mode, so
+ * learners can't tell which group they are in. These stay as no-ops so the call
+ * sites don't change.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function VersionPill(_props: { v: Condition; className?: string }) {
+  return null;
 }
 
-/** The strip under the site header naming the version. Shown in preview mode only. */
 export function VersionBar() {
-  const v = useVersion();
-  const preview = usePreview();
-  if (!v || !preview) return null;
-  const info = VERSIONS[v];
-  return (
-    <div style={{ background: info.bg, color: info.fg }}>
-      <div className="mx-auto flex h-7 max-w-6xl items-center gap-3 overflow-hidden whitespace-nowrap px-5 text-[12.5px]">
-        <strong className="shrink-0 font-semibold">
-          {info.name} · {info.tag}
-        </strong>
-        <span className="truncate opacity-80">{info.short}</span>
-      </div>
-    </div>
-  );
+  return null;
 }

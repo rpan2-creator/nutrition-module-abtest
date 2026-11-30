@@ -5,7 +5,7 @@ import { Bowl } from "@/components/BoArt";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { FlowHeader, Button, useFlowGuard } from "@/components/Shell";
-import { usePreview, VersionPill } from "@/components/ab/version";
+import { usePreview } from "@/components/ab/version";
 import { answersKey, StoredAnswer } from "@/components/TestRunner";
 import { FORM_A, FORM_B, TestItem } from "@/content/tests";
 import { KCS } from "@/content/kcs";
@@ -35,11 +35,6 @@ export default function DonePage() {
     <>
       <FlowHeader phase="done" />
       <main className="mx-auto max-w-3xl px-5 py-12">
-        {preview && (
-          <p className="mb-4 flex flex-wrap items-center gap-2 text-[15px] text-muted">
-            You completed <VersionPill v={session.condition} />
-          </p>
-        )}
         <div className="flex items-center gap-5">
           <motion.div
             initial={{ scale: 0, rotate: -15 }}
