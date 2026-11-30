@@ -150,7 +150,7 @@
 },
 {
 "id": "slide-i5-live-0",
-"text": "Jamie's day isn't working. Drag the meals around, and I'll tell you when a warning clears."
+"text": "Jamie's day isn't working yet. Pick how much Jamie eats at each time, and watch Jamie change."
 },
 {
 "id": "done-i5-live-0",
@@ -304,7 +304,7 @@
 },
 {
 "id": "nudge-i5-live-0",
-"text": "Try adding breakfast, or moving dinner earlier."
+"text": "Start with before class. What happens if Jamie eats a meal there?"
 },
 {
 "id": "nudge-i5-live-1",

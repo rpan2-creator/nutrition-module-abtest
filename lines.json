@@ -1,5 +1,5 @@
 {
-"prefix": "t-",
+"prefix": "h-",
 "lines": [
 {
 "id": "slide-i1-inside-0",
@@ -150,7 +150,7 @@
 },
 {
 "id": "slide-i5-live-0",
-"text": "Jamie's day isn't working. Drag the meals around, and I'll tell you when a warning clears."
+"text": "Jamie's day isn't working yet. Pick how much Jamie eats at each time, and watch Jamie change."
 },
 {
 "id": "done-i5-live-0",
@@ -304,7 +304,7 @@
 },
 {
 "id": "nudge-i5-live-0",
-"text": "Try adding breakfast, or moving dinner earlier."
+"text": "Start with before class. What happens if Jamie eats a meal there?"
 },
 {
 "id": "nudge-i5-live-1",
@@ -403,8 +403,10 @@
 "text": "One fewer warning. Six to go."
 }
 ],
-"mode": "tone",
-"ex": 0.4,
-"cfg": 0.5,
-"temp": 0.6
+"mode": "clone",
+"ref": "out/ref-1320.wav",
+"ex": 0.5,
+"cfg": 0.35,
+"temp": 0.75,
+"post": "light"
 }
