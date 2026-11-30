@@ -259,7 +259,7 @@ function Overview({ data }: { data: { participants: Participant[]; events: Event
     // transfer item on the post-check (A14/B14): never practiced in the module
     const tr = data.events.filter((e) => ids.has(e.participant_id) && e.phase === "post" && e.kc === "transfer" && (e.event_type === "answer" || e.event_type === "skip"));
     const transfer = tr.length ? Math.round((tr.filter((e) => e.correct).length / tr.length) * 100) : null;
-    // time spent in the one step that differs between versions, per participant (all four chapters)
+    // time spent writing explanations (version B only), per participant, all 5 Try-it tasks
     const perPerson = new Map<string, number>();
     for (const e of data.events) {
       const m = e.meta as Record<string, unknown> | null;
@@ -272,16 +272,17 @@ function Overview({ data }: { data: { participants: Participant[]; events: Event
   return (
     <div>
       <p className="max-w-[70ch] text-[15px] text-muted">
-        <strong className="text-ink">A</strong> = reads a model explanation after each chapter&rsquo;s main task. <strong className="text-ink">B</strong> = writes a
-        one-sentence explanation first, then compares it with the same model and self-checks (innovative principle). Scores are % correct on auto-scored items for
-        participants who finished; the written-explanation item is not scored.
+        <strong className="text-ink">A</strong> = answers each of the 5 &ldquo;Try it yourself&rdquo; tasks, then sees feedback (hint after a first wrong try, answer and why after a
+        second). <strong className="text-ink">B</strong> = the same, but before any feedback writes &ldquo;which idea does your choice use, and why does it help here?&rdquo;, then
+        ticks which key points it made. Lessons, Learn practices and the pre/post-checks are identical. Scores are % correct on auto-scored items for participants
+        who finished; written answers are not scored.
       </p>
       <Balance participants={data.participants} />
       <div className="mt-6 overflow-x-auto rounded-2xl bg-tray">
         <table className="w-full text-left text-[14px]">
           <thead className="border-b border-line text-muted">
             <tr>
-              {["Version", "Started", "Finished", "Mean pre", "Mean post", "Gain", "Transfer item", "Median learn time", "Median explain-step time"].map((h) => (
+              {["Version", "Started", "Finished", "Mean pre", "Mean post", "Gain", "Transfer item", "Median learn time", "Median B writing time"].map((h) => (
                 <th key={h} className="px-4 py-3 font-medium">{h}</th>
               ))}
             </tr>
@@ -461,8 +462,8 @@ function ByItem({ events }: { events: Event[] }) {
     <div>
       <p className="max-w-[75ch] text-[15px] text-muted">
         One answer per person per question, split by version: in practice activities their <strong className="text-ink">first try</strong> (before feedback); on
-        the pre- and post-check their <strong className="text-ink">final</strong> answer, which is the scored one. <strong className="text-ink">B − A</strong> is the difference in percentage points; with about 10 people per version, one person moves a
-        result by about 10 points, so read single items as hints and use the overall scores for conclusions. Click a row to see what people picked.
+        the pre- and post-check their <strong className="text-ink">final</strong> answer, which is the scored one. <strong className="text-ink">B − A</strong> is the difference in percentage points; with about 25 people per version, one person moves a
+        result by about 4 points, so read single items as hints and use the overall scores for conclusions. Click a row to see what people picked.
       </p>
       <div className="mt-5 flex flex-wrap gap-2">
         {(["all", "pre", "learn", "post"] as const).map((f) => (
@@ -941,9 +942,9 @@ function Balance({ participants }: { participants: Participant[] }) {
       </p>
       <p className={done ? "font-semibold text-ink" : "text-muted"}>
         {done
-          ? "Target reached. /start now tells new people the study is full."
+          ? `Target reached (${T} per version). New people are still accepted and kept balanced.`
           : full
-            ? "All places taken. If someone still working drops out, their place reopens after " + ACTIVE_WINDOW_MIN + " min."
+            ? "Enough people are working to reach the target. Anyone who drops out stops counting after " + ACTIVE_WINDOW_MIN + " min, and the next learner refills that group."
             : gap === 0
               ? "Balanced so far. Keep sharing the link."
               : `Off by ${gap}; the next learners go to the smaller group.`}
