@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { KCS } from "@/content/kcs";
-import { FORM_A, FORM_B, type TestItem } from "@/content/tests";
+import { FORM_A, FORM_B, kindOf, type TestItem } from "@/content/tests";
 import { ACTIVE_WINDOW_MIN, TARGET_PER_GROUP } from "@/lib/tables";
 import { SCALES, SURVEY, SURVEY_FEEDBACK_ID } from "@/content/survey";
 
@@ -283,7 +283,7 @@ function Overview({ data }: { data: { participants: Participant[]; events: Event
         <table className="w-full text-left text-[14px]">
           <thead className="border-b border-line text-muted">
             <tr>
-              {["Version", "Started", "Finished", "Mean pre", "Mean post", "Gain", "Transfer item", "Median learn time", "Median B writing time"].map((h) => (
+              {["Version", "Started", "Finished", "Mean pre", "Mean post", "Gain", "Item 6 (timing)", "Median learn time", "Median B writing time"].map((h) => (
                 <th key={h} className="px-4 py-3 font-medium">{h}</th>
               ))}
             </tr>
@@ -305,6 +305,7 @@ function Overview({ data }: { data: { participants: Participant[]; events: Event
           </tbody>
         </table>
       </div>
+      <BySubscore participants={data.participants} />
       <SurveyResults participants={data.participants} events={data.events} />
       <p className="mt-4 text-[13px] text-muted">Session recordings (every click and scroll, replayable) are in PostHog → Session replay, filtered by person = participant ID.</p>
     </div>
@@ -1032,6 +1033,60 @@ function SurveyResults({ participants, events }: { participants: Participant[]; 
           {!notes.length && <li className="text-[14px] text-muted">None yet.</li>}
         </ul>
       </details>
+    </div>
+  );
+}
+
+/* ───────────── Subscores: factual (items 2, 3, 8) vs applied (1, 4–7, 10), pre vs post ───────────── */
+
+function BySubscore({ participants }: { participants: Participant[] }) {
+  const done = participants.filter((p) => p.post_completed_at);
+  const score = (sheet: SheetEntry[] | null, kind: "factual" | "applied") => {
+    const xs = (sheet ?? []).filter((a) => kindOf(a.id) === kind && a.correct !== null);
+    return xs.length ? (xs.filter((a) => a.correct).length / xs.length) * 100 : null;
+  };
+  const mean = (xs: (number | null)[]) => {
+    const v = xs.filter((x): x is number => x != null);
+    return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
+  };
+  const rows = (["A", "B"] as const).flatMap((c) =>
+    (["applied", "factual"] as const).map((k) => {
+      const ps = done.filter((p) => p.condition === c);
+      const pre = mean(ps.map((p) => score(p.pre_answers, k)));
+      const post = mean(ps.map((p) => score(p.post_answers, k)));
+      return { c, k, n: ps.length, pre, post };
+    }),
+  );
+  return (
+    <div className="mt-8">
+      <h3 className="text-[17px] font-semibold">Scores by item type</h3>
+      <p className="mt-1 text-[13.5px] text-muted">
+        Applied = items 1, 4, 5, 6, 7, 10 (six items). Factual = items 2, 3, 8 (three items). The written item 9 is scored separately (0–2). Self-explanation in
+        version B is expected to matter most for the applied items.
+      </p>
+      <div className="mt-3 overflow-x-auto rounded-2xl bg-tray">
+        <table className="w-full text-left text-[14px]">
+          <thead className="border-b border-line text-muted">
+            <tr>
+              {["Version", "Items", "Finished", "Mean pre", "Mean post", "Gain"].map((h) => (
+                <th key={h} className="px-4 py-3 font-medium">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.c + r.k} className="border-b border-line last:border-0">
+                <td className="px-4 py-3 font-semibold">{r.c}</td>
+                <td className="px-4 py-3 capitalize">{r.k}</td>
+                <td className="px-4 py-3 tabular-nums">{r.n}</td>
+                <td className="px-4 py-3 tabular-nums">{r.pre == null ? "—" : `${r.pre}%`}</td>
+                <td className="px-4 py-3 tabular-nums">{r.post == null ? "—" : `${r.post}%`}</td>
+                <td className="px-4 py-3 tabular-nums">{r.pre == null || r.post == null ? "—" : `${r.post - r.pre > 0 ? "+" : ""}${r.post - r.pre} pts`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

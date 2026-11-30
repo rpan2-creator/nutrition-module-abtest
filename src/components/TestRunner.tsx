@@ -42,7 +42,7 @@ function progressKey(which: "pre" | "post") {
  * question can't be used to rethink answers several questions back. The final
  * answer is scored; the first answer and whether it changed are kept too.
  */
-const KC_IDEA: Record<string, number> = { micronutrient_source: 0, energy_calc: 0, multi_roles: 0, digestion_speed: 1, snack_pairing: 1, causal_justification: 1, storage: 2, protein_spread: 2, energy_use: 2, calorie_density: 3, hidden_energy: 3, portion_estimation: 3, needs_timing: 4, transfer: 4, hydration: 4 };
+const KC_IDEA: Record<string, number> = { energy_density: 0, fat_types: 3, micronutrient_source: 0, energy_calc: 0, multi_roles: 0, digestion_speed: 1, snack_pairing: 1, causal_justification: 1, storage: 2, protein_spread: 2, energy_use: 2, calorie_density: 3, hidden_energy: 3, portion_estimation: 3, needs_timing: 4, transfer: 4, hydration: 4 };
 
 export default function TestRunner({ which }: { which: "pre" | "post" }) {
   const router = useRouter();
@@ -210,9 +210,18 @@ export default function TestRunner({ which }: { which: "pre" | "post" }) {
           );
         })()}
         {(item.images ?? (item.image ? [item.image] : [])).length > 0 && (
-          <div className="mt-6 flex flex-wrap items-end gap-6">
-            {(item.images ?? [item.image!]).map((src) => (
-              <img key={src} src={src} alt="" className={`illus ${item.images && item.images.length > 1 ? "h-28 w-28 sm:h-36 sm:w-36" : "h-36 w-36 sm:h-44 sm:w-44"}`} />
+          <div className="mt-6 flex flex-wrap items-end gap-4 sm:gap-6">
+            {(item.images ?? [item.image!]).map((src, k) => (
+              <motion.figure
+                key={`${item.id}-${src}`}
+                className="flex flex-col items-center"
+                initial={{ opacity: 0, y: 14, rotate: -4 }}
+                animate={{ opacity: 1, y: 0, rotate: 0 }}
+                transition={{ type: "spring", stiffness: 220, damping: 16, delay: 0.08 + k * 0.08 }}
+              >
+                <img src={src} alt="" className={`illus ${item.images && item.images.length > 1 ? "h-24 w-24 sm:h-36 sm:w-36" : "h-36 w-36 sm:h-44 sm:w-44"}`} />
+                {item.imageLabels?.[k] && <figcaption className="mt-1 rounded-full bg-tray px-3 py-1 text-[13px] font-semibold">{item.imageLabels[k]}</figcaption>}
+              </motion.figure>
             ))}
           </div>
         )}
@@ -255,7 +264,7 @@ export default function TestRunner({ which }: { which: "pre" | "post" }) {
           <div className="flex items-center gap-4">
           {!ready && <p className="text-[14px] text-muted">{item.type === "text" ? "Write an answer to continue" : "Choose an answer to continue"}</p>}
           <Button onClick={() => next()} disabled={!ready}>
-            {index + 1 < total ? "Next question" : which === "pre" ? "Finish and start learning" : "Finish and see results"}
+            {index + 1 < total ? "Next question" : which === "pre" ? "Finish and start learning" : "Submit post-check"}
           </Button>
           </div>
         </div>

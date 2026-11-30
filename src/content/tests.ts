@@ -1,11 +1,12 @@
 import type { KC } from "./kcs";
 
 /**
- * v6: two parallel 10-item forms, one or two per big idea. Item n in form A and
- * item n in form B test the same KC with foods and situations that never appear
- * in the lessons (transfer, not recall). Everyone takes A as the pre-check and
- * B as the post-check. Items 1–9 are auto-scored (0–9); the last item is an
- * explanation scored 0–2 by two raters blind to version.
+ * Two parallel 10-item forms (Pre/Post Check Revision, Nov 30). Item n in form A and
+ * item n in form B test the same skill from the same module part; each part is tested
+ * twice. Applied items use foods and situations that differ from the lessons; the three
+ * factual items check core facts the module teaches. Everyone takes A as the pre-check
+ * and B as the post-check. Items 1–8 and 10 are auto-scored; item 9 is an explanation
+ * scored 0–2 by two raters blind to version.
  * Food values are approximate USDA FoodData Central figures for one usual serving.
  */
 
@@ -29,6 +30,8 @@ interface BaseItem {
   image?: string;
   /** Several pictures shown side by side (e.g. the two foods a question compares). Only foods the question names. */
   images?: string[];
+  /** Optional caption under each picture in `images`. */
+  imageLabels?: string[];
   /** Shown after the test, on the results page only. Tests give no feedback. */
   explanation: string;
 }
@@ -59,10 +62,11 @@ const o = (...texts: string[]): Option[] => texts.map((text, i) => ({ id: "abcde
 const oi = (...pairs: [string, string][]): Option[] => pairs.map(([text, img], i) => ({ id: "abcde"[i], text, img: img.startsWith("/") ? img : `/food/${img}.webp` }));
 
 /*
-  Pre/post: 10 matched pairs, same order for both groups (revised outline).
-  1 steadiest snack · 2 which addition keeps you full · 3 weekly vitamin pill ·
-  4 protein spread · 5 pairing in a new situation · 6 timing + what makes a meal last ·
-  7 protein & fiber per 200 kcal · 8 timing after a big meal · 9 open item · 10 water.
+  Pre/post: 10 matched pairs, same order for both groups (Pre/Post Check Revision, Nov 30).
+  Every module part is tested twice: 3 factual, 6 applied, 1 written explanation.
+  1 steadiest snack (P2, applied) · 2 energy per gram (P1, factual) · 3 stored or not (P3, factual) ·
+  4 protein spread (P3, applied) · 5 foods with several roles (P1, applied) · 6 timing before what's next (P5, applied) ·
+  7 protein & fiber per 200 kcal (P4, applied) · 8 fat types (P4, factual) · 9 explain why it helps (P2, written) · 10 water plan (P5, applied).
   Post items are never near-copies of pre items and never easier.
 */
 export const FORM_A: TestItem[] = [
@@ -77,27 +81,24 @@ export const FORM_A: TestItem[] = [
   },
   {
     id: "A2",
-    kc: "digestion_speed",
+    kc: "energy_density",
     type: "choice",
-    prompt: "Which addition would make a bowl of white rice keep you full longer?",
-    options: o("A second scoop of white rice", "A glass of apple juice", "Tofu cooked in a little sesame oil", "A sprinkle of sugar"),
-    images: ["/food/rice.webp"],
+    prompt: "About how many calories does 1 gram of fat give?",
+    options: o("4 kcal", "7 kcal", "9 kcal", "12 kcal"),
+    images: ["/food/oil-spoon.webp"],
+    imageLabels: ["1 gram of fat"],
     correct: "c",
-    explanation: "Protein (tofu) and fat (sesame oil) slow digestion. More rice, juice or sugar add fast carbohydrate, which moves on quickly.",
+    explanation: "Fat gives about 9 kcal per gram, more than twice carbohydrate or protein (about 4 each). That's why a little oil adds a lot of energy.",
   },
   {
     id: "A3",
     kc: "storage",
     type: "choice",
-    prompt: "Dev eats almost no fruit or vegetables during the week, but takes one high-dose vitamin C pill every Sunday. Why won't that cover the week?",
-    options: o(
-      "Vitamin C isn't stored much: the body uses what it needs and most of the extra leaves in urine",
-      "Vitamin C is stored in fat, so too much builds up",
-      "The body can't absorb vitamins from pills at all",
-      "It will cover the week, as long as the dose is high",
-    ),
+    prompt: "Which of these vitamins does the body store in body fat?",
+    options: o("Vitamin D", "Vitamin C", "Folate (a B vitamin)", "None; vitamins are never stored"),
+    images: ["/food/vitamins.webp"],
     correct: "a",
-    explanation: "Vitamin C is water-soluble and isn't stored much, so you need it regularly from food. A big weekly dose mostly leaves the body.",
+    explanation: "Vitamin D is fat-soluble, so the body keeps some in body fat and can draw on it later. Vitamin C and most B vitamins (like folate) are water-soluble and aren't stored much.",
   },
   {
     id: "A4",
@@ -110,12 +111,12 @@ export const FORM_A: TestItem[] = [
   },
   {
     id: "A5",
-    kc: "snack_pairing",
+    kc: "multi_roles",
     type: "choice",
-    prompt: "Sam grabs a plain bagel before a 3-hour shift at the campus café and is usually starving by the second hour. What should Sam add?",
-    options: oi(["A glass of orange juice", "orange-juice"], ["A spoon of jam", "toast-jam"], ["A slice of cheese and an apple", "cheese-stick"], ["A can of soda", "soda"]),
-    correct: "c",
-    explanation: "Cheese brings protein and fat and the apple brings fiber, so the bagel's energy lasts. Juice, jam and soda add more fast sugar.",
+    prompt: "Sam's lunch is white rice and steamed vegetables. Sam wants ONE addition that adds both protein and fiber. Which is best?",
+    options: oi(["Black beans", "black-beans"], ["Grilled chicken breast", "chicken"], ["A hard-boiled egg", "egg"], ["A slice of white bread", "bread"]),
+    correct: "a",
+    explanation: "Beans play two roles at once: protein and fiber. Chicken and egg bring protein but no fiber; white bread brings little of either.",
   },
   {
     id: "A6",
@@ -142,12 +143,12 @@ export const FORM_A: TestItem[] = [
   },
   {
     id: "A8",
-    kc: "needs_timing",
+    kc: "fat_types",
     type: "choice",
-    prompt: "A long lab meant Morgan ate a big, late lunch at 3:30. Soccer practice starts at 5. What's best for Morgan at 4:30?",
-    options: oi(["Another full meal", "meal"], ["A large smoothie", "smoothie"], ["Water, or a small piece of fruit if hungry", "water"], ["An energy drink", "energy-drink"]),
-    correct: "c",
-    explanation: "Morgan ate a big meal an hour ago, which is still digesting and will fuel practice. More food now will sit heavily. What helps depends on when you last ate and what's next.",
+    prompt: "Which of these is mostly unsaturated fat?",
+    options: oi(["Grass-fed butter", "butter"], ["Cheddar cheese", "cheddar"], ["Ghee (clarified butter)", "ghee"], ["Peanut oil", "peanut-oil"]),
+    correct: "d",
+    explanation: "Peanut oil is liquid at room temperature and mostly unsaturated. Butter, cheddar and ghee are solid at room temperature and mostly saturated.",
   },
   {
     id: "A9",
@@ -187,50 +188,42 @@ export const FORM_B: TestItem[] = [
   },
   {
     id: "B2",
-    kc: "digestion_speed",
+    kc: "energy_density",
     type: "choice",
-    prompt: "Which addition would make a slice of white toast keep you full longer?",
-    options: o("Jam", "Honey", "A scrambled egg", "A second slice of white toast"),
-    images: ["/food/bread.webp"],
-    correct: "c",
-    explanation: "The egg adds protein and fat, which slow digestion. Jam, honey and more white toast add fast carbohydrate.",
+    prompt: "Which two give about the same energy per gram?",
+    options: o("Carbohydrate and fat", "Protein and fat", "Fiber and fat", "Carbohydrate and protein"),
+    images: ["/food/bread.webp", "/food/chicken.webp", "/food/olive-oil.webp"],
+    imageLabels: ["Carbohydrate", "Protein", "Fat"],
+    correct: "d",
+    explanation: "Carbohydrate and protein each give about 4 kcal per gram. Fat gives about 9, more than twice as much.",
   },
   {
     id: "B3",
     kc: "storage",
     type: "choice",
-    prompt: "Lin rarely eats whole grains, eggs or dairy, the usual sources of B vitamins. Which plan keeps Lin covered best?",
-    options: o(
-      "One high-dose B-vitamin pill every Sunday",
-      "Some eggs, milk, yogurt or whole grains on most days",
-      "A double dose twice a month",
-      "Nothing — B vitamins are stored for months",
-    ),
-    correct: "b",
-    explanation: "Most B vitamins are water-soluble and aren't stored much (B12 is the exception), so a regular supply from food beats one big dose. Extra from a big pill mostly leaves in urine.",
+    prompt: "Which of these do you need from food most days, because extra mostly leaves in urine?",
+    options: o("Vitamin A", "Vitamin K", "Vitamin E", "Vitamin C"),
+    images: ["/food/vitamins.webp"],
+    correct: "d",
+    explanation: "Vitamin C is water-soluble: the body doesn't store much, and extra leaves in urine, so you need some most days. Vitamins A, K and E are fat-soluble and can be stored.",
   },
   {
     id: "B4",
     kc: "protein_spread",
     type: "choice",
-    prompt: "Four students each eat about 90 g of protein a day. Whose day gives their muscles the steadiest supply?",
-    options: o(
-      "Breakfast 0 g · lunch 10 g · dinner 80 g",
-      "Breakfast 5 g · lunch 5 g · dinner 50 g · a 30 g shake at bedtime",
-      "Breakfast 25 g · lunch 30 g · dinner 35 g",
-      "Breakfast 60 g · lunch 10 g · dinner 20 g",
-    ),
+    prompt: "Taylor, a vegetarian runner, eats about: breakfast 35 g protein (Greek yogurt and oats), lunch 5 g (a green salad), dinner 40 g. What is the best change?",
+    options: o("Add a protein shake before bed", "Make breakfast even bigger", "Add protein at lunch", "Nothing, since the day's total is high"),
     correct: "c",
-    explanation: "Protein isn't stored for later, so muscles get a steady supply when every meal brings a good amount. The other days pile most of it into one or two moments.",
+    explanation: "Protein isn't saved for later, so muscles get a steady supply when every meal brings some. Taylor's gap is lunch; beans, tofu, eggs or cheese there fill it.",
   },
   {
     id: "B5",
-    kc: "snack_pairing",
+    kc: "multi_roles",
     type: "choice",
-    prompt: "Ari eats a banana before a 2-hour chemistry lab and is hungry halfway through. What should Ari add?",
-    options: oi(["A second banana", "banana"], ["A handful of almonds", "almonds"], ["A sports drink", "energy-drink"], ["A few pieces of candy", "gummies"]),
+    prompt: "Ari wants one snack food that brings both protein and fiber. Which is best?",
+    options: oi(["String cheese", "cheese-stick"], ["Roasted chickpeas", "roasted-chickpeas"], ["An apple", "apple"], ["Greek yogurt", "yogurt"]),
     correct: "b",
-    explanation: "Almonds bring fat, protein and fiber, which slow digestion so the banana's energy lasts. Another banana, a sports drink or candy add more fast sugar.",
+    explanation: "Chickpeas are a bean: protein and fiber in one food. Cheese and yogurt bring protein but no fiber; an apple brings fiber but almost no protein.",
   },
   {
     id: "B6",
@@ -257,12 +250,12 @@ export const FORM_B: TestItem[] = [
   },
   {
     id: "B8",
-    kc: "needs_timing",
+    kc: "fat_types",
     type: "choice",
-    prompt: "Kai had a big dinner at 6 pm. At 9 pm, while studying, Kai feels a little hungry and goes to bed at 11:30. What's best?",
-    options: oi(["A second full dinner", "meal"], ["A small snack, like yogurt or an apple with peanut butter", "yogurt"], ["An energy drink to keep studying", "energy-drink"], ["A large milkshake", "smoothie"]),
+    prompt: "Which of these is mostly saturated fat?",
+    options: oi(["Canola oil", "canola-oil"], ["Coconut oil", "coconut-oil"], ["Walnuts", "walnuts"], ["Avocado", "avocado"]),
     correct: "b",
-    explanation: "Dinner was three hours ago and bed is still a while off, so a small snack is enough. A second dinner or a big milkshake is too much before bed, and an energy drink isn't food and makes sleep harder.",
+    explanation: "Coconut oil is an exception among plant oils: it's solid at room temperature and mostly saturated. Canola oil, walnuts and avocado are mostly unsaturated.",
   },
   {
     id: "B9",
@@ -300,3 +293,10 @@ export function isCorrect(item: TestItem, answer: unknown): boolean | null {
   const a = Array.isArray(answer) ? [...answer].sort() : [];
   return a.length === item.correct.length && [...item.correct].sort().every((v, i) => v === a[i]);
 }
+
+/** Item type by position (1-based), the same in both forms: used for subscores in the admin. */
+export const ITEM_KIND: Record<number, "factual" | "applied" | "explain"> = {
+  1: "applied", 2: "factual", 3: "factual", 4: "applied", 5: "applied",
+  6: "applied", 7: "applied", 8: "factual", 9: "explain", 10: "applied",
+};
+export const kindOf = (id: string) => ITEM_KIND[Number(id.replace(/^[AB]/, ""))];

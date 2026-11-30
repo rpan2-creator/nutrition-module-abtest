@@ -79,6 +79,47 @@ export function Options({
     );
   }
 
+  // Short number answers ("9 kcal") show as big tiles.
+  const NUM = /^(\d+)\s+(.+)$/;
+  if (!multiple && options.filter((o) => !o.aside).every((o) => NUM.test(o.text))) {
+    const real = options.filter((o) => !o.aside);
+    const asides = options.filter((o) => o.aside);
+    return (
+      <div role="radiogroup">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {real.map((o, i) => {
+            const [, num, unit] = o.text.match(NUM)!;
+            const on = picked(o.id);
+            let tone = on ? "border-ink bg-ink text-porcelain shadow-[0_14px_28px_-16px_rgba(17,0,0,.8)]" : "border-transparent bg-tray shadow-[0_6px_18px_-14px_rgba(17,0,0,.6)] hover:border-ink/25";
+            if (revealed && isRight(o.id)) tone = "border-ok bg-ok-tint pop";
+            else if (revealed && on) tone = "border-wrong bg-wrong-tint shake";
+            return (
+              <label
+                key={o.id}
+                className={`flex cursor-pointer flex-col items-center justify-center rounded-[22px] border-2 px-2 py-5 text-center transition-[border-color,background-color,box-shadow,transform,color] duration-200 hover:-translate-y-1 active:scale-[0.97] ${tone} ${revealed || locked ? "cursor-default hover:translate-y-0" : ""}`}
+                style={{ animation: `rise .4s ${i * 0.06}s both` }}
+              >
+                <input type="radio" name={name} checked={on} disabled={revealed || locked} onChange={() => onChange(o.id)} className="sr-only" />
+                <span className="font-display text-[40px] font-bold leading-none tabular-nums">{num}</span>
+                <span className={`mt-1 text-[13px] font-semibold ${on ? "text-porcelain/80" : "text-muted"}`}>{unit}</span>
+              </label>
+            );
+          })}
+        </div>
+        {asides.map((o) => {
+          const on = picked(o.id);
+          return (
+            <label key={o.id} className={`mt-3 flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-[16px] transition-colors ${on ? "border-ink bg-cream-2" : "border-dashed border-line text-muted hover:border-muted"}`}>
+              <input type="radio" name={name} checked={on} disabled={revealed || locked} onChange={() => onChange(o.id)} className="sr-only" />
+              <span className={`mark round ${on ? "on" : ""}`} aria-hidden />
+              <span className="flex-1">{o.text}</span>
+            </label>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
     <div role={multiple ? "group" : "radiogroup"} className="grid gap-2">
       {options.map((o) => {

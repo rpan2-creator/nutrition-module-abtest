@@ -364,7 +364,7 @@ export const LESSONS: Lesson[] = [
         body: (
           <>
             <p>Fat isn&rsquo;t the enemy — you need it. But there are two main kinds. A quick test: is it liquid or solid at room temperature?</p>
-            <Term word="Unsaturated vs saturated">Unsaturated fats (oils, nuts, fish, avocado) are linked with better heart health. Saturated fats (butter, fatty meat, cheese) are better kept smaller.</Term>
+            <Term word="Unsaturated vs saturated">Unsaturated fats (most oils, nuts, fish, avocado) are linked with better heart health. Saturated fats (butter, fatty meat, cheese, and coconut oil, the exception among oils) are better kept smaller.</Term>
             <Sources items={[SRC2.satfat]} />
           </>
         ),

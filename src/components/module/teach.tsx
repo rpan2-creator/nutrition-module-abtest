@@ -220,7 +220,8 @@ export function MacroExplorer({ onDone }: { onDone?: () => void }) {
               className={`relative rounded-2xl px-2 py-2.5 text-[13px] font-semibold transition-[background-color,color,transform] active:scale-95 ${on ? "text-white" : "bg-cream-2 hover:bg-line"}`}
               style={on ? { background: x.color } : undefined}
             >
-              {x.name}
+              <span className="sm:hidden">{x.name === "Carbohydrate" ? "Carbs" : x.name}</span>
+              <span className="hidden sm:inline">{x.name}</span>
               {!seen[x.id] && <span className="absolute right-1.5 top-1.5 h-2 w-2 animate-pulse rounded-full bg-red" aria-hidden />}
             </button>
           );

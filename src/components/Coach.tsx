@@ -220,11 +220,22 @@ export function Coach() {
         t = setTimeout(() => setBusy(false), 2600);
       }
     };
+    // small screens: when the learner scrolls by hand, the floating caption steps aside too
+    const swipe = () => {
+      if (window.innerWidth >= 1024) return;
+      setBusy(true);
+      clearTimeout(t);
+      t = setTimeout(() => setBusy(false), 2600);
+    };
     window.addEventListener("pointerdown", down, { passive: true });
     window.addEventListener("keydown", down);
+    window.addEventListener("touchmove", swipe, { passive: true });
+    window.addEventListener("wheel", swipe, { passive: true });
     return () => {
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("keydown", down);
+      window.removeEventListener("touchmove", swipe);
+      window.removeEventListener("wheel", swipe);
     };
   }, []);
 

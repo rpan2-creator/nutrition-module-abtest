@@ -297,7 +297,7 @@ export function FatSort({ onDone }: { onDone?: () => void }) {
         { id: "butter", label: "Butter", img: "/food/butter.webp", bin: 1, line: "Solid at room temperature: mostly saturated fat." },
         { id: "salmon", label: "Salmon", img: "/food/salmon.webp", bin: 0, line: "Brings omega-3 fats, a type of unsaturated fat your body can't make." },
         { id: "walnut", label: "Walnuts", img: "/food/walnuts.webp", bin: 0, line: "Mostly unsaturated, including some plant omega-3." },
-        { id: "bacon", label: "Bacon", img: "/food/bacon.webp", bin: 1, line: "Processed meat, high in saturated fat and salt." },
+        { id: "coconut", label: "Coconut oil", img: "/food/coconut-oil.webp", bin: 1, line: "A plant oil, but solid at room temperature: mostly saturated. The exception among oils." },
         { id: "avocado", label: "Avocado", img: "/food/avocado.webp", bin: 0, line: "Mostly unsaturated fat, plus fiber." },
         { id: "cheese", label: "Cheese", img: "/food/cheese-stick.webp", bin: 1, line: "Brings protein and calcium, but its fat is mostly saturated." },
       ]}
