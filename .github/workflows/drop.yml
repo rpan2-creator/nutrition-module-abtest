@@ -1,0 +1,18 @@
+name: drop
+on:
+  push:
+    branches: [asset-drop2]
+    paths: ['urls.txt']
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p raw
+          while read name url; do [ -n "$name" ] && curl -fsSL -o "raw/$name.png" "$url"; done < urls.txt
+          ls -l raw
+          git config user.name drop-bot && git config user.email drop-bot@users.noreply.github.com
+          git add raw && git commit -m "raw [skip ci]" && git push
